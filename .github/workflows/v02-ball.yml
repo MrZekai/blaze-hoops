@@ -1,0 +1,25 @@
+name: v0.2 independent ball kernel checks
+on:
+  push:
+    branches: ['v0.2/physics-lab']
+    paths: ['.github/workflows/v02-ball.yml']
+permissions:
+  contents: write
+jobs:
+  physics:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -o pipefail
+          mkdir -p Arcade2/evidence
+          node Arcade2/tests/ball.test.mjs | tee Arcade2/evidence/ball-lab.json
+      - name: Save actual results
+        run: |
+          git config user.name "blaze-hoops-validation[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Arcade2/evidence/ball-lab.json
+          git commit -m "Record actual standalone ball physics test results"
+          git push origin HEAD:refs/heads/v0.2/physics-lab
