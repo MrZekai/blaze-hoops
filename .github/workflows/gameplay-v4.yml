@@ -1,0 +1,45 @@
+name: Gameplay V4 verification
+on:
+  push:
+    branches: ['v0.2/gameplay-v4']
+permissions:
+  contents: read
+jobs:
+  verify-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Protected paths unchanged since V4 base
+        run: |
+          mkdir -p v4-output
+          base=5418339b711799c859e353fd28a64f758ddcd9ba
+          git diff --stat "$base"..HEAD -- Arcade2/environment Arcade2/assets Arcade2/g1r Arcade2/brooklyn | tee v4-output/protected-diff.txt
+          git diff --exit-code "$base"..HEAD -- Arcade2/environment Arcade2/assets Arcade2/g1r Arcade2/brooklyn
+          git diff --exit-code "$base"..HEAD -- Arcade2/gameplay-integration/athletes.mjs Arcade2/gameplay-integration/camera.mjs
+          git diff --exit-code "$base"..HEAD -- Arcade2/gameplay-systems/tests.mjs Arcade2/gameplay-integration/career.test.mjs Arcade2/gameplay-integration/v3.test.mjs Arcade2/gameplay-integration/v3-ads.test.mjs
+          git diff "$base"..HEAD -- Arcade2/gameplay-integration/duel.test.mjs | tee v4-output/duel-test-change.diff
+      - name: V2 suite (74)
+        run: node Arcade2/gameplay-systems/run-tests.mjs > v4-output/v2.json
+      - name: Integration, V3 and V4 tests
+        run: |
+          set -o pipefail
+          node --test Arcade2/gameplay-integration/*.test.mjs | tee v4-output/integration.tap
+      - name: V4 physical benchmark (scripted bots, not human play)
+        run: |
+          set -o pipefail
+          node Arcade2/gameplay-integration/v4-benchmark.mjs 100 | tee v4-output/benchmark.json
+      - name: Package standalone WebGL HTML
+        if: always()
+        run: python Arcade2/gameplay-integration/build.py v4-output/Blaze_Hoops_Brooklyn_V4.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Blaze-Hoops-V4-HTML-and-verification
+          path: v4-output
+          retention-days: 14
