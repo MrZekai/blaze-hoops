@@ -16,7 +16,7 @@ export class Match {
   this.mode=mode;this.rng=seeded(seed);this.hoops=mode==='duel'?[hoop(5,0,1,'R')]:[hoop(8,0,1,'R'),hoop(-8,0,-1,'L')];
   this.limit=mode==='duel'?6.5:9.5;this.clock=duration;this.time=0;this.score=[0,0];this.players=[this.actor(0),this.actor(1)];
   this.ball=null;this.shot=0;this.meta=null;this.events=[];this.stats={shots:[0,0],makes:[0,0],steals:[0,0],blocks:[0,0],rebounds:[0,0],dunks:[0,0],turnovers:[0,0],stalls:0};
-  this.over=false;this.overtime=false;this.reset(first,true);
+  this.over=false;this.overtime=false;this.aiRng=[seeded(seed*17+31),seeded(seed*17+71)];this.reset(first,true);
  }
  actor(id){return {id,x:0,z:0,vx:0,vz:0,face:id?-1:1,energy:100,action:'idle',age:0,lock:0,charge:0,prevShoot:false,prevSkill:false,dribble:0}}
  target(id){return this.hoops[this.mode==='duel'?0:id]}
@@ -57,7 +57,7 @@ export class Match {
   const error=cap((a.charge-.65)/.48,-1,1),guard=this.players[1-a.id],pressure=cap(1-distance(a,guard)/1.8,0,1);
   if(Math.hypot(h.x-p[0],h.z-p[2])<.3){p[0]=h.x-h.sign*.4}
   this.launch(a,p,shotVelocity(p,h,{error,pressure,motion:Math.min(1,Math.hypot(a.vx,a.vz)/5),rng:this.rng}),d>=6.75?3:2);
-  a.action='recover';a.lock=.32;a.age=0;
+  a.action='recover';a.lock=.32;a.age=0;a.aiRelease=null;
  }
  move(a,input,dt){
   a.age+=dt;a.lock=Math.max(0,a.lock-dt);
@@ -73,7 +73,7 @@ export class Match {
     const d=Math.hypot(h.x-a.x,h.z-a.z);
     if(d>=.8&&d<2.8&&Math.hypot(a.vx,a.vz)>2.6&&a.vx*h.sign>1.8&&a.energy>=20){
      a.energy-=20;a.action='dunk';a.age=0;a.lock=.78;a.from=[a.x,a.z];a.charge=0;this.emit('Gather',{id:a.id});
-    }else{a.action='charge';a.charge=0;a.age=0}
+    }else{a.action='charge';a.charge=0;a.age=0;a.aiRelease=null}
    }
    if(a.action==='charge'){
     if(!own){a.action='recover';a.lock=.25;a.charge=0}
@@ -145,25 +145,31 @@ export class Match {
   for(const a of this.players)this.move(a,inputs[a.id]||idle(),dt);
   this.separate();this.defense();this.tickBall(dt);
   if(this.owner!==null&&this.attack<=0)this.turnover('clock',this.owner);
-  if(this.clock===0){if(this.score[0]!==this.score[1]&&!this.ball)this.over=true;else if(!this.overtime){this.overtime=true;this.clock=15}else this.over=true}
+  if(this.clock===0&&!this.ball){if(this.score[0]!==this.score[1]||this.overtime)this.over=true;else{this.overtime=true;this.clock=15}}
  }
 }
 export function brain(m,id,style='adaptive'){
- const a=m.players[id],o=m.players[1-id],h=m.target(id),p=m.ballPosition(),out=idle();
+ const a=m.players[id],o=m.players[1-id],h=m.target(id),p=m.ballPosition(),out=idle(),rng=m.aiRng[id];
  if(m.owner===null){[out.x,out.z]=direction(p[0]-a.x,p[2]-a.z);if(p[1]>1.35&&p[1]<2.7&&Math.hypot(p[0]-a.x,p[2]-a.z)<.65&&!a.prevShoot)out.shoot=true;return out}
  if(m.owner===id){
-  if(a.action==='charge'){out.shoot=a.charge<.65;return out}
+  if(a.action==='charge'){if(a.aiRelease==null)a.aiRelease=style==='stationary'?.65:.65+(rng()-.5)*.11;out.shoot=a.charge<a.aiRelease;return out}
   if(a.action==='dunk')return out;
   const d=Math.hypot(h.x-a.x,h.z-a.z),guard=distance(a,o);
   if(style==='stationary'){out.shoot=!a.prevShoot;return out}
-  const drive=style==='drive'||d>5.5||guard<1.15;
-  if(drive){let tx=h.x-h.sign*.75,tz=d<3.0?0:guard<1.35?cap(o.z+(a.z<=o.z?-1.35:1.35),-2.6,2.6):0;[out.x,out.z]=direction(tx-a.x,tz-a.z);if(guard<.9&&!a.prevSkill)out.skill=true}
-  if(a.lock<=0&&!a.prevShoot&&((d<2.65&&Math.hypot(a.vx,a.vz)>2.6)||(d>2.8&&d<6.7&&guard>1.35&&style!=='drive')||m.attack<1.1))out.shoot=true;
+  let tx=h.x-h.sign*.75,tz=0;
+  if(d>3.1&&guard<1.6&&h.sign*(o.x-a.x)>-.2)tz=cap(o.z+(a.z<=o.z?-1.65:1.65),-2.8,2.8);
+  [out.x,out.z]=direction(tx-a.x,tz-a.z);
+  if(guard<.9&&!a.prevSkill&&a.lock<=0&&d>3.0)out.skill=true;
+  const speed=Math.hypot(a.vx,a.vz),clearShot=style!=='drive'&&d>3.1&&d<6.2&&guard>1.8;
+  if(a.lock<=0&&!a.prevShoot&&((d<2.65&&speed>2.6&&a.vx*h.sign>1.8)||(d<1.2&&speed<2.6)||clearShot||m.attack<1.1))out.shoot=true;
  }else{
-  const oh=m.target(o.id),s=oh.sign;let tx=o.x+s*.75,tz=o.z;if(o.action==='dunk'){tx=oh.x-s*.45;tz=oh.z;}else if(Math.hypot(oh.x-o.x,oh.z-o.z)<3){tx=o.x+s*.9;tz=o.z*.5;}[out.x,out.z]=direction(tx-a.x,tz-a.z);
-  if(Math.hypot(tx-a.x,tz-a.z)<.3){out.x=0;out.z=0}
+  const oh=m.target(o.id),s=oh.sign,d=Math.hypot(oh.x-o.x,oh.z-o.z);
+  let tx=o.x+s*(d>6?2.3:d>3.6?2.0:1.2),tz=o.z*.65;
+  if(d<4.2){tx=oh.x-s*.48;tz=oh.z*.25}
+  [out.x,out.z]=direction(tx-a.x,tz-a.z);
+  if(Math.hypot(tx-a.x,tz-a.z)<.24){out.x=0;out.z=0}
   if(style==='sticky'){[out.x,out.z]=direction(o.x-a.x,o.z-a.z);out.skill=!a.prevSkill;return out}
-  if((o.action==='charge'&&o.charge>.28&&distance(a,o)<1.08||o.action==='dunk'&&o.age>.17&&o.age<.33&&Math.hypot(oh.x-a.x,oh.z-a.z)<1.5)&&!a.prevShoot&&a.lock<=0)out.shoot=true;
+  if((o.action==='charge'&&o.charge>.28&&distance(a,o)<1.08||o.action==='dunk'&&o.age>.17&&o.age<.35&&Math.hypot(oh.x-a.x,oh.z-a.z)<1.5)&&!a.prevShoot&&a.lock<=0)out.shoot=true;
   else if(o.action!=='dunk'&&distance(a,o)<.78&&p[1]<.65&&!a.prevSkill&&a.lock<=0)out.skill=true;
  }
  return out;
