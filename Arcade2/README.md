@@ -1,0 +1,4 @@
+# Blaze Hoops v0.2 — motion-first rebuild
+Authoritative direction: Fable independent Red Team 2026-12-15 §§6–14, plus owner authorization to restart.
+The old Canvas prototype remains frozen on feature/arcade-2d. The main mode will be continuous two-hoop Full Court Clash; Street Duel remains a quick mode. All game assets must be original or CC0; MIT libraries are allowed with notice. No paid resources. 
+G1 is a technical and visual motion test, not a game release. A new athletic MPFB mesh, real skinned GLB, distinct shot and dunk animations, actual game camera and hand-driven ball are tested first. No additional roster, economy, advertising or publication before a credible motion result. At most two visual attempts. G2 score physics and anti-exploit tests are separate from animation and not claimed by G1. Device performance and enjoyment require physical testing.
