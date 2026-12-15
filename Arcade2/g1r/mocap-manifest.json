@@ -1,0 +1,81 @@
+{
+  "source": "CMU Graphics Lab / Bruce Hahne 2010 BVH conversion",
+  "sourceRevision": "09a07f54f3bbb58797325f009282d0b2048a2871",
+  "conditions": "Conversion README quotes commercial/research permission and requests acknowledgement; raw files not committed. Original CMU site unavailable in this session.",
+  "acknowledgment": "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.",
+  "clips": [
+    {
+      "path": "data/006/06_02.bvh",
+      "label": "dribble",
+      "frames": 722,
+      "frameTime": 0.0083333,
+      "joints": 30,
+      "blob": "0dcb53d630385b114bd5e153cbc8f48d8c9340c3",
+      "calibrationFrame": 0,
+      "retargetVerified": false
+    },
+    {
+      "path": "data/006/06_14.bvh",
+      "label": "crossover + shot",
+      "frames": 480,
+      "frameTime": 0.0083333,
+      "joints": 30,
+      "blob": "70b773582690b471c63cfe73a63de98b1558bb02",
+      "calibrationFrame": 0,
+      "retargetVerified": false
+    },
+    {
+      "path": "data/102/102_28.bvh",
+      "label": "defensive lateral movement",
+      "frames": 704,
+      "frameTime": 0.0083333,
+      "joints": 30,
+      "blob": "76f5c9d9467b5f8043ae27b2b209314a2cfedf05",
+      "calibrationFrame": 0,
+      "retargetVerified": false
+    },
+    {
+      "path": "data/016/16_08.bvh",
+      "label": "braking candidate",
+      "frames": 240,
+      "frameTime": 0.0083333,
+      "joints": 30,
+      "blob": "c2b31497a69d18fdbd749edb909e855b10d9b470",
+      "calibrationFrame": 0,
+      "retargetVerified": false
+    },
+    {
+      "path": "data/124/124_05.bvh",
+      "label": "jump shot",
+      "frames": 790,
+      "frameTime": 0.0083333,
+      "joints": 30,
+      "blob": "b69cc3a82a34284ea0d5d605bb28fda4c8723ec4",
+      "calibrationFrame": 0,
+      "retargetVerified": false
+    },
+    {
+      "path": "data/124/124_06.bvh",
+      "label": "layup",
+      "frames": 695,
+      "frameTime": 0.0083333,
+      "joints": 30,
+      "blob": "5e98c9e4bf0d9ce0d342d9baed6affa4b5e0a656",
+      "calibrationFrame": 0,
+      "retargetVerified": false
+    },
+    {
+      "path": "data/127/127_21.bvh",
+      "label": "run jump stop; NOT a dunk recording",
+      "frames": 356,
+      "frameTime": 0.0083333,
+      "joints": 30,
+      "blob": "abc5b3c0efbb8468dd521f19635cafa82a19078d",
+      "calibrationFrame": 0,
+      "retargetVerified": false
+    }
+  ],
+  "rohr": {
+    "status": "Not acquired; do not pay or redistribute. Candidate 19/20 dunks and 13–15 blocks require inspection."
+  }
+}

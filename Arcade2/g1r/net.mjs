@@ -3,9 +3,9 @@ const N=12,L=6,ROPE=.0025,INV_BALL=1/BALL_MASS,INV_NODE=1/.0045;
 export class ClothNet {
  constructor(h){
   this.h=h;this.nodes=[];this.links=[];this.contact=false;this.episode=0;this.events=[];this.peakDisplacement=0;const f=frame(h);
-  for(let j=0;j<L;j++)for(let i=0;i<N;i++){const a=2*Math.PI*(i+(j%2)*.5)/N,r=RIM_RADIUS+( .124-RIM_RADIUS)*j/(L-1),local=[r*Math.cos(a),-.009-COURT.netLength*j/(L-1),r*Math.sin(a)],pos=f.toWorld(local);this.nodes.push({local,p:pos,v:[0,0,0],inv:j===0?0:INV_NODE});}
+  for(let j=0;j<L;j++)for(let i=0;i<N;i++){const a=2*Math.PI*(i+(j%2)*.5)/N,r=RIM_RADIUS+( .100-RIM_RADIUS)*j/(L-1),local=[r*Math.cos(a),-.009-COURT.netLength*j/(L-1),r*Math.sin(a)],pos=f.toWorld(local);this.nodes.push({local,p:pos,v:[0,0,0],inv:j===0?0:INV_NODE});}
   const index=(j,i)=>j*N+(i+N)%N;
-  for(let j=0;j<L-1;j++)for(let i=0;i<N;i++)for(const k of [i,i+(j%2?1:-1)]){const a=index(j,i),b=index(j+1,k);this.links.push({a,b,len:len(sub(this.nodes[a].p,this.nodes[b].p)),lambda:0})}
+  for(let j=0;j<L-1;j++)for(let i=0;i<N;i++)for(const k of [i,i+(j%2?1:-1)]){const a=index(j,i),b=index(j+1,k);this.links.push({a,b,len:len(sub(this.nodes[a].p,this.nodes[b].p))*(j>=L-3?1.18:1),lambda:0})}
  }
  step(ball,dt=DT){
   const anchors=netAnchors(this.h),f=frame(this.h),before=ball.p.slice(),vBefore=ball.v.slice(),energyBefore=.5*BALL_MASS*dot(ball.v,ball.v);
