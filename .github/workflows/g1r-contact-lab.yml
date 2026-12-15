@@ -1,0 +1,28 @@
+name: G1R contact lab demo
+on:
+  push:
+    branches: ['v0.2/g1r']
+    paths: ['.github/workflows/g1r-contact-lab.yml']
+permissions:
+  contents: write
+jobs:
+  demo:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          npm install --no-audit --no-fund three@0.187.0 esbuild playwright
+          npx playwright install chromium --with-deps
+          node Arcade2/g1r/build-lab.mjs
+          python3 -m http.server 8080 >/tmp/g1r-http.log 2>&1 &
+          node Arcade2/g1r/smoke-lab.mjs
+      - name: Save actual demo and results
+        if: always()
+        run: |
+          git config user.name "blaze-hoops-validation[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if test -f node_modules/three/LICENSE; then cp node_modules/three/LICENSE Arcade2/g1r/evidence/three-LICENSE.txt; fi
+          git add -f Arcade2/g1r/evidence
+          if ! git diff --cached --quiet; then git commit -m "Save G1R contact lab interactive demo and browser evidence"; git push origin HEAD:refs/heads/v0.2/g1r; fi
