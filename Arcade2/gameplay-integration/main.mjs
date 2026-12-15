@@ -5,6 +5,7 @@ import {athletes} from './athletes.mjs'
 import {broadcast} from './camera.mjs'
 import {makeSound} from './audio.mjs'
 import {loadControls,saveControls,stickVector} from './settings.mjs'
+import {AdController,NoAds} from './ads-adapter.mjs'
 import {CONFIG,COSMETICS,memoryStorage,difficultyRecommendation} from '../gameplay-systems/index.mjs'
 
 const $=id=>document.getElementById(id)
@@ -19,7 +20,7 @@ const tile=(n,t)=>'<div class="tile"><b>'+n+'</b><span class="muted small">'+t+'
 const line=(name,value)=>'<div class="item row spread"><span>'+name+'</span><strong class="reward">'+value+'</strong></div>'
 let store,career,mode='loading',level='Medium',game,spec,cup=false,coinsAtStart=0,mute=false,gear=[],temporary=false
 let scene,actors,camera,renderer,previous=0,carry=0,stick=null,joy={x:0,z:0},elapsed=0,until=0
-let firstFrame=true,controlSettings
+let firstFrame=true,controlSettings,adController
 const debug=new URLSearchParams(location.search).get('debug')==='1'||location.hash==='#debug'
 function settingsEvent(e){window.dispatchEvent(new CustomEvent('blaze:settingsChanged',{detail:e.settings}))}
 function debugControls(){
@@ -39,6 +40,7 @@ function initCareer(){
  }
  try{controlSettings=loadControls(store)}catch{controlSettings={leftHanded:false,sensitivity:1}}
  settingsEvent({settings:controlSettings})
+ adController?.dispose();adController=new AdController({profile:career.profile,provider:new NoAds(),emit:e=>window.dispatchEvent(new CustomEvent('blaze:ad',{detail:e}))})
  level=store.getItem('bh.level')||'Medium'
  if(!Object.hasOwn(CONFIG.opponent,level))level='Medium'
  mute=store.getItem('bh.mute')==='1'
@@ -175,6 +177,8 @@ function finish(){
  try{
   const result=cup?career.finish(r):null
   if(!cup)career.profile.recordMatch(r,Date.now())
+  adController.announce({placement:'PostMatchDouble',matchId:r.matchId});adController.announce({placement:'DailyBonus'})
+  if(career.continueOffer)adController.announce({placement:'TournamentContinue',run:career.run})
   const p=career.profile.state,earned=p.blazeCoins-coinsAtStart
   const rec=cup&&result&&difficultyRecommendation(spec.difficulty,p.tournamentHistory)
   const text=result?result.placement==='Champion'?'Brooklyn champion':result.placement:win?'Victory':'Defeat'

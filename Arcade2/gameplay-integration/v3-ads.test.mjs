@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {CONFIG,ProfileStore,memoryStorage,MatchManager,RewardedAds,BrooklynCrown} from '../gameplay-systems/index.mjs';
+import {NoAds,AdController,adEligibility,dailyAdBudget} from './ads-adapter.mjs';
+import {createCareer} from './career.mjs';
+const at=Date.UTC(2026,11,15,12);
+function win(fixture,winner=fixture.players[0]){
+ const m=new MatchManager({...fixture,streetRules:true});while(m.state.phase!=='finished'){const p=m.state.possession;m.dispatch(p===winner?{type:'shotMade',player:p,points:2}:{type:'turnover',player:p})}return m.result();
+}
+class FakeProvider{
+ events={rewarded:new Set(),dismissed:new Set(),failed:new Set()};requests=[];
+ isAvailable(){return true}
+ show(r){this.requests.push(r);return true}
+ onRewarded(f){this.events.rewarded.add(f);return ()=>this.events.rewarded.delete(f)}
+ onDismissed(f){this.events.dismissed.add(f);return ()=>this.events.dismissed.delete(f)}
+ onFailed(f){this.events.failed.add(f);return ()=>this.events.failed.delete(f)}
+ emit(type,id){for(const f of this.events[type])f({attemptId:id,localTest:true})}
+}
+const profile=()=>new ProfileStore({storage:memoryStorage(),playerId:'you'});
+function testSink(p,r){assert.equal(r.providerEvent.localTest,true);const a=new RewardedAds(p);a.begin({attemptId:r.attemptId,placement:r.placement,matchId:r.matchId??null,run:r.run??null});return a.completeTest(r.attemptId,r.completedAt).reward}
+function setup(p){const provider=new FakeProvider(),events=[],controller=new AdController({profile:p,provider,rewardSink:r=>testSink(p,r),now:()=>at,emit:e=>events.push(e)});return {provider,events,controller}}
+test('NoAds default does not offer or reward even an eligible earned match',()=>{const p=profile();p.recordMatch(win({matchId:'m',players:['you','cpu']}),at);const before=p.state.blazeCoins,c=new AdController({profile:p,provider:new NoAds(),now:()=>at});assert.equal(c.offer({placement:'PostMatchDouble',matchId:'m'}).reason,'NoProvider');assert.equal(c.request({attemptId:'a',placement:'PostMatchDouble',matchId:'m'}).accepted,false);assert.equal(p.state.blazeCoins,before)});
+test('Provider needs injected verified reward sink; no silent test grant',()=>{const p=profile();p.recordMatch(win({matchId:'m',players:['you','cpu']}),at);const provider=new FakeProvider(),c=new AdController({profile:p,provider,now:()=>at});assert.equal(c.request({attemptId:'a',placement:'PostMatchDouble',matchId:'m'}).accepted,false);assert.equal(provider.requests.length,0)});
+test('Only matching rewarded callback grants once; dismiss/fail/duplicate do not',()=>{const p=profile();p.recordMatch(win({matchId:'m',players:['you','cpu']}),at);const before=p.state.blazeCoins,{provider,events,controller:c}=setup(p);assert.ok(c.request({attemptId:'a',placement:'PostMatchDouble',matchId:'m'}).accepted);provider.emit('rewarded','wrong');assert.equal(p.state.blazeCoins,before);provider.emit('dismissed','a');provider.emit('rewarded','a');assert.equal(p.state.blazeCoins,before);c.request({attemptId:'b',placement:'PostMatchDouble',matchId:'m'});provider.emit('failed','b');assert.equal(p.state.blazeCoins,before);c.request({attemptId:'c',placement:'PostMatchDouble',matchId:'m'});provider.emit('rewarded','c');provider.emit('rewarded','c');provider.emit('dismissed','c');assert.equal(p.state.blazeCoins,before+20);assert.equal(events.filter(x=>x.type==='adRewarded').length,1);assert.equal(c.offer({placement:'PostMatchDouble',matchId:'m'}).eligible,false)});
+test('Organic coin budget limits direct ad progress to 2x; daily cap shared',()=>{const p=profile();assert.equal(adEligibility(p,{placement:'DailyBonus'},at).reason,'OrganicCoinBudget');for(let i=0;i<3;i++)p.recordMatch(win({matchId:'m'+i,players:['you','cpu']}),at);const before=p.state.blazeCoins,{provider,controller:c}=setup(p);for(let i=0;i<3;i++){c.request({attemptId:'a'+i,placement:'PostMatchDouble',matchId:'m'+i});provider.emit('rewarded','a'+i)}assert.equal(p.state.blazeCoins,before+60);assert.equal(dailyAdBudget(p,at).remaining,0);assert.equal(c.offer({placement:'DailyBonus'}).reason,'DailyLimit');assert.equal(p.dailyProgress(at).adRewards,CONFIG.ads.maxDailyRewards)});
+test('Career adapter can retain eligible unranked continue, resume once after rewarded callback',()=>{const storage=memoryStorage(),career=createCareer(storage,win,()=>at,{continueAvailable:()=>true});career.start('Medium');const first=career.next();assert.equal(career.finish(win(first,'cpu1')),null);assert.ok(career.continueOffer);const {provider,controller:c}=setup(career.profile);assert.ok(c.request({attemptId:'continue',placement:'TournamentContinue',run:career.run}).accepted);provider.emit('rewarded','continue');assert.equal(career.run.state.adContinued,true);career.resumeAfterContinue();assert.ok(career.next().matchId.endsWith(':retry1'));let settlement;for(let fixture;(fixture=career.next());)settlement=career.finish(win(fixture,'you'));assert.equal(settlement.adContinued,true);assert.equal(settlement.competitionPoints,0);assert.equal(career.personal().weekly.points,0)});
+test('Hard continue and unavailable placement are rejected',()=>{const career=createCareer(memoryStorage(),win,()=>at,{continueAvailable:()=>true});career.start('Hard');const first=career.next();career.finish(win(first,'cpu1'));const {controller:c}=setup(career.profile);assert.equal(c.offer({placement:'TournamentContinue',run:career.run}).eligible,false);assert.equal(c.offer({placement:'GivePower'}).reason,'PlacementNotAllowed')});

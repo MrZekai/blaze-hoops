@@ -8,7 +8,7 @@ const runKey = id => 'blaze.tournament.v2:' + id;
 
 // Single-writer synchronous adapter. cpuPlay must play the supplied fixture and
 // return a completed V2 MatchManager.result(); no outcomes are generated here.
-export function createCareer(storage, cpuPlay, now = Date.now) {
+export function createCareer(storage, cpuPlay, now = Date.now, {continueAvailable=()=>false}={}) {
   if (typeof cpuPlay !== 'function') throw Error('Synchronous cpuPlay required');
   const profile = new ProfileStore({storage, playerId: PLAYER});
   const savedId = storage.getItem(ACTIVE_KEY);
@@ -42,7 +42,7 @@ export function createCareer(storage, cpuPlay, now = Date.now) {
     reconcile();
     if (!run) return null;
     while (!run.state.champion) {
-      if (run.state.offer) run.declineContinue();
+      if (run.state.offer) { if(continueAvailable(run,profile))return null;run.declineContinue(); }
       if (run.state.champion) break;
       const cpuMatch = run.readyMatches.find(match => !match.players.includes(PLAYER));
       if (!cpuMatch) break;
@@ -56,7 +56,7 @@ export function createCareer(storage, cpuPlay, now = Date.now) {
   // Recover saved receipts and declined offers immediately; next()/finish()
   // perform physical CPU fixtures when the caller resumes play.
   reconcile();
-  if (run?.state.offer) run.declineContinue();
+  if (run?.state.offer&&!continueAvailable(run,profile)) run.declineContinue();
   reconcile();
 
   return {
@@ -106,6 +106,9 @@ export function createCareer(storage, cpuPlay, now = Date.now) {
       }
       return ranking.personalProgress(PLAYER, now());
     },
+    get continueOffer() { return run?.state.offer??null; },
+    declineContinue() { if(!run?.state.offer)throw Error('No continue offer');run.declineContinue();return progress(); },
+    resumeAfterContinue() { if(!run?.state.adContinued||run.state.offer)throw Error('Continue not committed');return progress(); },
     purchase(id) { return profile.purchaseCosmetic(id); },
   };
 }

@@ -34,7 +34,15 @@ jobs:
       - name: Run existing 13 integration and V3 tests
         run: |
           set -o pipefail
-          node --test Arcade2/gameplay-integration/duel.test.mjs Arcade2/gameplay-integration/career.test.mjs Arcade2/gameplay-integration/v3.test.mjs | tee v3-output/integration.tap
+          node --test Arcade2/gameplay-integration/duel.test.mjs Arcade2/gameplay-integration/career.test.mjs Arcade2/gameplay-integration/v3.test.mjs Arcade2/gameplay-integration/v3-ads.test.mjs | tee v3-output/integration.tap
+      - name: Paired physical adaptation measurement
+        run: |
+          set -o pipefail
+          node Arcade2/gameplay-integration/v3-adaptation.mjs | tee v3-output/adaptation.json
+      - name: 7 and 30 day economy verification
+        run: |
+          set -o pipefail
+          node Arcade2/gameplay-integration/v3-economy-report.mjs | tee v3-output/economy.json
       - name: Package actual standalone WebGL HTML
         if: always()
         run: python Arcade2/gameplay-integration/build.py v3-output/Blaze_Hoops_Brooklyn_V3.html
