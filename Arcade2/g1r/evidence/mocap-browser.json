@@ -1,0 +1,35 @@
+{
+  "clips": [
+    {
+      "name": "CMU_06_02",
+      "duration": 2.5
+    },
+    {
+      "name": "CMU_06_14",
+      "duration": 2.5
+    },
+    {
+      "name": "CMU_102_28",
+      "duration": 2.5
+    },
+    {
+      "name": "CMU_16_08",
+      "duration": 2
+    },
+    {
+      "name": "CMU_124_05",
+      "duration": 2.0833332538604736
+    },
+    {
+      "name": "CMU_124_06",
+      "duration": 2.0833332538604736
+    },
+    {
+      "name": "CMU_127_21",
+      "duration": 1.899999976158142
+    }
+  ],
+  "frames": 510,
+  "errors": [],
+  "playback": "actual retargeted clips; fixed-time visual sampling, not device performance; no ball or audio"
+}
