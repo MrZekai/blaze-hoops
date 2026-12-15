@@ -41,8 +41,27 @@ export function makeSound(){
   voice({hz:random(125,155),to:48,level:.24*strength,duration:.19})
   voice({kind:'noise',filter:550,level:.075*strength,duration:.035})
  }
+ // V4: a struck steel ring is inharmonic. Five partials with non-integer ratios
+ // (thin-ring / tube modes), higher modes decaying faster, plus a short metallic
+ // contact burst. Impact strength scales level, brightness and ring time.
  function rim(strength=.5){
-  for(const [hz,level] of [[490,.11],[810,.055],[1330,.025]])voice({hz:hz*random(.98,1.02),to:hz*.99,level:level*strength,duration:random(.28,.42)})
+  const s=Math.min(1,Math.max(.12,strength)),f0=random(560,640)
+  const modes=[[1,.085,.55],[2.32,.06,.38],[4.25,.04,.24],[6.63,.026,.15],[9.38,.014,.09]]
+  for(const [ratio,level,ring] of modes){
+   const hz=f0*ratio*random(.992,1.008)
+   if(hz>9000)continue
+   voice({hz,to:hz*.996,level:level*s*(ratio>4?.55+s*.6:1),duration:ring*(.55+s*.75),attack:.0015})
+  }
+  voice({kind:'noise',filter:random(2800,3600),q:.9,level:.11*s,duration:.028,attack:.001})
+  voice({kind:'noise',filter:random(5200,6400),q:1.4,level:.05*s*s,duration:.018,attack:.001})
+ }
+ // V4: the board is a low, damped thud of glass/composite on a steel frame.
+ function board(strength=.5){
+  const s=Math.min(1,Math.max(.15,strength))
+  voice({hz:random(92,104),to:52,level:.22*s,duration:.17,attack:.002})
+  voice({hz:random(205,225),to:150,level:.07*s,duration:.09,attack:.002})
+  voice({kind:'noise',filter:180,q:.45,level:.14*s,duration:.07,attack:.001})
+  voice({kind:'noise',filter:900,q:.7,level:.035*s,duration:.025,attack:.001})
  }
  function crowd(level=.1){
   // Broad, soft formants suggest an audience exhaling and cheering together.
@@ -52,7 +71,7 @@ export function makeSound(){
  function play(event){
   if(!ctx||ctx.state!=='running'||muted||failed||!event)return
   const type=event.type,now=ctx.currentTime
-  const gap=({Step:.23,Floor:.095,Dribble:.095,Rim:.085,Board:.12,NetContact:.2,scoreChanged:.7,UI:.09})[type]??.22
+  const gap=({BlockImpact:.3,StealWindup:.2,PumpFake:.2,Step:.23,Floor:.095,Dribble:.095,Rim:.085,Board:.12,NetContact:.2,scoreChanged:.7,UI:.09})[type]??.22
   // A floor contact and its dribble cue share one acoustic impact budget.
   const key=type==='Floor'||type==='Dribble'?'bounce':type
   if(now-(last.get(key)??-Infinity)<gap||voices>=15)return
@@ -62,7 +81,7 @@ export function makeSound(){
    switch(type){
     case 'Floor':case 'Dribble':thump(strength);break
     case 'Rim':rim(strength);break
-    case 'Board':voice({kind:'noise',filter:280,level:.16*strength,duration:.075});voice({hz:185,to:110,level:.12*strength,duration:.12});break
+    case 'Board':board(strength);break
     case 'NetContact':voice({kind:'noise',filter:2400,q:.45,level:.065,duration:.22,attack:.018});break
     case 'Dunk':rim(.9);thump(.65);break
     case 'Step':
@@ -70,6 +89,9 @@ export function makeSound(){
      if(++sequence%5===0&&Number(event.speed)>2)voice({kind:'noise',filter:random(1700,2400),q:16,level:.033,duration:.11,attack:.012})
      break
     case 'Block':thump(.6);voice({kind:'noise',filter:1000,level:.065,duration:.055});break
+    case 'BlockImpact':voice({hz:70,to:38,level:.26,duration:.22,attack:.002});voice({kind:'noise',filter:1500,q:.6,level:.1,duration:.07,attack:.001});crowd(.07);break
+    case 'StealWindup':voice({kind:'noise',filter:2600,q:3,level:.02,duration:.08,attack:.01});break
+    case 'PumpFake':voice({kind:'noise',filter:600,q:1,level:.03,duration:.05});break
     case 'Steal':voice({kind:'noise',filter:750,level:.05,duration:.06});break
     case 'scoreChanged':crowd(.11);break
     case 'streakStarted':crowd(.085);break

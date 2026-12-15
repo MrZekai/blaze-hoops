@@ -58,6 +58,12 @@ export class ProfileStore{
  }
  dailyProgress(at){const p=this.#read(),day=dayNumber(at),d=daily(p,day);return {day,login:clone(p.login),quests:CONFIG.daily.quests.map(q=>({...q,progress:Math.min(d[q.metric],q.target),claimed:d.claimed.includes(q.id)})),adRewards:d.adRewards,adLimit:CONFIG.ads.maxDailyRewards}}
  purchaseCosmetic(item){check(Object.hasOwn(COSMETICS,item),'Unknown cosmetic');return this.#apply('purchase',item,{item},p=>{check(!p.inventory.includes(item)&&p.blazeCoins>=COSMETICS[item],'Insufficient coins or owned');p.blazeCoins-=COSMETICS[item];p.inventory.push(item);return {coins:-COSMETICS[item]}})}
+ // V4: coins for a completed extra daily goal. Its own receipt kind, so it never counts
+ // as organic income for the ad budget and never counts as an ad reward.
+ recordBonus({bonusId,coins,completedAt,source}){
+  id(bonusId);int(coins,1,1000);timestamp(completedAt);check(typeof source==='string'&&source.length<=40,'Invalid bonus source');
+  return this.#apply('bonus',bonusId,{coins,completedAt,source},p=>{p.blazeCoins=money(p.blazeCoins,coins);return {coins}});
+ }
  getAdReceipt(attemptId){id(attemptId);const r=this.#read().receipts.find(r=>r.kind==='ad'&&r.id===attemptId);return r?clone(r):null}
  // Internal local-test callback port, never wire directly to production UI.
  grantAd({attemptId,placement,mode,completedAt,matchId=null,tournamentId=null,runSnapshot=null}){

@@ -8,7 +8,7 @@ const runKey = id => 'blaze.tournament.v2:' + id;
 
 // Single-writer synchronous adapter. cpuPlay must play the supplied fixture and
 // return a completed V2 MatchManager.result(); no outcomes are generated here.
-export function createCareer(storage, cpuPlay, now = Date.now, {continueAvailable=()=>false}={}) {
+export function createCareer(storage, cpuPlay, now = Date.now, {continueAvailable=()=>false, format='half'}={}) {
   if (typeof cpuPlay !== 'function') throw Error('Synchronous cpuPlay required');
   const profile = new ProfileStore({storage, playerId: PLAYER});
   const savedId = storage.getItem(ACTIVE_KEY);
@@ -20,6 +20,8 @@ export function createCareer(storage, cpuPlay, now = Date.now, {continueAvailabl
     firstPossession: match.players[0],
     difficulty: run.state.difficulty,
     stage: match.stage,
+    // V4: Brooklyn Crown is played half court by default; full court stays available.
+    format,
   });
   const completedAt = () => Math.max(timestamp(now()), run.state.played.at(-1)?.completedAt ?? 0);
 

@@ -86,3 +86,58 @@ export class AdController{
  }
  dispose(){for(const f of this.#unsub)if(typeof f==='function')f();this.#pending=null}
 }
+// V4 hub: one daily limit (V4.ads.dailyLimit, default 6) across all five placements.
+// V2 placements keep their stricter V2 rules (and their own sub-cap) through AdController.
+// CosmeticTrial and ExtraQuest grant only a cosmetic trial or an extra goal slot: no Rep,
+// no stat, no match advantage, and never during a match. NoAds hides every offer.
+import {V4} from '../gameplay-systems/v4-config.mjs';
+import {COSMETICS} from '../gameplay-systems/index.mjs';
+export class AdHub{
+ #provider;#profile;#progress;#now;#emit;#legacy;#pending=null;#closed=new Set();#unsub=[];#verified;
+ constructor({profile,progress,provider=new NoAds(),rewardSink=null,now=Date.now,emit=()=>{},requireVerified=true}){
+  this.#provider=provider;this.#profile=profile;this.#progress=progress;this.#now=now;this.#emit=emit;this.#verified=requireVerified;
+  this.#legacy=new AdController({profile,provider,rewardSink,now,emit});
+  this.#unsub=[provider.onRewarded(e=>this.#reward(e)),provider.onDismissed(e=>this.#close(e,'adDismissed')),provider.onFailed(e=>this.#close(e,'adFailed'))];
+ }
+ usedToday(){return this.#profile.dailyProgress(this.#now()).adRewards+this.#progress.adsToday()}
+ offer(context){
+  const {placement}=context,no=reason=>({eligible:false,reason,placement});
+  if(!V4.ads.placements.includes(placement))return no('PlacementNotAllowed');
+  if(this.usedToday()>=V4.ads.dailyLimit)return no('DailyLimit');
+  if(placement==='CosmeticTrial'||placement==='ExtraQuest'){
+   const s=this.#progress.state,p=this.#profile.state,day=dayNumber(this.#now());
+   if(placement==='CosmeticTrial'){
+    const item=context.item;
+    if(!Object.hasOwn(COSMETICS,item))return no('InvalidTarget');
+    if(p.inventory.includes(item)||s.trials[item])return no('AlreadyAvailable');
+   }else if(s.extraQuest?.day===day)return no('AlreadyClaimed');
+   if(this.#pending)return no('AdInProgress');
+   if(!this.#provider.isAvailable(placement))return no('NoProvider');
+   return {eligible:true,reason:'Eligible',placement,item:context.item??null,coins:0};
+  }
+  return this.#legacy.offer(context);
+ }
+ request({attemptId,...context}){
+  id(attemptId);
+  const offer=this.offer(context);if(!offer.eligible)return {accepted:false,reason:offer.reason};
+  if(context.placement!=='CosmeticTrial'&&context.placement!=='ExtraQuest')return this.#legacy.request({attemptId,...context});
+  if(this.#closed.has(attemptId))return {accepted:false,reason:'DuplicateAttempt'};
+  this.#pending={attemptId,context};
+  try{
+   const shown=this.#provider.show({attemptId,placement:context.placement,matchId:null,tournamentId:null});
+   if(shown===false)this.#close({attemptId,reason:'Unavailable'},'adFailed');
+   else if(shown&&typeof shown.then==='function')shown.catch(e=>this.#close({attemptId,reason:String(e)},'adFailed'));
+  }catch(e){this.#close({attemptId,reason:String(e)},'adFailed')}
+  return {accepted:true,attemptId};
+ }
+ #close(e,type){if(!e||this.#pending?.attemptId!==e.attemptId)return false;this.#closed.add(e.attemptId);this.#pending=null;this.#emit({type,attemptId:e.attemptId,reason:e.reason??null});return true}
+ #reward(e){
+  const p=this.#pending;if(!p||e?.attemptId!==p.attemptId||this.#closed.has(e.attemptId))return false;
+  // A production bridge must mark the callback verified (server-side verification) before any grant.
+  if(this.#verified&&e.verified!==true){this.#close({attemptId:p.attemptId,reason:'Unverified'},'adFailed');return false}
+  this.#closed.add(p.attemptId);this.#pending=null;
+  const r=this.#progress.grantAd({attemptId:p.attemptId,placement:p.context.placement,item:p.context.item??null,at:this.#now()});
+  this.#emit({type:'adRewarded',attemptId:p.attemptId,placement:p.context.placement,reward:r});return true;
+ }
+ dispose(){for(const f of this.#unsub)if(typeof f==='function')f();this.#legacy.dispose();this.#pending=null}
+}

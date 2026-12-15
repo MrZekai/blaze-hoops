@@ -5,13 +5,17 @@ import {athletes} from './athletes.mjs'
 import {broadcast} from './camera.mjs'
 import {makeSound} from './audio.mjs'
 import {loadControls,saveControls,stickVector} from './settings.mjs'
-import {AdController,NoAds} from './ads-adapter.mjs'
+import {AdHub,NoAds} from './ads-adapter.mjs'
+import {createProgress} from './progress-v4.mjs'
+import {V4,rivalOf} from '../gameplay-systems/v4-config.mjs'
 import {CONFIG,COSMETICS,memoryStorage,difficultyRecommendation} from '../gameplay-systems/index.mjs'
 
 const $=id=>document.getElementById(id)
 const audio=makeSound(),keys=new Set(),contacts=new Map()
 const tags=['YOU','ROOK','KNOX','JET','DRE','MACK','VIC','SOL']
-const tag=id=>id==='you'?'YOU':'CPU '+tags[Number(id.slice(3))]
+const tag=id=>id==='you'?'YOU':(rivalOf(id)?.tag??'CPU '+tags[Number(id.slice(3))])
+const jersey=id=>['08','08','11','02','35','41','17','06'][Number(id.slice(3))]??'08'
+const profileOf=id=>rivalOf(id)?.profile??'All-Rounder'
 const label=id=>id.replace('-',' ')
 const clock=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
 const coin='<span class="coin">B</span> '
@@ -20,7 +24,7 @@ const tile=(n,t)=>'<div class="tile"><b>'+n+'</b><span class="muted small">'+t+'
 const line=(name,value)=>'<div class="item row spread"><span>'+name+'</span><strong class="reward">'+value+'</strong></div>'
 let store,career,mode='loading',level='Medium',game,spec,cup=false,coinsAtStart=0,mute=false,gear=[],temporary=false
 let scene,actors,camera,renderer,previous=0,carry=0,stick=null,joy={x:0,z:0},elapsed=0,until=0
-let firstFrame=true,controlSettings,adController
+let firstFrame=true,controlSettings,adHub,progress,kind='quick',marker,repAtStart=0
 const debug=new URLSearchParams(location.search).get('debug')==='1'||location.hash==='#debug'
 function settingsEvent(e){window.dispatchEvent(new CustomEvent('blaze:settingsChanged',{detail:e.settings}))}
 function debugControls(){
@@ -31,21 +35,36 @@ function debugControls(){
 }
 function initCareer(){
  try{
-  store=window.localStorage;career=createCareer(store,cpuFixture)
+  store=window.localStorage;career=createCareer(store,cpuFixture,Date.now,{continueAvailable})
   career.profile.recordLogin(Date.now())
+  progress=createProgress(store,career.profile)
  }catch(e){
   console.warn('Using session storage fallback',e.message)
-  store=memoryStorage();temporary=true;career=createCareer(store,cpuFixture)
+  store=memoryStorage();temporary=true;career=createCareer(store,cpuFixture,Date.now,{continueAvailable})
   career.profile.recordLogin(Date.now())
+  progress=createProgress(store,career.profile)
  }
  try{controlSettings=loadControls(store)}catch{controlSettings={leftHanded:false,sensitivity:1}}
  settingsEvent({settings:controlSettings})
- adController?.dispose();adController=new AdController({profile:career.profile,provider:new NoAds(),emit:e=>window.dispatchEvent(new CustomEvent('blaze:ad',{detail:e}))})
+ // Android bridge: replace NoAds with the verified provider and its trusted rewardSink. Nothing else changes.
+ adHub?.dispose();adHub=new AdHub({profile:career.profile,progress,provider:new NoAds(),emit:adEvent})
  level=store.getItem('bh.level')||'Medium'
  if(!Object.hasOwn(CONFIG.opponent,level))level='Medium'
  mute=store.getItem('bh.mute')==='1'
  const inventory=career.profile.state.inventory
- gear=(store.getItem('bh.outfit')||'').split(',').filter(id=>inventory.includes(id))
+ gear=(store.getItem('bh.outfit')||'').split(',').filter(id=>inventory.includes(id)||progress.trialItems().includes(id))
+}
+function continueAvailable(run){return adHub?.offer({placement:'TournamentContinue',run}).eligible===true}
+function adEvent(e){
+ window.dispatchEvent(new CustomEvent('blaze:ad',{detail:e}))
+ if(e.type==='adRewarded'){message2('Reward unlocked');if(mode==='result')resultScreen()}
+}
+function message2(text){$('toast').textContent=text;$('toast').hidden=false;setTimeout(()=>{$('toast').hidden=true},1400)}
+function setGreen(c){
+ const l=timing(c.greenStart)*100,w=(timing(c.greenEnd)-timing(c.greenStart))*100
+ $('meter').style.setProperty('--gl',l+'%');$('meter').style.setProperty('--gw',w+'%')
+ $('meter').classList.toggle('contested',c.state==='contested')
+ $('ctx').textContent=c.state==='open'?'OPEN':'CONTESTED';$('ctx').className=c.state
 }
 function sound(){
  audio.mute(mute);$('mute').textContent=mute?'Sound off':'Sound on'
@@ -65,7 +84,12 @@ function event(e){
  audio.play(e)
  const mine=e.player==='you'
  switch(e.type){
-  case 'Release':if(mine)message(e.feedback+(e.quality>.38?'  /  CONTESTED':''),.66);break
+  case 'ShotContext':if(mine)setGreen(e);break
+  case 'PumpFake':if(mine)message('PUMP FAKE',.5);break
+  case 'StealWindup':if(e.target==='you')message('Reach!  Cross or shield the ball',.45);break
+  case 'BlockImpact':message(mine?'REJECTED!':'BLOCKED!',.95);break
+  case 'BoxOut':if(mine)message('Boxed out',.5);break
+  case 'Release':if(mine)message(e.feedback+(e.contested?'  /  CONTESTED':''),.66);break
   case 'scoreChanged':message((mine?'YOU':'CPU')+'  +'+e.points+(e.blaze?'   ON FIRE':''),1.22);break
   case 'shotClockExpired':message('Shot clock violation',1.2);break
   case 'clearRequired':if(mine)message('Clear beyond the arc',1.2);break
@@ -87,8 +111,17 @@ function clearButtons(){
  for(const n of document.querySelectorAll('.act'))n.classList.remove('pressed')
  stick=null;joy={x:0,z:0};$('knob').style.transform=''
 }
+function homeCards(){
+ const t=progress.title,s=progress.state
+ $('repPts').textContent=s.rep;$('repTitle').textContent=t.title
+ const rival=progress.quickRival(),r=rivalOf(rival)
+ $('rival').hidden=false
+ $('rival').innerHTML=s.rematch?'<span class="small hot">Rematch waiting</span><br><b>'+r.tag+'</b> · '+r.profile+' beat you last time. Win for +'+V4.rep.rematchBonus+' bonus Rep.'
+  :'<span class="small hot">Next rival</span><br><b>'+r.tag+'</b> · '+r.profile+' · Win to unlock '+(s.signatures.includes(r.signature)?'Rep':r.item)
+ $('defense').hidden=!progress.defenseDue()
+}
 function home(){
- mode='home';clearButtons();toggleHUD(false);cup=false;outfit()
+ mode='home';clearButtons();toggleHUD(false);cup=false;outfit();homeCards()
  const run=career.run?.state
  $('crownText').textContent=run&&!run.champion?'Resume Crown':'Brooklyn Crown'
  if(temporary)$('location').textContent='Brooklyn  /  Session only'
@@ -107,8 +140,9 @@ function dialog(title,content,close=home,subtitle='Brooklyn Underground'){
 function instructions(back){
  dialog('Run the court',
  '<p><strong>Move</strong> with the left pad or WASD / arrows. Dribbling is automatic. Cross (C) swaps hands and gives a short burst.</p>'+
- '<p><strong>Hold Shoot</strong> or Space and let go in the green zone. Shoot from outside the arc for 2. Inside is 1. Get open first.</p>'+
- '<p><strong>Finish (X)</strong> inside the lane for a layup. Attack the rim at speed for a dunk. On defense, block with Space or reach with C. Chase a loose ball and tap Space for the rebound.</p>'+
+ '<p><strong>Hold Shoot</strong> or Space and let go in the green zone. The green is wide when you are open and narrows when a defender is within reach. A quick tap is a <strong>pump fake</strong>. Outside the arc is 2, inside is 1.</p>'+
+ '<p><strong>Half court.</strong> After a basket the ball is checked at the top of the arc. After a defensive rebound or a steal, take it back beyond the arc before you shoot.</p>'+
+ '<p><strong>Finish (X)</strong> inside the lane for a layup. Attack the rim at speed for a dunk. On defense, block with Space or reach with C. Chase a loose ball and tap Space for the rebound. The orange ring shows where a miss comes down; stand between it and your rival to box out. When a defender winds up a steal, Cross or keep the ball on your far hand.</p>'+
  '<p>First to 11 or ahead after 3 minutes wins. Beat the 12-second clock at the rim. Ties go to sudden death.</p>'+
  '<p>Hit three in a row to catch fire. The next makes count double until you miss, lose the ball or concede a basket.</p>'+
  button('ok','Got it',true),back,'Controls  /  1v1')
@@ -117,17 +151,24 @@ function instructions(back){
 function locker(){
  const s=career.profile.state
  const list=Object.entries(COSMETICS).map(([id,cost])=>{
-  const owned=s.inventory.includes(id),equipped=gear.includes(id)
-  return '<div class="item row spread"><span>'+label(id)+'</span><button data-gear="'+id+'" '+(!owned&&s.blazeCoins<cost?'disabled':'')+'>'+(owned?equipped?'Remove':'Equip':'Buy  ·  '+cost+' B')+'</button></div>'
+  const trial=progress.state.trials[id],owned=s.inventory.includes(id)||!!trial,equipped=gear.includes(id)
+  return '<div class="item row spread"><span>'+label(id)+(trial&&!s.inventory.includes(id)?' <span class="muted small">trial · '+trial+' matches</span>':'')+'</span><button data-gear="'+id+'" '+(!owned&&s.blazeCoins<cost?'disabled':'')+'>'+(owned?equipped?'Remove':'Equip':'Buy  ·  '+cost+' B')+'</button></div>'
  }).join('')
- dialog('Locker room','<div class="row spread"><div>'+coin+s.blazeCoins+' Blaze Coins</div><span class="muted small">Cosmetic only</span></div><div class="list">'+list+'</div><p>Win a match for '+CONFIG.economy.matchWin+' coins. Cup rounds and daily goals also pay out.</p>',home,temporary?'Session only':'Player 23  /  On this device')
+ const v=progress.state,sigs=V4.rivals.map(x=>{const on=v.signatures.includes(x.signature),eq=v.equippedSignature===x.signature
+  return '<div class="item row spread sig'+(on?' on':'')+'"><span>'+x.item+' <span class="muted small">'+x.tag+' · '+x.profile+'</span></span>'+(on?'<button data-sig="'+x.signature+'">'+(eq?'Remove':'Equip')+'</button>':'<span class="muted small">Beat '+x.tag+'</span>')+'</div>'}).join('')
+ dialog('Locker room','<div class="row spread"><div>'+coin+s.blazeCoins+' Blaze Coins</div><span class="muted small">Cosmetic only</span></div><div class="list">'+list+'</div><div class="small">Signature gear  /  Earned, never sold</div><div class="list">'+sigs+'</div><p>Win a match for '+CONFIG.economy.matchWin+' coins. Cup rounds and daily goals also pay out. Signature gear unlocks only by beating its owner.</p>',home,temporary?'Session only':'Player 23  /  On this device')
  for(const btn of $('panel').querySelectorAll('[data-gear]'))btn.onclick=()=>{
   const id=btn.dataset.gear
-  if(!s.inventory.includes(id))career.purchase(id)
+  if(!s.inventory.includes(id)&&!progress.state.trials[id])career.purchase(id)
   const was=gear.includes(id)
   gear=gear.filter(x=>x.split('-')[0]!==id.split('-')[0])
   if(!was)gear.push(id)
   store.setItem('bh.outfit',gear.join(','));outfit();locker()
+ }
+ for(const btn of $('panel').querySelectorAll('[data-sig]'))btn.onclick=()=>{
+  const sig=btn.dataset.sig;progress.equipSignature(progress.state.equippedSignature===sig?null:sig)
+  // The 3D look of signature gear is an Astra art task; the equipped choice is saved and announced.
+  window.dispatchEvent(new CustomEvent('blaze:signature',{detail:{equipped:progress.state.equippedSignature}}));locker()
  }
 }
 function records(){
@@ -152,49 +193,78 @@ function onSaveError(err){
  dialog('Save unavailable','<p>The device could not save this result. Existing records were kept. Check available storage before starting another game.</p>'+button('back','Back to court'),null,'Local storage')
  $('back').onclick=home
 }
-function start(isCup){
- mode='preparing';cup=isCup
+function start(isCup,how=isCup?'cup':'quick'){
+ mode='preparing';cup=isCup;kind=how
  dialog('Brooklyn','<p>Setting up the court…</p>',null,isCup?'Brooklyn Crown':'Quick play')
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
   try{
    if(cup){
     career.start(level);spec=career.next()
     if(!spec){home();records();return}
-   }else spec={matchId:'quick-'+Date.now(),players:['you','cpu1'],firstPossession:'you',difficulty:level,stage:'Quick play'}
-   coinsAtStart=career.profile.state.blazeCoins
+   }else if(kind==='defense')spec=progress.defenseSpec()
+   else spec={matchId:'quick-'+Date.now(),players:['you',progress.quickRival()],firstPossession:'you',difficulty:level,stage:'Quick play',format:'half'}
+   coinsAtStart=career.profile.state.blazeCoins;repAtStart=progress.state.rep
    game=new Duel(spec,scene,{emit:event})
-   actors.players[1].equip([],['08','08','11','02','35','41','17','06'][Number(spec.players[1].slice(3))])
-   $('cpuName').textContent=cup?tag(spec.players[1]):'CPU'
-   $('pace').innerHTML=spec.stage.toUpperCase()+'<br>'+spec.difficulty.toUpperCase()+'  ·  TO 11'
+   actors.players[1].equip([],jersey(spec.players[1]))
+   $('cpuName').textContent=tag(spec.players[1])
+   $('pace').innerHTML=spec.stage.toUpperCase()+'  ·  '+profileOf(spec.players[1]).toUpperCase()+'<br>'+spec.difficulty.toUpperCase()+'  ·  '+(game.half?'HALF COURT':'FULL COURT')+'  ·  TO 11'
    $('toast').hidden=true;until=0
    carry=0;previous=performance.now();firstFrame=true;clearButtons();toggleHUD(true);mode='play';hud()
   }catch(e){onSaveError(e)}
  }))
 }
+let last=null
 function finish(){
- mode='result';clearButtons();$('hud').hidden=true
+ mode='result';clearButtons();$('hud').hidden=true;marker.visible=false
  const r=game.match.result(),win=r.winner==='you'
  try{
   const result=cup?career.finish(r):null
   if(!cup)career.profile.recordMatch(r,Date.now())
-  adController.announce({placement:'PostMatchDouble',matchId:r.matchId});adController.announce({placement:'DailyBonus'})
-  if(career.continueOffer)adController.announce({placement:'TournamentContinue',run:career.run})
-  const p=career.profile.state,earned=p.blazeCoins-coinsAtStart
-  const rec=cup&&result&&difficultyRecommendation(spec.difficulty,p.tournamentHistory)
-  const text=result?result.placement==='Champion'?'Brooklyn champion':result.placement:win?'Victory':'Defeat'
-  dialog(text,'<div class="grid">'+tile(r.scores.join(' – '),'You / CPU')+tile(r.hits[0]+' / '+r.attempts[0],'Shots made')+tile('+'+earned,'Blaze coins')+'</div>'+
-   '<p>'+(r.finishReason==='SuddenDeath'?'Sudden death':r.finishReason==='TimeExpired'?'Final buzzer':'First to 11')+(result?'  ·  '+result.competitionPoints+' weekly points  ·  Winner: '+tag(result.champion):'')+'</p>'+
-   (rec?'<p>Two titles in a row. Try '+rec.recommended+' next.</p>':'')+
-   button('again',cup&&!result?'Next round':cup?'New tournament':'Play again',true)+button('return','Main menu'),null,spec.stage+'  /  '+spec.difficulty)
-  $('again').onclick=()=>cup?bracket():start(false);$('return').onclick=home
+  const run=career.run?.state,continued=cup&&!!run?.adContinued
+  const gained=progress.recordMatch({result:r,difficulty:spec.difficulty,mode:cup?'cup':kind,adContinued:continued})
+  let crownRep=null
+  if(result?.placement==='Champion')crownRep=progress.recordChampion({tournamentId:result.tournamentId,difficulty:result.difficulty,adContinued:result.adContinued,completedAt:result.completedAt})
+  const extra=progress.progressExtraQuest(r,career.profile)
+  last={r,win,result,gained,crownRep,extra}
+  resultScreen()
  }catch(e){onSaveError(e)}
+}
+function adButtons(){
+ const {r,win}=last,offers=[]
+ const add=(context,text)=>{const o=adHub.offer(context);if(o.eligible)offers.push({context,text})}
+ if(win)add({placement:'PostMatchDouble',matchId:r.matchId},'Double this win reward')
+ if(career.continueOffer)add({placement:'TournamentContinue',run:career.run},'Continue the cup once (unranked)')
+ add({placement:'DailyBonus'},'Daily bonus  +'+CONFIG.ads.dailyBonusCoins+' B')
+ const p=career.profile.state,trial=Object.keys(COSMETICS).find(id=>!p.inventory.includes(id)&&!progress.state.trials[id])
+ if(trial)add({placement:'CosmeticTrial',item:trial},'Try '+label(trial)+' for '+V4.ads.trialMatches+' matches')
+ add({placement:'ExtraQuest'},'Extra daily goal  +'+V4.ads.extraQuestCoins+' B')
+ return offers
+}
+function resultScreen(){
+ const {r,win,result,gained,crownRep,extra}=last
+ const p=career.profile.state,earned=p.blazeCoins-coinsAtStart,t=progress.title
+ const rec=cup&&result&&difficultyRecommendation(spec.difficulty,p.tournamentHistory)
+ const text=kind==='defense'?(win?'Crown defended':'Crown lost this week'):result?result.placement==='Champion'?'Brooklyn champion':result.placement:win?'Victory':'Defeat'
+ const unlocked=gained.unlocked?V4.rivals.find(x=>x.signature===gained.unlocked):null
+ const offers=adButtons()
+ dialog(text,'<div class="grid">'+tile(r.scores.join(' – '),'You / '+tag(r.players[1]))+tile(r.hits[0]+' / '+r.attempts[0],'Shots made')+tile('+'+earned,'Blaze coins')+tile('+'+(progress.state.rep-repAtStart),'Rep  ·  '+t.title)+'</div>'+
+  '<p>'+(r.finishReason==='SuddenDeath'?'Sudden death':r.finishReason==='TimeExpired'?'Final buzzer':'First to 11')+(result?'  ·  '+result.competitionPoints+' weekly points  ·  Winner: '+tag(result.champion):'')+
+  (gained.bonus==='rematch'?'  ·  Rematch won':'')+(crownRep?.rep?'  ·  Crown +'+crownRep.rep+' Rep':'')+(extra?'  ·  Extra goal +'+extra+' B':'')+'</p>'+
+  (unlocked?'<p class="hot">Unlocked: '+unlocked.item+' (signature of '+unlocked.tag+')</p>':'')+
+  (rec?'<p>Two titles in a row. Try '+rec.recommended+' next.</p>':'')+
+  '<div class="goal small">Next goal  ·  '+progress.nextGoal(p)+'</div>'+
+  button('again',cup&&!result?'Next round':cup?'New tournament':kind==='defense'?'Main menu':'Play again',true)+
+  offers.map((o,i)=>'<button class="main-btn adbtn" id="ad'+i+'">'+o.text+'<span>▶ ad</span></button>').join('')+
+  button('return','Main menu'),null,spec.stage+'  /  '+spec.difficulty)
+ $('again').onclick=()=>cup?bracket():kind==='defense'?home():start(false);$('return').onclick=home
+ offers.forEach((o,i)=>{$('ad'+i).onclick=()=>{const q=adHub.request({attemptId:'ad:'+o.context.placement+':'+Date.now(),...o.context});if(!q.accepted)message2('Ad unavailable')}})
 }
 function resume(){
  mode='play';$('overlay').hidden=true;previous=performance.now();carry=0
 }
 function pause(){
  if(mode!=='play'&&mode!=='pause')return
- const holding=mode==='play'&&game.players[0].act?.kind==='shot'&&!game.players[0].act.released
+ const holding=mode==='play'&&game.players[0].act?.kind==='shot'&&!game.players[0].act.released&&game.players[0].act.t>=V4.input.pumpFakeWindowS
  if(holding)game.press('release')
  mode='pause'
  dialog('Time out','<p>'+spec.stage+'  ·  '+spec.difficulty+'  ·  '+(cup?'Leaving restarts the current round.':'Leaving discards this match.')+'</p>'+
@@ -217,16 +287,20 @@ function hud(){
  const dunk=dist<2.02&&dist>.35&&(Math.hypot(a.vx,a.vz)>1.65||dist<1.24)
  $('finish').lastChild.textContent=loose?'Board':!att?'Jump':dunk?'Dunk':dist<=3.1?'Layup':'Pull up'
  $('cross').lastChild.textContent=att?'Cross':'Steal'
+ const live=att&&!game.shot&&!game.dead&&!a.act&&dist>3.1?game.shotContext(a):null
  const charging=a.act?.kind==='shot'&&!a.act.released
  $('meter').hidden=!charging
  if(charging){const p=timing(a.act.t)*100+'%';$('power').style.width=p;$('pin').style.left=p}
  $('toast').hidden=game.time>until
- const hint=s.clearRequired==='you'?'Clear beyond the defended arc':game.dead||game.shot&&!loose||a.act?.gather&&!charging?'':loose?'Chase the rebound':s.phase==='sudden-death'?'Next basket wins':s.onFire[0]?'ON FIRE   /   ×2':s.onFire[1]?'CPU ON FIRE   /   ×2':charging?'Release in the green':!att?'Defend  ·  Block or steal':dist<=3.1?'Attack the rim  ·  Finish':s.elapsedMs<6200?'Hold Shoot  ·  Release in green':''
+ const hint=s.clearRequired==='you'?'Clear beyond the defended arc':game.dead||game.shot&&!loose||a.act?.gather&&!charging?'':loose?'Chase the rebound':s.phase==='sudden-death'?'Next basket wins':s.onFire[0]?'ON FIRE   /   ×2':s.onFire[1]?'CPU ON FIRE   /   ×2':charging?'Release in the green':!att?'Defend  ·  Block or steal':dist<=3.1?'Attack the rim  ·  Finish':live?(live.state==='open'?'Open look  ·  Wide green':'Contested  ·  Pump fake or step back'):s.elapsedMs<6200?'Hold Shoot  ·  Tap = pump fake':''
  $('hint').textContent=hint;$('hint').hidden=!hint
+ const target=game.shot?.loose?game.shot.target:null
+ marker.visible=!!target
+ if(target){marker.position.set(target.x,.025,target.z);const k=1+.12*Math.sin(game.time*14);marker.scale.set(k,k,k)}
 }
 function controls(){
  $('quick').onclick=()=>start(false);$('crown').onclick=bracket
- $('help').onclick=()=>instructions(home);$('records').onclick=records;$('profile').onclick=locker
+ $('help').onclick=()=>instructions(home);$('defense').onclick=()=>start(false,'defense');$('records').onclick=records;$('profile').onclick=locker
  $('pause').onclick=pause;$('mute').onclick=toggleMute
  for(const b of $('difficulty').children)b.onclick=()=>{selectDifficulty(b.textContent);store.setItem('bh.level',level)}
  addEventListener('pointerdown',e=>{audio.unlock();if(e.target.closest('button:not(.act)'))audio.play({type:'UI'})},true)
@@ -296,6 +370,8 @@ function frame(now){
   if(mode==='play'||menu){
    carry+=delta
    const cmd=input()
+   // V4 block hit-stop: freeze the simulation for 80 ms of real time.
+   if(!menu&&game.hitstop>0){game.hitstop=Math.max(0,game.hitstop-delta);carry=0}
    while(carry>=DT){
     if(menu){game.time+=DT;game.dribble(game.owner)}
     else game.step(cmd)
@@ -318,6 +394,9 @@ async function boot(){
  document.body.prepend(renderer.domElement)
  scene=await createVenue(0,innerWidth/innerHeight)
  actors=await athletes(scene.scene)
+ // Rebound landing marker: a flat HUD ring on the floor, not court art.
+ marker=new T.Mesh(new T.RingGeometry(.26,.36,40),new T.MeshBasicMaterial({color:0xffb347,transparent:true,opacity:.85,depthWrite:false}))
+ marker.rotation.x=-Math.PI/2;marker.visible=false;marker.renderOrder=5;scene.scene.add(marker)
  camera=broadcast(scene);size();controls();selectDifficulty(level);sound()
  home();debugControls();frame(performance.now());$('loading').hidden=true
 }
