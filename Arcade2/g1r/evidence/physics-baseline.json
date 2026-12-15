@@ -1,0 +1,303 @@
+{
+  "old": {
+    "rootJumpM": 0.4957179287148255,
+    "wristDeltaM": 0.006012776314833171,
+    "firstPassIterations": 236,
+    "finalIterations": 2474,
+    "postFirstPass": 2238,
+    "oldRejected": true
+  },
+  "geometry": {
+    "rimTop": 3.05,
+    "innerDiameter": 0.45,
+    "netHooks": 12,
+    "netLength": 0.42
+  },
+  "fixtures": [
+    {
+      "label": "clean 0",
+      "expect": 1,
+      "actual": 1
+    },
+    {
+      "label": "below 0",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "outside 0",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "reversal 0",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "clean 1",
+      "expect": 1,
+      "actual": 1
+    },
+    {
+      "label": "below 1",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "outside 1",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "reversal 1",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "clean 2",
+      "expect": 1,
+      "actual": 1
+    },
+    {
+      "label": "below 2",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "outside 2",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "reversal 2",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "clean 3",
+      "expect": 1,
+      "actual": 1
+    },
+    {
+      "label": "below 3",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "outside 3",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "reversal 3",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "clean 4",
+      "expect": 1,
+      "actual": 1
+    },
+    {
+      "label": "below 4",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "outside 4",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "reversal 4",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "clean 5",
+      "expect": 1,
+      "actual": 1
+    },
+    {
+      "label": "below 5",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "outside 5",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "reversal 5",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "clean 6",
+      "expect": 1,
+      "actual": 1
+    },
+    {
+      "label": "below 6",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "outside 6",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "reversal 6",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "clean 7",
+      "expect": 1,
+      "actual": 1
+    },
+    {
+      "label": "below 7",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "outside 7",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "reversal 7",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "clean 8",
+      "expect": 1,
+      "actual": 1
+    },
+    {
+      "label": "below 8",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "outside 8",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "reversal 8",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "clean 9",
+      "expect": 1,
+      "actual": 1
+    },
+    {
+      "label": "below 9",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "outside 9",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "reversal 9",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "clean 10",
+      "expect": 1,
+      "actual": 1
+    },
+    {
+      "label": "below 10",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "outside 10",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "reversal 10",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "clean 11",
+      "expect": 1,
+      "actual": 1
+    },
+    {
+      "label": "below 11",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "outside 11",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "reversal 11",
+      "expect": 0,
+      "actual": 0
+    },
+    {
+      "label": "Astra oblique regression",
+      "expect": 1,
+      "actual": 1
+    },
+    {
+      "label": "duplicate",
+      "expect": 1,
+      "actual": 1
+    },
+    {
+      "label": "moving rim alone",
+      "expect": 0,
+      "actual": 0
+    }
+  ],
+  "drop": {
+    "n": 20,
+    "min": 1.0462003183962496,
+    "max": 1.0462003183962496
+  },
+  "shots": {
+    "n": 10000,
+    "scores": 2651,
+    "duplicates": 0,
+    "solverLimits": 0,
+    "clearValid": 1390,
+    "clearInvalid": 0,
+    "wrong": 0,
+    "contactCases": 8591,
+    "unclassified": 19,
+    "errors": []
+  },
+  "spin": {
+    "positive": [
+      0.10944518605971486,
+      0.44025382543328817,
+      0.4
+    ],
+    "negative": [
+      0.48190061197484646,
+      0.2250430598068556,
+      0.4
+    ]
+  },
+  "limitations": "Static clean-trajectory oracle only; contact cases and boundary band are not independently classified. No net/body solver or rig integration. Wrong count must be zero before integration."
+}
