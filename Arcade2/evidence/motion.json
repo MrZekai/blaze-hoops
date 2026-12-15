@@ -1,7 +1,7 @@
 {
   "model": {
     "height": 1.8883671298557496,
-    "bones": 23,
+    "bones": 38,
     "clips": [
       "Jumpshot",
       "OneHandDunk"
@@ -32,11 +32,19 @@
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.00023506661189584256,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 0.03333333333333333,
@@ -62,11 +70,19 @@
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0007178348514745199,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 0.06666666666666667,
@@ -92,11 +108,19 @@
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0007438581531911682,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 0.1,
@@ -122,11 +146,19 @@
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0009361428609573929,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 0.13333333333333333,
@@ -152,11 +184,19 @@
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0009710099474281282,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 0.16666666666666666,
@@ -182,11 +222,19 @@
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0010028636889848096,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 0.2,
@@ -212,11 +260,19 @@
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0009903549862355977,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 0.23333333333333334,
@@ -242,11 +298,19 @@
         0.09295580358145726,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.000928813647911365,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 0.26666666666666666,
@@ -272,11 +336,19 @@
         0.18267051218319744,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008809939216988657,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 0.3,
@@ -302,11 +374,19 @@
         0.26601603825766823,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008313116890836502,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 0.3333333333333333,
@@ -332,11 +412,19 @@
         0.34008636888545957,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0007938395332472811,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 0.36666666666666664,
@@ -362,11 +450,19 @@
         0.402298889883334,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0007754403780792593,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 0.4,
@@ -392,11 +488,19 @@
         0.4504844339512096,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0007782642344871397,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 0.43333333333333335,
@@ -422,11 +526,19 @@
         0.4829629131445341,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0007991977873589584,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 0.4666666666666667,
@@ -452,19 +564,27 @@
         0.49860189859059006,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008289805537128532,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 0.5,
       "mode": "Jumpshot",
       "ball": [
-        1.4490040305995167,
-        2.6155309794766923,
-        0.20607001079051848
+        1.4082805085102725,
+        2.6256970136822324,
+        0.20843326231450576
       ],
       "handSocket": [
         1.3572324173139618,
@@ -476,25 +596,33 @@
         2.5107305969165616,
         0.21666102031555434
       ],
-      "gap": 0.14649661367848285,
+      "gap": 0.1341505325136919,
       "root": [
         1,
         0.4968561049466213,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008549984093009381,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 0.5333333333333333,
       "mode": "Jumpshot",
       "ball": [
-        1.6089588039959346,
-        2.7506416560768403,
-        0.19678757787202664
+        1.5187791924074858,
+        2.8104508940134907,
+        0.20202084586029012
       ],
       "handSocket": [
         1.3578062449911603,
@@ -506,25 +634,33 @@
         2.491274935252438,
         0.22774092916371094
       ],
-      "gap": 0.3935815434952772,
+      "gap": 0.3962417364076254,
       "root": [
         1,
         0.47778640289307045,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008662693581475021,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 0.5666666666666667,
       "mode": "Jumpshot",
       "ball": [
-        1.7689135773923526,
-        2.874852332676989,
-        0.1875051449535348
+        1.6292778763046991,
+        2.9843047743447495,
+        0.19560842940607448
       ],
       "handSocket": [
         1.3547465320382208,
@@ -536,25 +672,33 @@
         2.4555100367714835,
         0.2343286669649011
       ],
-      "gap": 0.6319810926625551,
+      "gap": 0.6469241243028228,
       "root": [
         1,
         0.442057696752305,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008628260665489477,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 0.6,
       "mode": "Jumpshot",
       "ball": [
-        1.9288683507887705,
-        2.9881630092771365,
-        0.17822271203504295
+        1.7397765602019124,
+        3.1472586546760084,
+        0.18919601295185884
       ],
       "handSocket": [
         1.3543846002039563,
@@ -566,25 +710,33 @@
         2.4044789696485136,
         0.23578323327209366
       ],
-      "gap": 0.8620274144482232,
+      "gap": 0.8886104706861533,
       "root": [
         1,
         0.39091574123401507,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.000853009903188727,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 0.6333333333333333,
       "mode": "Jumpshot",
       "ball": [
-        2.0888231241851885,
-        3.0905736858772843,
-        0.1689402791165511
+        1.8502752440991257,
+        3.2993125350072665,
+        0.1827835964976432
       ],
       "handSocket": [
         1.3576839093155786,
@@ -596,25 +748,33 @@
         2.3388436742669945,
         0.23583057066966112
       ],
-      "gap": 1.0925583563642356,
+      "gap": 1.132191602255425,
       "root": [
         1,
         0.3261437056390608,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.00084381714962504,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 0.6666666666666666,
       "mode": "Jumpshot",
       "ball": [
-        2.2487778975816064,
-        3.1820843624774326,
-        0.15965784619805926
+        1.960773927996339,
+        3.440466415338525,
+        0.17637118004342756
       ],
       "handSocket": [
         1.3634723081960376,
@@ -626,25 +786,33 @@
         2.261152724719527,
         0.23494738015502664
       ],
-      "gap": 1.3222462389134453,
+      "gap": 1.375670935292221,
       "root": [
         1,
         0.2500000000000004,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008389720724660917,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 0.7,
       "mode": "Jumpshot",
       "ball": [
-        2.4087326709780243,
-        3.262695039077581,
-        0.1503754132795674
+        2.0712726118935527,
+        3.5707202956697843,
+        0.16995876358921191
       ],
       "handSocket": [
         1.3705270434265167,
@@ -656,25 +824,33 @@
         2.174365508485035,
         0.2336252751922948
       ],
-      "gap": 1.5495809669700913,
+      "gap": 1.6167535931146675,
       "root": [
         1,
         0.1651395309775838,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008389222626026424,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 0.7333333333333333,
       "mode": "Jumpshot",
       "ball": [
-        2.5686874443744423,
-        3.3324057156777287,
-        0.14109298036107557
+        2.181771295790767,
+        3.6900741760010427,
+        0.16354634713499627
       ],
       "handSocket": [
         1.3775818144406182,
@@ -686,25 +862,33 @@
         2.081798161454513,
         0.23236849200390747
       ],
-      "gap": 1.77283316056685,
+      "gap": 1.8528395883036373,
       "root": [
         1,
         0.07452113308808779,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.000840888480433041,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 0.7666666666666667,
       "mode": "Jumpshot",
       "ball": [
-        2.7286422177708602,
-        3.391216392277877,
-        0.13181054744258372
+        2.292269979687981,
+        3.798528056332301,
+        0.15713393068078063
       ],
       "handSocket": [
         1.3833251653246261,
@@ -716,25 +900,33 @@
         2.005727387682538,
         0.23169670632902037
       ],
-      "gap": 1.9764440821125824,
+      "gap": 2.0643323516115752,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.00084195385665369,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 0.8,
       "mode": "Jumpshot",
       "ball": [
-        2.8885969911672777,
-        3.4391270688780256,
-        0.1225281145240919
+        2.4027686635851953,
+        3.89608193666356,
+        0.150721514226565
       ],
       "handSocket": [
         1.3863842100502843,
@@ -746,25 +938,33 @@
         2.0050462401543894,
         0.23215476792617143
       ],
-      "gap": 2.1200117785303756,
+      "gap": 2.199585536520325,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008413046680598705,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 0.8333333333333334,
       "mode": "Jumpshot",
       "ball": [
-        3.0485517645636953,
-        3.476137745478173,
-        0.11324568160560008
+        2.5132673474824094,
+        3.9827358169948184,
+        0.14430909777234935
       ],
       "handSocket": [
         1.385286439715557,
@@ -776,25 +976,33 @@
         2.005705189529884,
         0.23432881959047813
       ],
-      "gap": 2.260579539113901,
+      "gap": 2.326472377880786,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008395674683068836,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 0.8666666666666667,
       "mode": "Jumpshot",
       "ball": [
-        3.2085065379601128,
-        3.502248422078321,
-        0.10396324868710827
+        2.6237660313796236,
+        4.058489697326078,
+        0.1378966813181337
       ],
       "handSocket": [
         1.3942097767954702,
@@ -806,25 +1014,33 @@
         1.9981977401466486,
         0.28462335448819315
       ],
-      "gap": 2.3951655458079983,
+      "gap": 2.44594657902417,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008373093484109921,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 0.9,
       "mode": "Jumpshot",
       "ball": [
-        3.36846131135653,
-        3.5174590986784695,
-        0.09468081576861645
+        2.734264715276838,
+        4.1233435776573355,
+        0.13148426486391807
       ],
       "handSocket": [
         1.4185282334143805,
@@ -836,25 +1052,33 @@
         1.9476267442460826,
         0.4221217900094638
       ],
-      "gap": 2.5487557864252834,
+      "gap": 2.5914447617146563,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008349458115395834,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 0.9333333333333333,
       "mode": "Jumpshot",
       "ball": [
-        3.5284160847529473,
-        3.5217697752786177,
-        0.08539838285012463
+        2.844763399174052,
+        4.177297457988594,
+        0.12507184840970242
       ],
       "handSocket": [
         1.4344646336404647,
@@ -866,25 +1090,33 @@
         1.7852741844697702,
         0.6081117023515982
       ],
-      "gap": 2.795028708463387,
+      "gap": 2.849862814207449,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.000833441194394505,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 0.9666666666666667,
       "mode": "Jumpshot",
       "ball": [
-        3.688370858149365,
-        3.5151804518787655,
-        0.07611594993163283
+        2.955262083071266,
+        4.220351338319853,
+        0.11865943195548684
       ],
       "handSocket": [
         1.4087166388351995,
@@ -896,25 +1128,33 @@
         1.4807975422999933,
         0.7119086600372102
       ],
-      "gap": 3.166822854804302,
+      "gap": 3.2571522979424885,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008337032001288547,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 1,
       "mode": "Jumpshot",
       "ball": [
-        3.848325631545783,
-        3.4976911284789143,
-        0.06683351701314097
+        3.0657607669684803,
+        4.252505218651111,
+        0.11224701550127125
       ],
       "handSocket": [
         1.3414860801268051,
@@ -926,25 +1166,33 @@
         1.175737253926314,
         0.6257713744009373
       ],
-      "gap": 3.5366742384574463,
+      "gap": 3.655799262154114,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008358379425691567,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 1.0333333333333334,
       "mode": "Jumpshot",
       "ball": [
-        4.0082804049422025,
-        3.4693018050790627,
-        0.05755108409464907
+        3.1762594508656945,
+        4.273759098982369,
+        0.10583459904705567
       ],
       "handSocket": [
         1.275936883717864,
@@ -956,25 +1204,33 @@
         1.0114777930359773,
         0.45074055920167855
       ],
-      "gap": 3.7858728604925154,
+      "gap": 3.9048805598891185,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008393698688035536,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 1.0666666666666667,
       "mode": "Jumpshot",
       "ball": [
-        4.1682351783386205,
-        3.4300124816792104,
-        0.04826865117615725
+        3.2867581347629087,
+        4.284112979313628,
+        0.09942218259284008
       ],
       "handSocket": [
         1.2365886573714036,
@@ -986,25 +1242,33 @@
         0.9588593542315713,
         0.31775501657732075
       ],
-      "gap": 3.936332371683012,
+      "gap": 4.033494318956796,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008433300249305253,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 1.1,
       "mode": "Jumpshot",
       "ball": [
-        4.328189951735039,
-        3.379823158279358,
-        0.03898621825766537
+        3.397256818660123,
+        4.283566859644886,
+        0.0930097661386245
       ],
       "handSocket": [
         1.2238582539084584,
@@ -1016,25 +1280,33 @@
         0.9498012274566798,
         0.2700753309369257
       ],
-      "gap": 4.039082559253205,
+      "gap": 4.104582746676539,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008463929332927009,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 1.1333333333333333,
       "mode": "Jumpshot",
       "ball": [
-        4.488144725131457,
-        3.3187338348795072,
-        0.029703785339173557
+        3.507755502557337,
+        4.2721207399761445,
+        0.08659734968440891
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1046,25 +1318,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 4.126322382907441,
+      "gap": 4.154872017446071,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008474765113765529,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 1.1666666666666667,
       "mode": "Jumpshot",
       "ball": [
-        4.648099498527876,
-        3.2467445114796543,
-        0.020421352420681677
+        3.618254186454551,
+        4.249774620307403,
+        0.08018493323019332
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1076,25 +1356,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 4.212406408482668,
+      "gap": 4.198558950230664,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008461983642969848,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 1.2,
       "mode": "Jumpshot",
       "ball": [
-        4.808054271924294,
-        3.1638551880798023,
-        0.011138919502189856
+        3.7287528703517654,
+        4.2165285006386615,
+        0.07377251677597774
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1106,25 +1394,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 4.2979518524735445,
+      "gap": 4.236020341546589,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008430462245565992,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 1.2333333333333334,
       "mode": "Jumpshot",
       "ball": [
-        4.968009045320714,
-        3.07006586467995,
-        0.0018564865836979698
+        3.8392515542489796,
+        4.172382380969919,
+        0.06736010032176215
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1136,25 +1432,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 4.383608615889207,
+      "gap": 4.2676748943524405,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.000839218238642236,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 1.2666666666666666,
       "mode": "Jumpshot",
       "ball": [
-        5.127963818717132,
-        2.9653765412800976,
-        -0.007425946334793853
+        3.9497502381461937,
+        4.117336261301178,
+        0.060947683867546565
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1166,25 +1470,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 4.4700564521410815,
+      "gap": 4.2939872408354045,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008360269358353139,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 1.3,
       "mode": "Jumpshot",
       "ball": [
-        5.2879185921135505,
-        2.8497872178802446,
-        -0.01670837925328574
+        4.060248922043407,
+        4.051390141632437,
+        0.05453526741333098
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1196,25 +1508,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 4.558001466873528,
+      "gap": 4.315472235101997,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008343462411476983,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 1.3333333333333333,
       "mode": "Jumpshot",
       "ball": [
-        5.4478733655099685,
-        2.723297894480393,
-        -0.025990812171777556
+        4.170747605940619,
+        3.974544021963695,
+        0.04812285095911539
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1226,25 +1546,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 4.648171909377683,
+      "gap": 4.332699440596978,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008344750325138784,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 1.3666666666666667,
       "mode": "Jumpshot",
       "ball": [
-        5.607828138906387,
-        2.5859085710805396,
-        -0.03527324509026943
+        4.281246289837831,
+        3.8867979022949535,
+        0.04171043450489981
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1256,25 +1584,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 4.741313243015916,
+      "gap": 4.34629769488044,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008361849709988802,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 1.4,
       "mode": "Jumpshot",
       "ball": [
-        5.767782912302805,
-        2.4376192476806873,
-        -0.04455567800876125
+        4.391744973735044,
+        3.7881517826262114,
+        0.03529801805068422
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1286,25 +1622,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 4.8381825246245675,
+      "gap": 4.356959586464342,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008387770896439677,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 1.4333333333333333,
       "mode": "Jumpshot",
       "ball": [
-        5.927737685699224,
-        2.278429924280834,
-        -0.05383811092725313
+        4.502243657632256,
+        3.67860566295747,
+        0.028885601596468635
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1316,25 +1660,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 4.939542169111576,
+      "gap": 4.365445619344858,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008413316458962858,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 1.4666666666666666,
       "mode": "Jumpshot",
       "ball": [
-        6.087692459095642,
-        2.1083406008809815,
-        -0.06312054384574495
+        4.612742341529469,
+        3.558159543288728,
+        0.02247318514225305
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1346,25 +1698,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 5.046153222673213,
+      "gap": 4.372587771659983,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.000843099490145323,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 1.5,
       "mode": "Jumpshot",
       "ball": [
-        6.247647232492061,
-        1.9273512774811281,
-        -0.07240297676423685
+        4.723241025426681,
+        3.426813423619986,
+        0.016060768688037463
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1376,25 +1736,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 5.158768312506795,
+      "gap": 4.379292078698277,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008436961049740241,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 1.5333333333333334,
       "mode": "Jumpshot",
       "ball": [
-        6.407602005888481,
-        1.735461954081275,
-        -0.08168540968272876
+        4.833739709323893,
+        3.284567303951244,
+        0.009648352233821877
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1406,25 +1774,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 5.2781244783037,
+      "gap": 4.386539793586822,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008431094694307771,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 1.5666666666666667,
       "mode": "Jumpshot",
       "ball": [
-        6.567556779284899,
-        1.5326726306814231,
-        -0.09096784260122061
+        4.944238393221106,
+        3.1314211842825026,
+        0.0032359357796062915
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1436,25 +1812,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 5.404936116873081,
+      "gap": 4.395386611847756,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008416902586242858,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 1.6,
       "mode": "Jumpshot",
       "ball": [
-        6.727511552681317,
-        1.3189833072815698,
-        -0.10025027551971251
+        5.054737077118318,
+        2.96737506461376,
+        -0.0031764806746092953
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1466,25 +1850,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 5.539888282348811,
+      "gap": 4.406959403879859,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008400186015773369,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 1.6333333333333333,
       "mode": "Jumpshot",
       "ball": [
-        6.763610289052309,
-        1.0943939838817178,
-        -0.10953270843820435
+        5.165235761015531,
+        2.7924289449450184,
+        -0.009588897128824882
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1496,25 +1888,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 5.560220567789365,
+      "gap": 4.4224499020849235,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 58,
+      "netTotalHits": 165,
+      "netDisplacement": 0.1416312484030529,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 1.6666666666666667,
       "mode": "Jumpshot",
       "ball": [
-        6.6596396863446365,
-        0.858904660481864,
-        -0.11881514135669625
+        5.275734444912743,
+        2.606582825276277,
+        -0.01600131358304047
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1526,25 +1926,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 5.44993038773606,
+      "gap": 4.443104859313396,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.09416793323876405,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 1.7,
       "mode": "Jumpshot",
       "ball": [
-        6.555669083636964,
-        0.6125153370820118,
-        -0.12809757427518811
+        5.386233128809955,
+        2.4098367056075354,
+        -0.022413730037256056
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1556,25 +1964,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 5.350162069781385,
+      "gap": 4.470212353667502,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.18939891146340898,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 1.7333333333333334,
       "mode": "Jumpshot",
       "ball": [
-        6.4516984809292905,
-        0.35522601368215784,
-        -0.13738000719368001
+        5.496731812707168,
+        2.2021905859387934,
+        -0.02882614649147164
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1586,25 +2002,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 5.263045263865187,
+      "gap": 4.505084174658558,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.2351998008600398,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 1.7666666666666666,
       "mode": "Jumpshot",
       "ball": [
-        6.350327143289311,
-        0.13793375534440133,
-        -0.1464303792892094
+        5.60723049660438,
+        1.9836444662700519,
+        -0.03523856294568723
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1616,25 +2040,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 5.186582986448938,
+      "gap": 4.549034584251142,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.2761276115089425,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 1.8,
       "mode": "Jumpshot",
       "ball": [
-        6.272349191258558,
-        0.3112763087883039,
-        -0.15339220397807832
+        5.717729180501593,
+        1.7541983466013105,
+        -0.04165097939990282
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1646,25 +2078,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 5.090330360990653,
+      "gap": 4.603356176418441,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.2907008866133505,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 1.8333333333333333,
       "mode": "Jumpshot",
       "ball": [
-        6.194371239227804,
-        0.4737188622322053,
-        -0.16035402866694717
+        5.828227864398805,
+        1.5138522269325692,
+        -0.0480633958541184
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1676,25 +2116,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 5.000176429304029,
+      "gap": 4.669294005709629,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.2899986468497371,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 1.8666666666666667,
       "mode": "Jumpshot",
       "ball": [
-        6.11639328719705,
-        0.6252614156761075,
-        -0.16731585335581609
+        5.938726548296017,
+        1.2626061072638277,
+        -0.05447581230833399
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1706,25 +2154,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 4.915376155774799,
+      "gap": 4.748019540745118,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.2768467757599894,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 1.9,
       "mode": "Jumpshot",
       "ball": [
-        6.038415335166296,
-        0.7659039691200087,
-        -0.17427767804468494
+        6.04922523219323,
+        1.0004599875950866,
+        -0.060888228762549575
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1736,25 +2192,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 4.83518640662421,
+      "gap": 4.840606235361534,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.26524658073693363,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 1.9333333333333333,
       "mode": "Jumpshot",
       "ball": [
-        5.960437383135542,
-        0.8956465225639106,
-        -0.18123950273355383
+        6.159723916090442,
+        0.7274138679263453,
+        -0.06730064521676517
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1766,25 +2230,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 4.7588739007568455,
+      "gap": 4.948008525412287,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.24453411545282555,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 1.9666666666666666,
       "mode": "Jumpshot",
       "ball": [
-        5.882459431104788,
-        1.0144890760078118,
-        -0.18820132742242268
+        6.270222599987655,
+        0.44346774825760416,
+        -0.07371306167098075
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1796,25 +2268,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 4.685722701917774,
+      "gap": 5.071045819228903,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.21892408878010336,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 2,
       "mode": "Jumpshot",
       "ball": [
-        5.804481479074035,
-        1.1224316294517138,
-        -0.1951631521112916
+        6.380721283884867,
+        0.14862162858886305,
+        -0.08012547812519634
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1826,25 +2306,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 4.615041125677765,
+      "gap": 5.2103925765287675,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.1975339227606393,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 2.033333333333333,
       "mode": "Jumpshot",
       "ball": [
-        5.726503527043281,
-        1.2194741828956146,
-        -0.20212497680016045
+        6.474216476311168,
+        0.3292108205504808,
+        -0.0855511546053085
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1856,25 +2344,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 4.546167992672281,
+      "gap": 5.2839550691195925,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.17801968230272097,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 2.066666666666667,
       "mode": "Jumpshot",
       "ball": [
-        5.648525575012527,
-        1.3056167363395168,
-        -0.2090868014890294
+        6.565930383945855,
+        0.5495170438920989,
+        -0.09087346026230743
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1886,25 +2382,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 4.478478216311299,
+      "gap": 5.360398090271944,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.15684577552966192,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 2.1,
       "mode": "Jumpshot",
       "ball": [
-        5.570547622981773,
-        1.3808592897834178,
-        -0.21604862617789825
+        6.657644291580543,
+        0.7589232672337171,
+        -0.09619576591930636
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1916,25 +2420,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 4.411387765526017,
+      "gap": 5.446321110374313,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.1353733628857805,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 2.1333333333333333,
       "mode": "Jumpshot",
       "ball": [
-        5.49256967095102,
-        1.4452018432273184,
-        -0.2230104508667671
+        6.749358199215231,
+        0.9574294905753353,
+        -0.10151807157630528
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1946,25 +2458,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 4.344358089082443,
+      "gap": 5.540047279475281,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.11371637218874772,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 2.1666666666666665,
       "mode": "Jumpshot",
       "ball": [
-        5.414591718920266,
-        1.4986443966712195,
-        -0.22997227555563596
+        6.841072106849919,
+        1.1450357139169536,
+        -0.10684037723330421
       ],
       "handSocket": [
         1.2238582386876236,
@@ -1976,25 +2496,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 4.276900126962271,
+      "gap": 5.6400368831881105,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.0865511889164314,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 2.2,
       "mode": "Jumpshot",
       "ball": [
-        5.336613766889511,
-        1.5411869501151207,
-        -0.23693410024450492
+        6.9327860144846065,
+        1.321741937258572,
+        -0.11216268289030314
       ],
       "handSocket": [
         1.2238582386876236,
@@ -2006,25 +2534,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 4.208578066798678,
+      "gap": 5.744895190080037,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.0658644471574902,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 2.2333333333333334,
       "mode": "Jumpshot",
       "ball": [
-        5.258635814858757,
-        1.5728295035590214,
-        -0.24389592493337378
+        7.024499922119294,
+        1.4875481606001904,
+        -0.11748498854730206
       ],
       "handSocket": [
         1.2238582386876236,
@@ -2036,25 +2572,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 4.139013030683505,
+      "gap": 5.8533735038576165,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.045625882639017096,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 2.2666666666666666,
       "mode": "Jumpshot",
       "ball": [
-        5.180657862828004,
-        1.5935720570029224,
-        -0.25085774962224267
+        7.116213829753982,
+        1.6424543839418089,
+        -0.12280729420430099
       ],
       "handSocket": [
         1.2238582386876236,
@@ -2066,25 +2610,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 4.067886901635975,
+      "gap": 5.964365365123824,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.0346134811136965,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 2.3,
       "mode": "Jumpshot",
       "ball": [
-        5.10267991079725,
-        1.6034146104468228,
-        -0.25781957431111163
+        7.20792773738867,
+        1.7864606072834273,
+        -0.12812959986129996
       ],
       "handSocket": [
         1.2238582386876236,
@@ -2096,25 +2648,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 3.994946521587578,
+      "gap": 6.076899569441393,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.026096286786490147,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 2.3333333333333335,
       "mode": "Jumpshot",
       "ball": [
-        5.024701958766496,
-        1.6023571638907237,
-        -0.2647813989999807
+        7.299641645023358,
+        1.919566830625046,
+        -0.13345190551829894
       ],
       "handSocket": [
         1.2238582386876236,
@@ -2126,25 +2686,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 3.9200085156415274,
+      "gap": 6.1901313292870315,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.023821199738207302,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 2.3666666666666667,
       "mode": "Jumpshot",
       "ball": [
-        4.946724006735742,
-        1.590399717334624,
-        -0.2717432236888497
+        7.3913555526580454,
+        2.0417730539666645,
+        -0.13877421117529792
       ],
       "handSocket": [
         1.2238582386876236,
@@ -2156,25 +2724,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 3.84296502177401,
+      "gap": 6.303332575068023,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.020188427732572938,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 2.4,
       "mode": "Jumpshot",
       "ball": [
-        4.868746054704989,
-        1.5675422707785247,
-        -0.27870504837771864
+        7.483069460292733,
+        2.1530792773082834,
+        -0.1440965168322969
       ],
       "handSocket": [
         1.2238582386876236,
@@ -2186,25 +2762,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 3.763790631129572,
+      "gap": 6.415882100253165,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.014424516135625091,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 2.433333333333333,
       "mode": "Jumpshot",
       "ball": [
-        4.790768102674235,
-        1.5337848242224255,
-        -0.2856668730665876
+        7.574783367927421,
+        2.2534855006499015,
+        -0.1494188224892959
       ],
       "handSocket": [
         1.2238582386876236,
@@ -2216,25 +2800,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 3.6825508698329634,
+      "gap": 6.527256021033657,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.013900870332751104,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 2.466666666666667,
       "mode": "Jumpshot",
       "ball": [
-        4.712790150643481,
-        1.4891273776663252,
-        -0.29262869775545663
+        7.666497275562109,
+        2.3429917239915197,
+        -0.15474112814629487
       ],
       "handSocket": [
         1.2238582386876236,
@@ -2246,25 +2838,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 3.5994125739305867,
+      "gap": 6.637018841635201,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.01538100304419975,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 2.5,
       "mode": "Jumpshot",
       "ball": [
-        4.634812198612728,
-        1.4335699311102261,
-        -0.29959052244432555
+        7.758211183196797,
+        2.4215979473331384,
+        -0.16006343380329385
       ],
       "handSocket": [
         1.2238582386876236,
@@ -2276,25 +2876,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 3.5146565148489004,
+      "gap": 6.744815285657868,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.014154465004099588,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 2.533333333333333,
       "mode": "Jumpshot",
       "ball": [
-        4.556834246581975,
-        1.3671124845541265,
-        -0.3065523471331945
+        7.849925090831484,
+        2.4893041706747563,
+        -0.16538573946029284
       ],
       "handSocket": [
         1.2238582386876236,
@@ -2306,25 +2914,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 3.428692605923267,
+      "gap": 6.850362962455614,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.010839519777088339,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 2.566666666666667,
       "mode": "Jumpshot",
       "ball": [
-        4.478856294551219,
-        1.289755037998026,
-        -0.3135141718220636
+        7.941638998466172,
+        2.5461103940163743,
+        -0.17070804511729182
       ],
       "handSocket": [
         1.2238582386876236,
@@ -2336,25 +2952,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 3.3420779314677227,
+      "gap": 6.9534458764294,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.007917514003908815,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 2.6,
       "mode": "Jumpshot",
       "ball": [
-        4.400878342520466,
-        1.2014975914419266,
-        -0.32047599651093256
+        8.033352906100859,
+        2.592016617357993,
+        -0.1760303507742908
       ],
       "handSocket": [
         1.2238582386876236,
@@ -2366,25 +2990,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 3.2555376417185955,
+      "gap": 7.053908748189586,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.0073702929759069166,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 2.6333333333333333,
       "mode": "Jumpshot",
       "ball": [
-        4.322900390489712,
-        1.1023401448858268,
-        -0.3274378211998015
+        8.125066813735543,
+        2.627022840699611,
+        -0.18135265643128978
       ],
       "handSocket": [
         1.2238582386876236,
@@ -2396,25 +3028,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 3.1699883805539337,
+      "gap": 7.1516520933582,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.005116699823883337,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 2.6666666666666665,
       "mode": "Jumpshot",
       "ball": [
-        4.244922438458959,
-        0.992282698329727,
-        -0.3343996458886705
+        8.216780721370228,
+        2.651129064041229,
+        -0.18667496208828877
       ],
       "handSocket": [
         1.2238582386876236,
@@ -2426,25 +3066,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 3.0865632644754206,
+      "gap": 7.246627992340575,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.005226240102653372,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 2.7,
       "mode": "Jumpshot",
       "ball": [
-        4.166944486428204,
-        0.8713252517736259,
-        -0.34136147057753957
+        8.308494629004912,
+        2.664335287382847,
+        -0.19199726774528775
       ],
       "handSocket": [
         1.2238582386876236,
@@ -2456,25 +3104,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 3.0066364016851264,
+      "gap": 7.33883647900652,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.005207459943703469,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 2.7333333333333334,
       "mode": "Jumpshot",
       "ball": [
-        4.088966534397451,
-        0.739467805217526,
-        -0.34832329526640854
+        8.400208536639596,
+        2.666641510724466,
+        -0.19731957340228673
       ],
       "handSocket": [
         1.2238582386876236,
@@ -2486,25 +3142,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 2.9318434386642287,
+      "gap": 7.428322475236026,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.003763273424685266,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 2.7666666666666666,
       "mode": "Jumpshot",
       "ball": [
-        4.010988582366697,
-        0.5967103586614262,
-        -0.3552851199552775
+        8.49192244427428,
+        2.6580477340660837,
+        -0.2026418790592857
       ],
       "handSocket": [
         1.2238582386876236,
@@ -2516,25 +3180,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 2.8640926579486115,
+      "gap": 7.515173199858205,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.0029087560688929154,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 2.8,
       "mode": "Jumpshot",
       "ball": [
-        3.9330106303359442,
-        0.44305291210532627,
-        -0.3622469446441465
+        8.583636351908964,
+        2.638553957407702,
+        -0.2079641847162847
       ],
       "handSocket": [
         1.2238582386876236,
@@ -2546,25 +3218,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 2.805558982158958,
+      "gap": 7.599515983396659,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.0025994283288090416,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 2.8333333333333335,
       "mode": "Jumpshot",
       "ball": [
-        3.8550326783051894,
-        0.27849546554922405,
-        -0.3692087693330155
+        8.675350259543649,
+        2.6081601807493207,
+        -0.21328649037328368
       ],
       "handSocket": [
         1.2238582386876236,
@@ -2576,25 +3256,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 2.7586515715139277,
+      "gap": 7.681516423414908,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.0021647592029604558,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 2.8666666666666667,
       "mode": "Jumpshot",
       "ball": [
-        3.777054726274436,
-        0.12,
-        -0.37617059402188446
+        8.767064167178333,
+        2.5668664040909386,
+        -0.21860879603028266
       ],
       "handSocket": [
         1.2238582386876236,
@@ -2606,25 +3294,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 2.721620255890044,
+      "gap": 7.76137681862796,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.0023502822499515924,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 2.9,
       "mode": "Jumpshot",
       "ball": [
-        3.7156470890502202,
-        0.21846868751799067,
-        -0.38165303096436837
+        8.858778074813017,
+        2.5146726274325566,
+        -0.22393110168728164
       ],
       "handSocket": [
         1.2238582386876236,
@@ -2636,25 +3332,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 2.6417994293964155,
+      "gap": 7.839334823026908,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.0026925881485251766,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 2.933333333333333,
       "mode": "Jumpshot",
       "ball": [
-        3.657163625027154,
-        0.3242317022450137,
-        -0.3868743994810199
+        8.950491982447701,
+        2.451578850774175,
+        -0.22925340734428062
       ],
       "handSocket": [
         1.2238582386876236,
@@ -2666,25 +3370,33 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 2.566082903703425,
+      "gap": 7.915662263926307,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.0023683375924521306,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 2.966666666666667,
       "mode": "Jumpshot",
       "ball": [
-        3.5986801610040873,
-        0.41909471697203793,
-        -0.39209576799767154
+        9.042205890082386,
+        2.3775850741157933,
+        -0.2345757130012796
       ],
       "handSocket": [
         1.2238582386876236,
@@ -2696,17 +3408,25 @@
         0.9498012332308637,
         0.2700753292441821
       ],
-      "gap": 2.495604936563956,
+      "gap": 7.990664070075952,
       "root": [
         1,
         6.123233995736766e-17,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 330,
+      "netDisplacement": 0.001848596193549906,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22218
+      "triangles": 22186
     },
     {
       "time": 0,
@@ -2732,11 +3452,19 @@
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.00023506661189584256,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22162
+      "triangles": 22174
     },
     {
       "time": 0.03333333333333333,
@@ -2762,11 +3490,19 @@
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0007178348514745199,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22162
+      "triangles": 22174
     },
     {
       "time": 0.06666666666666667,
@@ -2792,11 +3528,19 @@
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0007438581531911682,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22162
+      "triangles": 22174
     },
     {
       "time": 0.1,
@@ -2822,11 +3566,19 @@
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0009361428609573929,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22162
+      "triangles": 22174
     },
     {
       "time": 0.13333333333333333,
@@ -2852,11 +3604,19 @@
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0009710099474281282,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22162
+      "triangles": 22174
     },
     {
       "time": 0.16666666666666666,
@@ -2882,6 +3642,14 @@
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0010028636889848096,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -2912,6 +3680,14 @@
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0009903549862355977,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -2942,6 +3718,14 @@
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.000928813647911365,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -2972,6 +3756,14 @@
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008809939216988657,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -3002,6 +3794,14 @@
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008313116890836502,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -3032,6 +3832,14 @@
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0007938395332472811,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -3062,6 +3870,14 @@
         0.1645768796612286,
         -0.004344325850756941
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0007754403780792593,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -3092,6 +3908,14 @@
         0.35080861190946155,
         -0.020427800892093603
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0007782642344871397,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -3122,6 +3946,14 @@
         0.5153854915706905,
         -0.04564247684305062
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0007991977873589584,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -3152,6 +3984,14 @@
         0.6583075186449154,
         -0.07708955976406602
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008289805537128532,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -3182,6 +4022,14 @@
         0.7795746931321369,
         -0.11187025571557772
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008549984093009381,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -3212,6 +4060,14 @@
         0.8791870150323542,
         -0.14708577075802376
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008662693581475021,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -3242,6 +4098,14 @@
         0.9571444843455681,
         -0.17983731095184205
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008628260665489477,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -3272,6 +4136,14 @@
         1.0134471010717778,
         -0.20722608235747061
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.000853009903188727,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -3302,6 +4174,14 @@
         1.048094865210984,
         -0.22635329103534743
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.00084381714962504,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -3332,396 +4212,510 @@
         1.0610877767631863,
         -0.2343201430459104
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.0008389720724660917,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22162
+      "triangles": 22150
     },
     {
       "time": 0.7,
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        3.0545855000000004,
+        3.03455,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        5.124832796079332,
-        3.16470794738329,
-        0.07617618295359582
+        5.005372493253785,
+        3.187969332859341,
+        0.029590629034333564
       ],
       "wrist": [
-        5.023750333223706,
-        3.0593175010619316,
-        0.04189514114471255
+        4.9622703184972305,
+        3.044295387679859,
+        0.029590623368084663
       ],
-      "gap": 0.18306553811148868,
+      "gap": 0.1563392487682308,
       "root": [
-        4.782672233955972,
-        1.0545819482150167,
-        -0.23023940685463573
+        4.721192219229496,
+        1.0395598348329442,
+        -0.24254392463126362
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0.030239999999999854,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.010814406970888918,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22162
+      "triangles": 22150
     },
     {
       "time": 0.7333333333333333,
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        2.849325499999999,
+        2.8282000000000003,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        5.33905641795751,
-        2.9558154951564757,
-        0.10053357359674434
+        4.918838424665716,
+        3.0873076209062154,
+        0.014593965832648291
       ],
       "wrist": [
-        5.194281680169041,
-        2.9386253546738863,
-        0.0652521274834904
+        4.8757362607182,
+        2.9436336724909697,
+        0.014593978461986887
       ],
-      "gap": 0.36933233414735755,
+      "gap": 0.2719134869055711,
       "root": [
-        4.775059967388718,
-        1.0317183829420626,
-        -0.2170290787625846
+        4.456514547937877,
+        1.0367267007591459,
+        -0.2676872277840881
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0.09733629629629613,
+      "netHits": 0,
+      "netTotalHits": 0,
+      "netDisplacement": 0.02020000186382998,
+      "ballEvents": [
+        "Score"
+      ],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22162
+      "triangles": 22150
     },
     {
       "time": 0.7666666666666667,
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        2.6331654999999974,
+        2.6109500000000008,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        5.437508786073563,
-        2.737375151894307,
-        0.03903587071258161
+        4.778683652263847,
+        3.055824293212143,
+        -0.000014452662544090639
       ],
       "wrist": [
-        5.29856722868602,
-        2.793615298559197,
-        0.0333537609404694
+        4.735581455709589,
+        2.912150354556962,
+        -0.000014443801138165624
       ],
-      "gap": 0.45143924136231717,
+      "gap": 0.4968843555045303,
       "root": [
-        4.763290582791923,
-        0.9925236996169979,
-        -0.19660448766457486
+        4.200304809815492,
+        1.1110587556147629,
+        -0.22997269240618243
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0.13954370370370373,
+      "netHits": 75,
+      "netTotalHits": 205,
+      "netDisplacement": 0.093386119079562,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22162
+      "triangles": 22150
     },
     {
       "time": 0.8,
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        2.4061054999999967,
+        2.3828000000000005,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        5.436366275420157,
-        2.6489360309190397,
-        0.04582915239974905
+        4.777510176094777,
+        3.049927157289326,
+        -1.080557078208553e-9
       ],
       "wrist": [
-        5.302563709129958,
-        2.716736116822216,
-        0.04596589504195493
+        4.734407989707224,
+        2.906253215599018,
+        1.413036146059012e-9
       ],
-      "gap": 0.5014803129537226,
+      "gap": 0.7032498601025909,
       "root": [
-        4.748458058594413,
-        0.9369978982398232,
-        -0.17086412382533261
+        4.6329618545182285,
+        0.8690998128221641,
+        -0.2301012268336919
       ],
+      "gripActive": true,
+      "gripError": 1.2508903155712702e-17,
+      "rimAngle": 0.1519993006427596,
+      "netHits": 0,
+      "netTotalHits": 236,
+      "netDisplacement": 0.0609585379340447,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22162
+      "triangles": 22150
     },
     {
       "time": 0.8333333333333334,
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        2.168145499999995,
+        2.1437500000000007,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        5.422699352744121,
-        2.5732513384406768,
-        0.07423612409461323
+        4.777454475515956,
+        3.05036315881022,
+        -1.0792076772971688e-9
       ],
       "wrist": [
-        5.289393959717176,
-        2.642023700463665,
-        0.07441371171900071
+        4.734352287926998,
+        2.90668921748661,
+        1.4112716177170564e-9
       ],
-      "gap": 0.5901664894498977,
+      "gap": 0.9335276804657281,
       "root": [
-        4.7316563732250145,
-        0.8651409788105383,
-        -0.14170647750958373
+        4.632906148544371,
+        0.8756857375878195,
+        -0.2667109069288716
       ],
+      "gripActive": true,
+      "gripError": 9.931490692456129e-16,
+      "rimAngle": 0.15110253824945802,
+      "netHits": 0,
+      "netTotalHits": 236,
+      "netDisplacement": 0.08247844542537289,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22162
+      "triangles": 22150
     },
     {
       "time": 0.8666666666666667,
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        1.9192854999999944,
+        1.893800000000001,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        5.406899906366362,
-        2.4833384366623172,
-        0.1044788860110427
+        4.777292183894992,
+        3.051651675667079,
+        -1.0784600588079764e-9
       ],
       "wrist": [
-        5.2738238460195355,
-        2.5525537476731017,
-        0.10448455769942068
+        4.734189995271021,
+        2.907977734659392,
+        1.4102939079926179e-9
       ],
-      "gap": 0.7033058273471449,
+      "gap": 1.1790756015622248,
       "root": [
-        4.713979505112555,
-        0.7769529413291433,
-        -0.11103003898205413
+        4.632743852286652,
+        0.8829972200373088,
+        -0.29811751486494786
       ],
+      "gripActive": true,
+      "gripError": 8.882179336303024e-16,
+      "rimAngle": 0.14845292918924213,
+      "netHits": 0,
+      "netTotalHits": 236,
+      "netDisplacement": 0.09831279486150661,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22162
+      "triangles": 22150
     },
     {
       "time": 0.9,
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        1.659525499999994,
+        1.6329500000000015,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        5.390351360149104,
-        2.378714581827145,
-        0.13462930761714717
+        4.777054578218261,
+        3.053589979453983,
+        -1.0782039570430155e-9
       ],
       "wrist": [
-        5.257284521882642,
-        2.447947125404301,
-        0.13436735144516299
+        4.733952388800149,
+        2.9099160386887037,
+        1.4099589374276091e-9
       ],
-      "gap": 0.8292961897049257,
+      "gap": 1.4380273336471898,
       "root": [
-        4.69652143268586,
-        0.6724337857956378,
-        -0.08073329850746966
+        4.632506243059052,
+        0.8900181915204444,
+        -0.32216068487963323
       ],
+      "gripActive": true,
+      "gripError": 1.256612917140011e-15,
+      "rimAngle": 0.14446878847310068,
+      "netHits": 0,
+      "netTotalHits": 236,
+      "netDisplacement": 0.11200756210135225,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22162
+      "triangles": 22150
     },
     {
       "time": 0.9333333333333333,
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        1.3888654999999936,
+        1.361200000000002,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        5.374420330554952,
-        2.25889483117321,
-        0.16276094038197664
+        4.776784793938903,
+        3.0558727147863256,
+        -1.0782046689931584e-9
       ],
       "wrist": [
-        5.241194948312583,
-        2.3278204090340657,
-        0.16225163217736774
+        4.733682604023051,
+        2.912198774172983,
+        1.4099599567314953e-9
       ],
-      "gap": 0.961058138068982,
+      "gap": 1.7093099889891672,
       "root": [
-        4.680376134373758,
-        0.5515835122100224,
-        -0.05271474635055634
+        4.632236456557103,
+        0.8956939718989041,
+        -0.3372158777852584
       ],
+      "gripActive": true,
+      "gripError": 4.440896866621431e-16,
+      "rimAngle": 0.13977912431680337,
+      "netHits": 0,
+      "netTotalHits": 236,
+      "netDisplacement": 0.140566743790389,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22162
+      "triangles": 22150
     },
     {
       "time": 0.9666666666666667,
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        1.1073054999999943,
+        1.0785500000000026,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        5.3604674612022185,
-        2.1233927908559145,
-        0.18695293840520774
+        4.776527604616269,
+        3.058139702611893,
+        -1.0782352573958164e-9
       ],
       "wrist": [
-        5.226969981743192,
-        2.1917889374893202,
-        0.18633065810980276
+        4.733425414532925,
+        2.9144657620496783,
+        1.4099998813686888e-9
       ],
-      "gap": 1.0942219036387624,
+      "gap": 1.9921634727565847,
       "root": [
-        4.666637588605075,
-        0.41440212057229675,
-        -0.02887287277604005
+        4.631979266487066,
+        0.8991390955801766,
+        -0.3422806423418589
       ],
+      "gripActive": true,
+      "gripError": 1.2564465924713109e-15,
+      "rimAngle": 0.135124331574267,
+      "netHits": 0,
+      "netTotalHits": 236,
+      "netDisplacement": 0.15221668791258122,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22162
+      "triangles": 22150
     },
     {
       "time": 1,
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        0.814845499999995,
+        0.7850000000000033,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        5.349852971630717,
-        1.9717218926552846,
-        0.20529371092650844
+        4.776321027397,
+        3.0600326996305616,
+        -1.078203720188382e-9
       ],
       "wrist": [
-        5.216024355542453,
-        2.0394689175097156,
-        0.20480460439447015
+        4.733218837487608,
+        2.916358759015247,
+        1.4099588932570396e-9
       ],
-      "gap": 1.2259305026745746,
+      "gap": 2.2860022019178023,
       "root": [
-        4.656399773808637,
-        0.26088961088246077,
-        -0.011106168048646644
+        4.631772690044034,
+        0.8998088810338816,
+        -0.33702050533189626
       ],
+      "gripActive": true,
+      "gripError": 8.916516666136831e-16,
+      "rimAngle": 0.13123929966992842,
+      "netHits": 0,
+      "netTotalHits": 236,
+      "netDisplacement": 0.1519244619161997,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22162
+      "triangles": 22150
     },
     {
       "time": 1.0333333333333334,
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        0.5114854999999948,
+        0.4805500000000039,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        5.343937904452601,
-        1.8033950619397683,
-        0.21588292122733393
+        4.7761918878623995,
+        3.061252184179321,
+        -1.0782055276683436e-9
       ],
       "wrist": [
-        5.209773797080666,
-        1.8704770216082214,
-        0.21588294320297197
+        4.733089698456775,
+        2.9175782434102304,
+        1.4099611484994587e-9
       ],
-      "gap": 1.3542263599665716,
+      "gap": 2.5903887419625833,
       "root": [
-        4.650756668413273,
-        0.09104598314051396,
-        -0.0013131224331020556
+        4.63164355275898,
+        0.8975973385182465,
+        -0.3217828708001197
       ],
+      "gripActive": true,
+      "gripError": 1.8313354098333397e-15,
+      "rimAngle": 0.12873738971737872,
+      "netHits": 0,
+      "netTotalHits": 236,
+      "netDisplacement": 0.14434338748619596,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22162
+      "triangles": 22150
     },
     {
       "time": 1.0666666666666667,
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        0.19722549999999697,
+        0.16520000000000457,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        5.351926941176691,
-        1.6929986407726398,
-        0.24827429899937714
+        4.776155097125169,
+        3.061605035607198,
+        -1.0784691421653386e-9
       ],
       "wrist": [
-        5.217603444132682,
-        1.7597565674101792,
-        0.24903205867407857
+        4.733052908518853,
+        2.917931094594122,
+        1.4103056586642021e-9
       ],
-      "gap": 1.556544245476649,
+      "gap": 2.9050419395997973,
       "root": [
-        4.65,
-        0,
-        0
+        4.631606765595835,
+        0.8928421664285779,
+        -0.2975825686828395
       ],
+      "gripActive": true,
+      "gripError": 1.98706582553692e-15,
+      "rimAngle": 0.12801359828611505,
+      "netHits": 0,
+      "netTotalHits": 236,
+      "netDisplacement": 0.13038847549243446,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22162
+      "triangles": 22150
     },
     {
       "time": 1.1,
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        0.25648959999999726,
+        0.33232370599999594,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        5.3676272716027995,
-        1.6200455844728874,
-        0.33244753297784335
+        4.776214623318927,
+        3.06103535269861,
+        -1.0792277075131565e-9
       ],
       "wrist": [
-        5.234188705913859,
-        1.6885593402406973,
-        0.33233923486619943
+        4.733112435751538,
+        2.9173614113684163,
+        1.4112977519622114e-9
       ],
-      "gap": 1.4508466823896329,
+      "gap": 2.73787274095144,
       "root": [
-        4.65,
-        0,
-        0
+        4.6316662964440765,
+        0.8862395834138717,
+        -0.2660552807174579
       ],
+      "gripActive": true,
+      "gripError": 1.831041075336819e-15,
+      "rimAngle": 0.12918219612840376,
+      "netHits": 0,
+      "netTotalHits": 236,
+      "netDisplacement": 0.10952115713491305,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -3733,25 +4727,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        0.45748109999999625,
+        0.5686229559999955,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        5.358187735331916,
-        1.4631173256866106,
-        0.44208061894593287
+        4.776363982807372,
+        3.059633383697044,
+        -1.0805883528199466e-9
       ],
       "wrist": [
-        5.229371316306546,
-        1.5398154253276175,
-        0.4372093354382077
+        4.733261796443731,
+        2.915959441999438,
+        1.4130770185969844e-9
       ],
-      "gap": 1.1554384214673858,
+      "gap": 2.5010289920513147,
       "root": [
-        4.65,
-        0,
-        0
+        4.631815661338348,
+        0.8786927422412054,
+        -0.2293704297015485
       ],
+      "gripActive": true,
+      "gripError": 1.7765422861918425e-15,
+      "rimAngle": 0.13205868734008355,
+      "netHits": 0,
+      "netTotalHits": 236,
+      "netDisplacement": 0.07975842508961381,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -3763,25 +4765,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        0.6475725999999966,
+        0.7940222059999951,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        5.280704700054708,
-        1.228229262453514,
-        0.5074528889434478
+        5.3049267416480665,
+        2.6243754136225013,
+        0.026043116176718176
       ],
       "wrist": [
-        5.164863664812333,
-        1.3228987621198314,
-        0.4965652875964184
+        5.1660673348387744,
+        2.680828919280893,
+        0.020469636010395715
       ],
-      "gap": 0.820649573680211,
+      "gap": 1.8557616836022608,
       "root": [
-        4.65,
-        0,
-        0
+        4.630463668033298,
+        0.8801057914219548,
+        -0.20925276296055037
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0.07673228860059868,
+      "netHits": 0,
+      "netTotalHits": 236,
+      "netDisplacement": 0.07059645447693534,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -3793,25 +4803,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        0.8267640999999968,
+        1.0085214559999947,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        5.139592804257119,
-        1.0053576520285046,
-        0.47327588524544656
+        5.312248735839498,
+        2.5846763839745206,
+        0.012231809888116445
       ],
       "wrist": [
-        5.046204722313937,
-        1.1221623841978194,
-        0.461643147441371
+        5.178462529762687,
+        2.6525087404685785,
+        0.012371702417900178
       ],
-      "gap": 0.5247588697500849,
+      "gap": 1.606833297882791,
       "root": [
-        4.65,
-        0,
-        0
+        4.624239732207798,
+        0.8728653999002406,
+        -0.20443741834348805
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": -0.012938587049218716,
+      "netHits": 0,
+      "netTotalHits": 236,
+      "netDisplacement": 0.07139076099023567,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -3823,25 +4841,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        0.995055599999998,
+        1.2121207059999946,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.998983839287698,
-        0.8726174819444794,
-        0.38043156308644405
+        5.303760257892804,
+        2.5663897908270568,
+        0.020475665041163778
       ],
       "wrist": [
-        4.9304026887130155,
-        1.0058406372363793,
-        0.3734877503124826
+        5.17046880733856,
+        2.6351891878602576,
+        0.020646848790765594
       ],
-      "gap": 0.39965022147868934,
+      "gap": 1.3880685506315271,
       "root": [
-        4.65,
-        0,
-        0
+        4.612613620166364,
+        0.8583846168568124,
+        -0.19544250939749444
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": -0.04992826906511011,
+      "netHits": 0,
+      "netTotalHits": 236,
+      "netDisplacement": 0.05918846203197579,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -3853,25 +4879,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        1.1524470999999978,
+        1.404819955999994,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.9062037335557145,
-        0.8189525621867549,
-        0.30059433194924223
+        5.289438410150933,
+        2.5430187815282466,
+        0.03256316873537364
       ],
       "wrist": [
-        4.856124898827799,
-        0.9603322081496992,
-        0.29861800670304395
+        5.156366235579605,
+        2.612241562217519,
+        0.032551451554183514
       ],
-      "gap": 0.4586646909782432,
+      "gap": 1.1748751081126374,
       "root": [
-        4.65,
-        0,
-        0
+        4.5964428201972405,
+        0.8366634422916703,
+        -0.18293145903192382
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": -0.03400099047991528,
+      "netHits": 0,
+      "netTotalHits": 236,
+      "netDisplacement": 0.07766702991687385,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -3883,25 +4917,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        1.2989385999999992,
+        1.5866192059999942,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        5.270445466156995,
+        2.514052636767586,
+        0.04779960628671612
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        5.137367931433526,
+        2.5832645262206615,
+        0.04751453163330133
       ],
-      "gap": 0.5759474262545397,
+      "gap": 0.9672426381376004,
       "root": [
-        4.65,
-        0,
-        0
+        4.5765848205886694,
+        0.8077018762048139,
+        -0.16756769015613016
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": -0.002044325105885428,
+      "netHits": 0,
+      "netTotalHits": 236,
+      "netDisplacement": 0.11474202992413755,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -3913,25 +4955,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        1.4345300999999988,
+        1.757518455999994,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        5.247926585257651,
+        2.4789782107208262,
+        0.06549237363055072
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        5.114674643166231,
+        2.5478522989445946,
+        0.06496601805118635
       ],
-      "gap": 0.6955160254840873,
+      "gap": 0.7656768380740833,
       "root": [
-        4.65,
-        0,
-        0
+        4.553897109628895,
+        0.7714999185962436,
+        -0.15001462567946788
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0.015792516931174005,
+      "netHits": 0,
+      "netTotalHits": 236,
+      "netDisplacement": 0.13002331584485188,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -3943,25 +4993,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        1.5592215999999994,
+        1.917517705999994,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        5.223021099479977,
+        2.437281052782812,
+        0.08495534688890409
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        5.0894831048045255,
+        2.5055981277201345,
+        0.08434022549267563
       ],
-      "gap": 0.8099404233795813,
+      "gap": 0.5719350998471309,
       "root": [
-        4.65,
-        0,
-        0
+        4.529237175606161,
+        0.728057569465959,
+        -0.1309356885112909
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0.013905418788208506,
+      "netHits": 0,
+      "netTotalHits": 236,
+      "netDisplacement": 0.1246905908135426,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -3973,25 +5031,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        1.6730130999999995,
+        2.066616955999994,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        5.196868205581911,
+        2.3884465847424394,
+        0.10551259441208984
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        5.062990164787544,
+        2.456096266262734,
+        0.10507916558185382
       ],
-      "gap": 0.9167024909241643,
+      "gap": 0.39174520786489725,
       "root": [
-        4.65,
-        0,
-        0
+        4.503462506808711,
+        0.6773748288139606,
+        -0.11099430156095365
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0.0032114949926745013,
+      "netHits": 0,
+      "netTotalHits": 236,
+      "netDisplacement": 0.1081811796308475,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4003,25 +5069,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        1.7759045999999996,
+        2.2048162059999945,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        5.1713987146368,
+        2.330374086037666,
+        0.12902645149581077
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        5.037193301234211,
+        2.397373233687949,
+        0.12916143752889023
       ],
-      "gap": 1.0145543257667375,
+      "gap": 0.24857619717966178,
       "root": [
-        4.65,
-        0,
-        0
+        4.477430591524787,
+        0.6194516966402478,
+        -0.09085388773780997
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": -0.004524977018227651,
+      "netHits": 0,
+      "netTotalHits": 236,
+      "netDisplacement": 0.09305973571282752,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4033,25 +5107,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        1.8678960999999994,
+        2.3321154559999946,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        5.157316713258414,
+        2.237436036531921,
+        0.19051919625463135
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        5.02306734943717,
+        2.304342459389849,
+        0.19131677108718914
       ],
-      "gap": 1.102817053967062,
+      "gap": 0.26459460478768637,
       "root": [
-        4.65,
-        0,
-        0
+        4.4519989180426345,
+        0.5542881729448214,
+        -0.07117786995121436
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": -0.005332373669164901,
+      "netHits": 0,
+      "netTotalHits": 236,
+      "netDisplacement": 0.08134910123386456,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4063,25 +5145,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        1.9489875999999995,
+        2.4485147059999943,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        5.147290105751065,
+        2.0760378848158094,
+        0.3029120544426677
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        5.014440152269104,
+        2.145681967120281,
+        0.3021448119369379
       ],
-      "gap": 1.1810936188686907,
+      "gap": 0.5021842991355988,
       "root": [
-        4.65,
-        0,
-        0
+        4.428024974650495,
+        0.4818842577276803,
+        -0.05262967111052069
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": -0.002017594105218937,
+      "netHits": 0,
+      "netTotalHits": 236,
+      "netDisplacement": 0.06628610483234398,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4093,85 +5183,109 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        2.0191790999999997,
+        2.5540139559999946,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        5.104046581608487,
+        1.8167448078682886,
+        0.4279669478432083
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.977318908284174,
+        1.896745181507878,
+        0.42163959814906177
       ],
-      "gap": 1.2491385599152922,
+      "gap": 0.8588056802196258,
       "root": [
-        4.65,
-        0,
-        0
+        4.406366249636614,
+        0.4022399509888251,
+        -0.03587271412508333
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0.0010953185322516005,
+      "netHits": 55,
+      "netTotalHits": 291,
+      "netDisplacement": 0.04928175823198798,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22174
+      "triangles": 22162
     },
     {
       "time": 1.5666666666666667,
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        2.078470599999998,
+        2.6486132059999945,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.988834344410682,
+        1.4850992950289987,
+        0.48686871005341475
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.877623638188568,
+        1.585071736225192,
+        0.47513459347013287
       ],
-      "gap": 1.3067937658350357,
+      "gap": 1.2613209083008328,
       "root": [
-        4.65,
-        0,
-        0
+        4.387880231289232,
+        0.3153552527282565,
+        -0.02157042190425648
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0.0019275064709967362,
+      "netHits": 93,
+      "netTotalHits": 616,
+      "netDisplacement": 0.10867566734828464,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
       ],
-      "triangles": 22174
+      "triangles": 22162
     },
     {
       "time": 1.6,
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        2.1268620999999968,
+        2.732312455999994,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.8252191520696055,
+        1.1841691117214828,
+        0.4421002453797019
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.738177728309239,
+        1.3058473216504585,
+        0.431228093961989
       ],
-      "gap": 1.3539545362036862,
+      "gap": 1.619490285923912,
       "root": [
-        4.65,
-        0,
-        0
+        4.373424407896596,
+        0.2212301629459731,
+        -0.010386217357394117
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0.001006722676419962,
+      "netHits": 114,
+      "netTotalHits": 1071,
+      "netDisplacement": 0.16283292151538467,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4183,25 +5297,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        2.1643535999999957,
+        2.805111705999994,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.6831004315908435,
+        0.9725503024293217,
+        0.35327370240619155
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.620231174437223,
+        1.108626075153838,
+        0.3477202871061439
       ],
-      "gap": 1.390550666754334,
+      "gap": 1.8930158327722992,
       "root": [
-        4.65,
-        0,
-        0
+        4.363856267746946,
+        0.11986468164197654,
+        -0.002983523393850579
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": -0.00017009675856222639,
+      "netHits": 69,
+      "netTotalHits": 1407,
+      "netDisplacement": 0.11302563697747031,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4213,25 +5335,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        2.190945099999994,
+        2.867010955999994,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.60190241126072,
+        0.8241567169272425,
+        0.2872177273818708
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.554879322188441,
+        0.9665910856460023,
+        0.2860865565010152
       ],
-      "gap": 1.4165354970626274,
+      "gap": 2.1010067004129107,
       "root": [
-        4.65,
-        0,
-        0
+        4.360033299128527,
+        0.011258808816264915,
+        -0.000025762922979927216
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": -0.0006553351564234435,
+      "netHits": 30,
+      "netTotalHits": 1545,
+      "netDisplacement": 0.11691268502022488,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4243,25 +5373,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        2.2066365999999924,
+        2.9180102059999933,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 1.4318794554323229,
+      "gap": 2.163785765837072,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": -0.0004461420448707409,
+      "netHits": 10,
+      "netTotalHits": 1608,
+      "netDisplacement": 0.12311697668140305,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4273,25 +5411,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        2.211428099999991,
+        2.958109455999993,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 1.4365663277631935,
+      "gap": 2.2028524976457415,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": -0.00002671963429474958,
+      "netHits": 0,
+      "netTotalHits": 1615,
+      "netDisplacement": 0.12824404064793926,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4303,25 +5449,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        2.20531959999999,
+        2.987308705999993,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 1.4305913350289972,
+      "gap": 2.2313229441681477,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0.00020730596539825466,
+      "netHits": 0,
+      "netTotalHits": 1615,
+      "netDisplacement": 0.126797259328407,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4333,25 +5487,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        2.188311099999988,
+        3.0056079559999924,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 1.4139605836727651,
+      "gap": 2.249174976263631,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0.00018247480513554703,
+      "netHits": 0,
+      "netTotalHits": 1615,
+      "netDisplacement": 0.12029807369541287,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4363,25 +5525,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        2.160402599999986,
+        3.013007205999992,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 1.3866917692564433,
+      "gap": 2.256395429323498,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0.000042108361783235054,
+      "netHits": 0,
+      "netTotalHits": 1615,
+      "netDisplacement": 0.10775957359303451,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4393,25 +5563,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        2.1215940999999843,
+        3.0095064559999924,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 1.3488162869679707,
+      "gap": 2.2529791275299496,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": -0.00005940756648540612,
+      "netHits": 0,
+      "netTotalHits": 1615,
+      "netDisplacement": 0.09456718971468295,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4423,25 +5601,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        2.0718855999999826,
+        2.995105705999992,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 1.300383230928376,
+      "gap": 2.238928509296673,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": -0.0000699796157334366,
+      "netHits": 0,
+      "netTotalHits": 1615,
+      "netDisplacement": 0.07575115176808747,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4453,25 +5639,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        2.0112770999999805,
+        2.9698049559999915,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 1.2414662752940735,
+      "gap": 2.2142538030879386,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": -0.000026465729382127156,
+      "netHits": 0,
+      "netTotalHits": 1615,
+      "netDisplacement": 0.050507444315891145,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4483,25 +5677,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        1.9397685999999792,
+        2.9336042059999916,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 1.1721753572433264,
+      "gap": 2.178973777350143,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0.000014384424892871699,
+      "netHits": 0,
+      "netTotalHits": 1615,
+      "netDisplacement": 0.03345155395059127,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4513,25 +5715,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        1.8573600999999773,
+        2.8865034559999914,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 1.092676928230691,
+      "gap": 2.1331171680106724,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0.00002529753483238766,
+      "netHits": 0,
+      "netTotalHits": 1615,
+      "netDisplacement": 0.03209366241694118,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4543,25 +5753,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        1.7640515999999762,
+        2.8285027059999908,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 1.0032304982754257,
+      "gap": 2.076724989926774,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0.000013208134308620696,
+      "netHits": 0,
+      "netTotalHits": 1615,
+      "netDisplacement": 0.025142235658689435,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4573,25 +5791,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        1.659843099999974,
+        2.7596019559999907,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 0.9042583334287929,
+      "gap": 2.009854090575488,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": -0.0000022361652047204175,
+      "netHits": 53,
+      "netTotalHits": 1681,
+      "netDisplacement": 0.01944753535477566,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4603,25 +5829,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        1.5447345999999726,
+        2.6798012059999907,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 0.7964880464288456,
+      "gap": 1.932582548395243,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": -0.000008601622478259306,
+      "netHits": 80,
+      "netTotalHits": 2124,
+      "netDisplacement": 0.028946034854475635,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4633,25 +5867,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        1.4187260999999716,
+        2.58910045599999,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 0.6812706893414839,
+      "gap": 1.8450179337103614,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": -0.0000058540265416204735,
+      "netHits": 64,
+      "netTotalHits": 2427,
+      "netDisplacement": 0.026337118330852876,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4663,25 +5905,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        1.2818175999999704,
+        2.4874997059999897,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 0.561367724072878,
+      "gap": 1.7473101906948356,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": -3.4922370923078975e-7,
+      "netHits": 0,
+      "netTotalHits": 2474,
+      "netDisplacement": 0.03360579162795142,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4693,25 +5943,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        1.134009099999967,
+        2.3749989559999896,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 0.4431240598623193,
+      "gap": 1.6396722769478558,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0.0000027212734540626116,
+      "netHits": 0,
+      "netTotalHits": 2474,
+      "netDisplacement": 0.05212211098648427,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4723,25 +5981,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        0.9753005999999657,
+        2.2515982059999886,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 0.34274197357506186,
+      "gap": 1.5224143800617742,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 0.000002394537829984601,
+      "netHits": 0,
+      "netTotalHits": 2474,
+      "netDisplacement": 0.05583427108665475,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4753,25 +6019,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        0.8056920999999643,
+        2.117297455999988,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 0.298081602240986,
+      "gap": 1.3960030150535347,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 5.521143591697568e-7,
+      "netHits": 0,
+      "netTotalHits": 2474,
+      "netDisplacement": 0.06244949149475936,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4783,25 +6057,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        0.6251835999999628,
+        1.972096705999988,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 0.3487019812994177,
+      "gap": 1.2611681351431356,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": -7.799505065984821e-7,
+      "netHits": 0,
+      "netTotalHits": 2474,
+      "netDisplacement": 0.06101737666135142,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4813,25 +6095,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        0.4337750999999586,
+        1.8159959559999879,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 0.4769681402912449,
+      "gap": 1.1191084017441915,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": -9.183801608412754e-7,
+      "netHits": 0,
+      "netTotalHits": 2474,
+      "netDisplacement": 0.053553800127439766,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4843,25 +6133,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        0.2314665999999568,
+        1.6489952059999873,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 0.6473695720118444,
+      "gap": 0.9719100042445457,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": -3.4716329167521567e-7,
+      "netHits": 0,
+      "netTotalHits": 2474,
+      "netDisplacement": 0.04149229491368638,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4873,25 +6171,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        0.17570280400001528,
+        1.471094455999987,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 0.6973431629200681,
+      "gap": 0.8234580976825708,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 1.8890538231077154e-7,
+      "netHits": 0,
+      "netTotalHits": 2474,
+      "netDisplacement": 0.03002643012134781,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4903,25 +6209,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        0.3073298140000146,
+        1.2822937059999866,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 0.5810777709947982,
+      "gap": 0.6815136614694781,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 3.320171527296983e-7,
+      "netHits": 0,
+      "netTotalHits": 2474,
+      "netDisplacement": 0.01628070275112853,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4933,25 +6247,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        0.4280568240000154,
+        1.0825929559999865,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 0.48144545977269243,
+      "gap": 0.5622183933243746,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 1.7328981069540347e-7,
+      "netHits": 0,
+      "netTotalHits": 2474,
+      "netDisplacement": 0.007714401392783713,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4963,25 +6285,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        0.5378838340000147,
+        0.8719922059999863,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 0.4010074872015928,
+      "gap": 0.49601373041188956,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": -2.939750008451757e-8,
+      "netHits": 0,
+      "netTotalHits": 2474,
+      "netDisplacement": 0.009395580080801762,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -4993,25 +6323,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        0.6368108440000139,
+        0.6504914559999863,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 0.342812648043025,
+      "gap": 0.517739757710538,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": -1.1290085790919796e-7,
+      "netHits": 0,
+      "netTotalHits": 2474,
+      "netDisplacement": 0.011463293861920548,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -5023,25 +6361,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        0.7248378540000141,
+        0.41809070599998616,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 0.3089667051339755,
+      "gap": 0.6298016979283123,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": -7.681325510147928e-8,
+      "netHits": 0,
+      "netTotalHits": 2474,
+      "netDisplacement": 0.011495957267745611,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -5053,25 +6399,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        0.8019648640000132,
+        0.17478995599998617,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 0.2981103453537938,
+      "gap": 0.8043729208549812,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": -4.564251162177106e-9,
+      "netHits": 0,
+      "netTotalHits": 2474,
+      "netDisplacement": 0.010583045819132782,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -5083,25 +6437,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        0.8681918740000122,
+        0.2685744219321788,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 0.30447407866862886,
+      "gap": 0.7324518757445286,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 3.572173203547855e-8,
+      "netHits": 0,
+      "netTotalHits": 2474,
+      "netDisplacement": 0.007180983038660977,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -5113,25 +6475,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        0.9235188840000113,
+        0.44867525693217886,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 0.3203642273254015,
+      "gap": 0.6111907927225264,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 3.142247976328891e-8,
+      "netHits": 0,
+      "netTotalHits": 2474,
+      "netDisplacement": 0.003378525344561828,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -5143,25 +6513,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        0.9679458940000105,
+        0.6178760919321789,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 0.33917209829087025,
+      "gap": 0.528758585366725,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 7.239179383214751e-9,
+      "netHits": 0,
+      "netTotalHits": 2474,
+      "netDisplacement": 0.004661456518208195,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -5173,25 +6551,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        1.0014729040000097,
+        0.776176926932179,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 0.356387935338447,
+      "gap": 0.4934717673214631,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": -1.023981765961108e-8,
+      "netHits": 0,
+      "netTotalHits": 2474,
+      "netDisplacement": 0.004367900780715222,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -5203,25 +6589,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        1.0240999140000087,
+        0.9235777619321792,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 0.369275664352675,
+      "gap": 0.5049629106507075,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": -1.2052396071126513e-8,
+      "netHits": 0,
+      "netTotalHits": 2474,
+      "netDisplacement": 0.004499881126696792,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -5233,25 +6627,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        1.0358269240000078,
+        1.0600785969321795,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 0.3763168522534663,
+      "gap": 0.5516929353892607,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": -4.553901058279813e-9,
+      "netHits": 0,
+      "netTotalHits": 2474,
+      "netDisplacement": 0.003277547673963303,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -5263,25 +6665,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        1.0366539340000065,
+        1.1856794319321797,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 0.37682221938381494,
+      "gap": 0.6186435904550547,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 2.480823821501905e-9,
+      "netHits": 0,
+      "netTotalHits": 2474,
+      "netDisplacement": 0.0023807081982233787,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -5293,25 +6703,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        1.0265809440000055,
+        1.30038026693218,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 0.3707455529379553,
+      "gap": 0.6941452569037279,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 4.357554220538401e-9,
+      "netHits": 0,
+      "netTotalHits": 2474,
+      "netDisplacement": 0.0022371514240851352,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -5323,25 +6741,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        1.0056079540000042,
+        1.4041811019321804,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 0.3586711402409396,
+      "gap": 0.7708546538497911,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": 2.273549968550083e-9,
+      "netHits": 0,
+      "netTotalHits": 2474,
+      "netDisplacement": 0.0023995389761806533,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -5353,25 +6779,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        0.9737349640000031,
+        1.4970819369321804,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 0.34197190531203125,
+      "gap": 0.8444341871584418,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": -3.8646982158211246e-10,
+      "netHits": 0,
+      "netTotalHits": 2474,
+      "netDisplacement": 0.0023326835803961317,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"
@@ -5383,25 +6817,33 @@
       "mode": "OneHandDunk",
       "ball": [
         5.000000000000001,
-        0.9309619740000012,
+        1.5790827719321805,
         -3.0357660829594124e-17
       ],
       "handSocket": [
-        4.873858238687626,
-        0.8061272916816178,
-        0.27007537513769286
+        4.596960976179533,
+        0.8109591253139964,
+        0.2826024223125845
       ],
       "wrist": [
-        4.830756052161861,
-        0.9498012332308637,
-        0.2700753292441821
+        4.5509966428440825,
+        0.9537407750011286,
+        0.28177754586292114
       ],
-      "gap": 0.32316582448069187,
+      "gap": 0.9123149238684596,
       "root": [
-        4.65,
+        4.36,
         0,
         0
       ],
+      "gripActive": false,
+      "gripError": null,
+      "rimAngle": -1.4818834925178676e-9,
+      "netHits": 0,
+      "netTotalHits": 2474,
+      "netDisplacement": 0.002033550753053755,
+      "ballEvents": [],
+      "fingerBones": 15,
       "clips": [
         "Jumpshot",
         "OneHandDunk"

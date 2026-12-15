@@ -1,0 +1,20 @@
+{
+  "Jumpshot": {
+    "frames": 90,
+    "maxNetDisplacement": 0.2907008866133505,
+    "netSolverContacts": 330,
+    "gripFrames": 0,
+    "maxGripError": 0,
+    "maxRimAngle": 0,
+    "fingerBones": 15
+  },
+  "OneHandDunk": {
+    "frames": 90,
+    "maxNetDisplacement": 0.16283292151538467,
+    "netSolverContacts": 2474,
+    "gripFrames": 11,
+    "maxGripError": 1.98706582553692e-15,
+    "maxRimAngle": 0.1519993006427596,
+    "fingerBones": 15
+  }
+}

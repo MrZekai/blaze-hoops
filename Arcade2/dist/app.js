@@ -163,6 +163,7 @@ var NotEqualCompare = 517;
 var GreaterEqualCompare = 518;
 var AlwaysCompare = 519;
 var StaticDrawUsage = 35044;
+var DynamicDrawUsage = 35048;
 var GLSL3 = "300 es";
 var WebGLCoordinateSystem = 2e3;
 var WebGPUCoordinateSystem = 2001;
@@ -1363,17 +1364,17 @@ var Quaternion = class {
     let x0 = src0[srcOffset0 + 0], y0 = src0[srcOffset0 + 1], z0 = src0[srcOffset0 + 2], w0 = src0[srcOffset0 + 3];
     let x1 = src1[srcOffset1 + 0], y1 = src1[srcOffset1 + 1], z1 = src1[srcOffset1 + 2], w1 = src1[srcOffset1 + 3];
     if (w0 !== w1 || x0 !== x1 || y0 !== y1 || z0 !== z1) {
-      let dot = x0 * x1 + y0 * y1 + z0 * z1 + w0 * w1;
-      if (dot < 0) {
+      let dot2 = x0 * x1 + y0 * y1 + z0 * z1 + w0 * w1;
+      if (dot2 < 0) {
         x1 = -x1;
         y1 = -y1;
         z1 = -z1;
         w1 = -w1;
-        dot = -dot;
+        dot2 = -dot2;
       }
       let s = 1 - t;
-      if (dot < 0.9995) {
-        const theta = Math.acos(dot);
+      if (dot2 < 0.9995) {
+        const theta = Math.acos(dot2);
         const sin = Math.sin(theta);
         s = Math.sin(s * theta) / sin;
         t = Math.sin(t * theta) / sin;
@@ -1813,17 +1814,17 @@ var Quaternion = class {
    */
   slerp(qb, t) {
     let x = qb._x, y = qb._y, z = qb._z, w = qb._w;
-    let dot = this.dot(qb);
-    if (dot < 0) {
+    let dot2 = this.dot(qb);
+    if (dot2 < 0) {
       x = -x;
       y = -y;
       z = -z;
       w = -w;
-      dot = -dot;
+      dot2 = -dot2;
     }
     let s = 1 - t;
-    if (dot < 0.9995) {
-      const theta = Math.acos(dot);
+    if (dot2 < 0.9995) {
+      const theta = Math.acos(dot2);
       const sin = Math.sin(theta);
       s = Math.sin(s * theta) / sin;
       t = Math.sin(t * theta) / sin;
@@ -13395,9 +13396,9 @@ var Skeleton = class _Skeleton {
    * @param {Array<Matrix4>} [boneInverses] - An array of bone inverse matrices.
    * If not provided, these matrices will be computed automatically via {@link Skeleton#calculateInverses}.
    */
-  constructor(bones = [], boneInverses = []) {
+  constructor(bones2 = [], boneInverses = []) {
     this.uuid = generateUUID();
-    this.bones = bones.slice(0);
+    this.bones = bones2.slice(0);
     this.boneInverses = boneInverses;
     this.boneMatrices = null;
     this.previousBoneMatrices = null;
@@ -13411,13 +13412,13 @@ var Skeleton = class _Skeleton {
    * manually.
    */
   init() {
-    const bones = this.bones;
+    const bones2 = this.bones;
     const boneInverses = this.boneInverses;
-    this.boneMatrices = new Float32Array(bones.length * 16);
+    this.boneMatrices = new Float32Array(bones2.length * 16);
     if (boneInverses.length === 0) {
       this.calculateInverses();
     } else {
-      if (bones.length !== boneInverses.length) {
+      if (bones2.length !== boneInverses.length) {
         warn("Skeleton: Number of inverse bone matrices does not match amount of bones.");
         this.boneInverses = [];
         for (let i = 0, il = this.bones.length; i < il; i++) {
@@ -13467,12 +13468,12 @@ var Skeleton = class _Skeleton {
    * Resets the skeleton to the base pose.
    */
   update() {
-    const bones = this.bones;
+    const bones2 = this.bones;
     const boneInverses = this.boneInverses;
     const boneMatrices = this.boneMatrices;
     const boneTexture = this.boneTexture;
-    for (let i = 0, il = bones.length; i < il; i++) {
-      const matrix = bones[i] ? bones[i].matrixWorld : _identityMatrix;
+    for (let i = 0, il = bones2.length; i < il; i++) {
+      const matrix = bones2[i] ? bones2[i].matrixWorld : _identityMatrix;
       _offsetMatrix.multiplyMatrices(matrix, boneInverses[i]);
       _offsetMatrix.toArray(boneMatrices, i * 16);
     }
@@ -13542,11 +13543,11 @@ var Skeleton = class _Skeleton {
    * @param {Object<string, Bone>} bones - An array of bones.
    * @return {Skeleton} A reference of this instance.
    */
-  fromJSON(json, bones) {
+  fromJSON(json, bones2) {
     this.uuid = json.uuid;
     for (let i = 0, l = json.bones.length; i < l; i++) {
       const uuid = json.bones[i];
-      let bone = bones[uuid];
+      let bone = bones2[uuid];
       if (bone === void 0) {
         warn("Skeleton: No bone found with UUID:", uuid);
         bone = new Bone();
@@ -13574,10 +13575,10 @@ var Skeleton = class _Skeleton {
       boneInverses: []
     };
     data.uuid = this.uuid;
-    const bones = this.bones;
+    const bones2 = this.bones;
     const boneInverses = this.boneInverses;
-    for (let i = 0, l = bones.length; i < l; i++) {
-      const bone = bones[i];
+    for (let i = 0, l = bones2.length; i < l; i++) {
+      const bone = bones2[i];
       data.bones.push(bone.uuid);
       const boneInverse = boneInverses[i];
       data.boneInverses.push(boneInverse.toArray());
@@ -13724,8 +13725,8 @@ var InstancedMesh = class extends Mesh {
   getMorphAt(index, object) {
     const objectInfluences = object.morphTargetInfluences;
     const array = this.morphTexture.source.data.data;
-    const len = objectInfluences.length + 1;
-    const dataIndex = index * len + 1;
+    const len2 = objectInfluences.length + 1;
+    const dataIndex = index * len2 + 1;
     for (let i = 0; i < objectInfluences.length; i++) {
       objectInfluences[i] = array[dataIndex + i];
     }
@@ -13792,9 +13793,9 @@ var InstancedMesh = class extends Mesh {
    */
   setMorphAt(index, object) {
     const objectInfluences = object.morphTargetInfluences;
-    const len = objectInfluences.length + 1;
+    const len2 = objectInfluences.length + 1;
     if (this.morphTexture === null) {
-      this.morphTexture = new DataTexture(new Float32Array(len * this.count), len, this.count, RedFormat, FloatType);
+      this.morphTexture = new DataTexture(new Float32Array(len2 * this.count), len2, this.count, RedFormat, FloatType);
     }
     const array = this.morphTexture.source.data.data;
     let morphInfluencesSum = 0;
@@ -13802,7 +13803,7 @@ var InstancedMesh = class extends Mesh {
       morphInfluencesSum += objectInfluences[i];
     }
     const morphBaseInfluence = this.geometry.morphTargetsRelative ? 1 : 1 - morphInfluencesSum;
-    const dataIndex = len * index;
+    const dataIndex = len2 * index;
     array[dataIndex] = morphBaseInfluence;
     array.set(objectInfluences, dataIndex + 1);
     return this;
@@ -31929,6 +31930,236 @@ var WebGLRenderer = class {
   }
 };
 
+// Arcade2/src/core/ball.mjs
+var G = 9.81;
+var BALL_RADIUS = 0.12;
+var RIM_Y = 3.05;
+var RIM_RADIUS = 0.245;
+var RIM_TUBE = 0.02;
+var DT = 1 / 120;
+var clamp2 = (v, a, b) => Math.max(a, Math.min(b, v));
+var dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+var len = (a) => Math.hypot(...a);
+var sub = (a, b) => a.map((v, i) => v - b[i]);
+var norm = (a) => {
+  const n = len(a);
+  return n > 1e-10 ? a.map((v) => v / n) : [0, 1, 0];
+};
+var lerp2 = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+function hoop(x = 5, z = 0, sign = 1, id = "right") {
+  return { x, z, sign, id, y: RIM_Y, boardX: x + sign * 0.375 };
+}
+function radial(p, h) {
+  return Math.hypot(p[0] - h.x, p[2] - h.z);
+}
+var ScoreSensor = class {
+  constructor(hoops) {
+    this.hoops = hoops;
+    this.stages = /* @__PURE__ */ new Set();
+    this.scored = false;
+    this.events = [];
+  }
+  segment(a, b, shotId) {
+    if (this.scored) return;
+    for (const h of this.hoops) {
+      if (b[1] > h.y + 0.01 || b[1] < h.y - 0.21 && a[1] < h.y - 0.21) this.stages.delete(h.id);
+      if (b[1] >= a[1]) {
+        if (b[1] > h.y - 0.2) this.stages.delete(h.id);
+        continue;
+      }
+      for (const [dy, r] of [[0, RIM_RADIUS - RIM_TUBE - BALL_RADIUS], [-0.2, 0.165]]) {
+        const y = h.y + dy;
+        if (a[1] > y && b[1] <= y) {
+          const p = lerp2(a, b, (a[1] - y) / (a[1] - b[1]));
+          if (dy === 0) {
+            if (radial(p, h) <= r) this.stages.add(h.id);
+            else this.stages.delete(h.id);
+          } else {
+            if (this.stages.has(h.id) && radial(p, h) <= r) {
+              this.scored = true;
+              this.events.push({ type: "Score", shotId, hoop: h.id, position: p });
+              return;
+            }
+            this.stages.delete(h.id);
+          }
+        }
+      }
+      if (b[1] < h.y && b[1] > h.y - 0.2 && radial(b, h) > 0.165) this.stages.delete(h.id);
+    }
+  }
+};
+function rimContact(p, h) {
+  const dx = p[0] - h.x, dz = p[2] - h.z, r = Math.hypot(dx, dz), q = [h.x + RIM_RADIUS * (r > 1e-9 ? dx / r : 1), h.y, h.z + RIM_RADIUS * (r > 1e-9 ? dz / r : 0)], v = sub(p, q);
+  return { d: len(v) - RIM_TUBE - BALL_RADIUS, n: norm(v), e: 0.55, type: "Rim" };
+}
+function boardContact(p, h) {
+  const lo = [h.boardX - 0.035, h.y - 0.055, h.z - 0.9], hi = [h.boardX + 0.035, h.y + 0.995, h.z + 0.9];
+  const q = p.map((v2, i) => clamp2(v2, lo[i], hi[i])), v = sub(p, q);
+  if (len(v) > 1e-10) return { d: len(v) - BALL_RADIUS, n: norm(v), e: 0.65, type: "Board" };
+  let nearest = Infinity, n = [0, 0, 0];
+  for (let i = 0; i < 3; i++) {
+    for (const s of [-1, 1]) {
+      const d = s < 0 ? p[i] - lo[i] : hi[i] - p[i];
+      if (d < nearest) {
+        nearest = d;
+        n = [0, 0, 0];
+        n[i] = s;
+      }
+    }
+  }
+  return { d: -nearest - BALL_RADIUS, n, e: 0.65, type: "Board" };
+}
+function contacts(a, b, hoops) {
+  const list = [(p) => ({ d: p[1] - BALL_RADIUS, n: [0, 1, 0], e: 0.78, type: "Floor" })];
+  for (const h of hoops) {
+    if (Math.min(a[0], b[0]) > h.x + 1.6 || Math.max(a[0], b[0]) < h.x - 1.6 || Math.min(a[1], b[1]) > 4.5 || Math.max(a[1], b[1]) < 2.6 || Math.min(a[2], b[2]) > h.z + 1.2 || Math.max(a[2], b[2]) < h.z - 1.2) continue;
+    list.push((p) => rimContact(p, h), (p) => boardContact(p, h));
+  }
+  return list;
+}
+function sweep(a, b, fn) {
+  const travel = len(sub(b, a));
+  if (travel < 1e-9) return null;
+  let t = 0;
+  for (let i = 0; i < 30 && t <= 1; i++) {
+    const c = fn(lerp2(a, b, t));
+    if (c.d <= 5e-5) return { ...c, t };
+    t += Math.max(c.d / travel * 0.9, 1e-5);
+  }
+  return null;
+}
+var Ball = class {
+  constructor(pos, vel, hoops = [hoop()], shotId = 1) {
+    this.p = pos.slice();
+    this.v = vel.slice();
+    this.hoops = hoops;
+    this.shotId = shotId;
+    this.sensor = new ScoreSensor(hoops);
+    this.events = [];
+    this.time = 0;
+    this.collisions = 0;
+  }
+  step(dt = DT) {
+    this.time += dt;
+    this.v[1] -= G * dt / 2;
+    let remain = dt;
+    for (let iter = 0; iter < 5 && remain > 1e-7; iter++) {
+      const a = this.p.slice(), b = a.map((v, i) => v + this.v[i] * remain);
+      let hit = null;
+      for (const c of contacts(a, b, this.hoops)) {
+        const q = sweep(a, b, c);
+        if (q && (!hit || q.t < hit.t)) hit = q;
+      }
+      if (!hit) {
+        this.sensor.segment(a, b, this.shotId);
+        this.p = b;
+        break;
+      }
+      const impact = lerp2(a, b, hit.t);
+      this.sensor.segment(a, impact, this.shotId);
+      this.p = impact.map((v, i) => v + hit.n[i] * (Math.max(0, -hit.d) + 3e-4));
+      const vn = dot(this.v, hit.n);
+      if (vn < -0.05) {
+        this.v = this.v.map((v, i) => v - (1 + hit.e) * vn * hit.n[i]);
+        if (hit.type === "Floor") {
+          this.v[0] *= 0.83;
+          this.v[2] *= 0.83;
+          if (Math.abs(this.v[1]) < 0.2) this.v[1] = 0;
+        }
+        this.collisions++;
+        this.events.push({ type: hit.type, time: this.time, position: impact });
+      } else if (vn < 0) this.v = this.v.map((v, i) => v - vn * hit.n[i]);
+      remain *= 1 - hit.t;
+      if (hit.t < 1e-4) remain *= 0.85;
+    }
+    this.v[1] -= G * dt / 2;
+    if (this.p[1] < BALL_RADIUS) this.p[1] = BALL_RADIUS;
+    if (this.sensor.events.length > 0 && !this.events.some((e) => e.type === "Score")) this.events.push({ ...this.sensor.events[0], time: this.time });
+  }
+};
+function shotVelocity(p, h, { error: error2 = 0, pressure = 0, motion = 0, rng = Math.random } = {}) {
+  const dx = h.x - p[0], dz = h.z - p[2], d = Math.hypot(dx, dz), dy = h.y - p[1];
+  if (d < 0.3) throw Error("Use layup or dunk at close range");
+  const angle = Math.atan(Math.tan(56 * Math.PI / 180) + 2 * dy / d), cos = Math.cos(angle);
+  const speed = Math.sqrt(G * d * d / (2 * cos * cos * Math.max(0.2, d * Math.tan(angle) - dy))) * (1 + (error2 < 0 ? 0.019 : 0.035) * (1 - 0.4 * clamp2((d - 4) / 3, 0, 1)) * clamp2(error2, -1, 1) + (rng() * 2 - 1) * (18e-4 + 6e-3 * pressure));
+  const phi = Math.atan2(dz, dx) + (rng() * 2 - 1) * (9e-3 + 15e-4 * clamp2((d - 4) / 3, 0, 1) + 0.011 * pressure + 0.01 * motion + 8e-3 * error2 * error2);
+  return [Math.cos(phi) * speed * cos, speed * Math.sin(angle), Math.sin(phi) * speed * cos];
+}
+
+// Arcade2/src/court-audio.mjs
+var CourtAudio = class {
+  unlock() {
+    try {
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return;
+      this.ctx ??= new C();
+      this.ctx.resume();
+      if (!this.noise) {
+        this.noise = this.ctx.createBuffer(1, this.ctx.sampleRate, this.ctx.sampleRate);
+        const a = this.noise.getChannelData(0);
+        let r = 15;
+        for (let i = 0; i < a.length; i++) {
+          r = Math.imul(r, 1664525) + 1013904223 >>> 0;
+          a[i] = r / 2147483648 - 1;
+        }
+      }
+    } catch {
+    }
+  }
+  tone(f, end, duration, level, type = "sine") {
+    const c = this.ctx;
+    if (!c || c.state !== "running") return;
+    const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f, t);
+    o.frequency.exponentialRampToValueAtTime(end, t + duration);
+    g.gain.setValueAtTime(level, t);
+    g.gain.exponentialRampToValueAtTime(1e-4, t + duration);
+    o.connect(g);
+    g.connect(c.destination);
+    o.start();
+    o.stop(t + duration);
+  }
+  texture(f, q, duration, level) {
+    const c = this.ctx;
+    if (!c || c.state !== "running") return;
+    const t = c.currentTime, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.noise;
+    b.type = "bandpass";
+    b.frequency.value = f;
+    b.Q.value = q;
+    g.gain.setValueAtTime(level, t);
+    g.gain.exponentialRampToValueAtTime(1e-4, t + duration);
+    s.connect(b);
+    b.connect(g);
+    g.connect(c.destination);
+    s.start(t);
+    s.stop(t + duration);
+  }
+  play(event) {
+    if (event === "Floor") {
+      this.tone(138, 48, 0.12, 0.095);
+      this.texture(460, 1.3, 0.065, 0.09);
+    }
+    if (event === "Board") {
+      this.tone(220, 95, 0.12, 0.055, "triangle");
+      this.texture(770, 1.8, 0.11, 0.08);
+    }
+    if (event === "Rim") {
+      this.tone(1030, 930, 0.19, 0.055, "triangle");
+      this.tone(1830, 1770, 0.11, 0.035);
+    }
+    if (event === "Net" || event === "Dunk") {
+      this.texture(2650, 0.75, 0.3, 0.15);
+      this.texture(1450, 1.1, 0.22, 0.11);
+    }
+    if (event === "Dunk") {
+      this.tone(84, 36, 0.22, 0.13);
+      this.play("Rim");
+    }
+  }
+};
+
 // node_modules/three/examples/jsm/utils/BufferGeometryUtils.js
 function toTrianglesDrawMode(geometry, drawMode) {
   if (drawMode === TrianglesDrawMode) {
@@ -34193,12 +34424,12 @@ var GLTFParser = class {
     return Promise.all(pending).then(function(results) {
       const inverseBindMatrices = results.pop();
       const jointNodes = results;
-      const bones = [];
+      const bones2 = [];
       const boneInverses = [];
       for (let i = 0, il = jointNodes.length; i < il; i++) {
         const jointNode = jointNodes[i];
         if (jointNode) {
-          bones.push(jointNode);
+          bones2.push(jointNode);
           const mat = new Matrix4();
           if (inverseBindMatrices !== null) {
             mat.fromArray(inverseBindMatrices.array, i * 16);
@@ -34208,7 +34439,7 @@ var GLTFParser = class {
           console.warn('THREE.GLTFLoader: Joint "%s" could not be found.', skinDef.joints[i]);
         }
       }
-      return new Skeleton(bones, boneInverses);
+      return new Skeleton(bones2, boneInverses);
     });
   }
   /**
@@ -34684,7 +34915,7 @@ for (let j = 0; j < 2; j++) {
   }
   line(pts);
 }
-var hoop = new Vector3(5, 3.05, 0);
+var hoop2 = new Vector3(5, 3.05, 0);
 mesh(new BoxGeometry(0.17, 3.62, 0.17), 2306373, 5.75, 1.81, 0, 0.4);
 mesh(new BoxGeometry(0.52, 1.55, 0.5), 1058102, 5.75, 0.78, 0);
 mesh(new BoxGeometry(0.7, 0.12, 0.12), 2306373, 5.46, 3.52, 0);
@@ -34695,11 +34926,101 @@ for (const z of [-0.9, 0.9]) mesh(new BoxGeometry(0.09, 1.09, 0.035), 15067359, 
 for (const y of [2.995, 4.045]) mesh(new BoxGeometry(0.09, 0.035, 1.8), 15067359, 5.33, y, 0);
 for (const z of [-0.295, 0.295]) mesh(new BoxGeometry(0.012, 0.43, 0.025), 16777215, 5.329, 3.4, z);
 for (const y of [3.19, 3.61]) mesh(new BoxGeometry(0.012, 0.025, 0.59), 16777215, 5.329, y, 0);
-var rim = mesh(new TorusGeometry(0.245, 0.023, 12, 44), 16741163, hoop.x, hoop.y, hoop.z, 0.38);
+var rim = mesh(new TorusGeometry(0.245, 0.023, 12, 44), 16741163, hoop2.x, hoop2.y, hoop2.z, 0.38);
 rim.rotation.x = Math.PI / 2;
-for (let i = 0; i < 16; i++) {
-  const a = i * Math.PI / 8, b = a + Math.PI / 8;
-  line([[5 + Math.cos(a) * 0.245, 3.05, Math.sin(a) * 0.245], [5 + Math.cos(b) * 0.14, 2.66, Math.sin(b) * 0.14]], 15066328);
+var rimPivot = new Vector3(5.245, 3.05, 0);
+function rimAngle(t, dunk) {
+  if (!dunk || t < 0.67) return 0;
+  const k = t - 0.67;
+  return k < 0.1 ? 0.14 * smooth(k / 0.1) : k < 0.47 ? 0.14 + 0.012 * Math.sin(k * 12) : 0.14 * Math.exp(-10 * (k - 0.47)) * Math.cos(29 * (k - 0.47));
+}
+function rimPoint(p, angle) {
+  return p.clone().sub(rimPivot).applyAxisAngle(new Vector3(0, 0, 1), angle).add(rimPivot);
+}
+var N = 16;
+var L = 6;
+var netP = [];
+var netPrev = [];
+var netRest = [];
+var links = [];
+var idx = (j, i) => j * N + (i + N) % N;
+for (let j = 0; j < L; j++) for (let i = 0; i < N; i++) {
+  const a = 2 * Math.PI * (i + j % 2 * 0.5) / N, r = lerpNet(0.245, 0.093, j / (L - 1));
+  netRest.push(new Vector3(5 + r * Math.cos(a), 3.05 - j * 0.082, r * Math.sin(a)));
+}
+function lerpNet(a, b, t) {
+  return a + (b - a) * t;
+}
+for (let j = 0; j < L; j++) for (let i = 0; i < N; i++) {
+  const a = idx(j, i), b = idx(j, i + 1);
+  links.push([a, b, netRest[a].distanceTo(netRest[b])]);
+  if (j < L - 1) {
+    for (const k of [i, i + (j % 2 ? 1 : -1)]) {
+      const b2 = idx(j + 1, k);
+      links.push([a, b2, netRest[a].distanceTo(netRest[b2])]);
+    }
+  }
+}
+var netGeom = new BufferGeometry();
+var netArray = new Float32Array(links.length * 6);
+netGeom.setAttribute("position", new BufferAttribute(netArray, 3).setUsage(DynamicDrawUsage));
+var net = new LineSegments(netGeom, new LineBasicMaterial({ color: 16773335, transparent: true, opacity: 0.96 }));
+net.frustumCulled = false;
+scene.add(net);
+function resetNet() {
+  netP.length = netPrev.length = 0;
+  for (const p of netRest) {
+    netP.push(p.clone());
+    netPrev.push(p.clone());
+  }
+}
+function netStep(t, dunk, bp, dt) {
+  const ang = rimAngle(t, dunk);
+  let hits = 0;
+  for (let i = 0; i < netP.length; i++) {
+    const p = netP[i];
+    if (i < N) {
+      p.copy(rimPoint(netRest[i], ang));
+      netPrev[i].copy(p);
+      continue;
+    }
+    const v = p.clone().sub(netPrev[i]).multiplyScalar(0.965);
+    netPrev[i].copy(p);
+    p.add(v);
+    p.y -= 5.8 * dt * dt;
+    p.addScaledVector(rimPoint(netRest[i], ang).sub(p), dt * dt * 12);
+  }
+  for (let it = 0; it < 5; it++) {
+    for (const [a, b, len2] of links) {
+      const pa = netP[a], pb = netP[b], v = pb.clone().sub(pa), d = v.length();
+      if (d < 1e-8) continue;
+      v.multiplyScalar((d - len2) / d);
+      if (a < N) pb.sub(v);
+      else {
+        pa.addScaledVector(v, 0.5);
+        pb.addScaledVector(v, -0.5);
+      }
+    }
+    for (let i = N; i < netP.length; i++) {
+      const p = netP[i], delta = p.clone().sub(bp), d = delta.length();
+      if (d < 0.129 && d > 1e-6) {
+        p.copy(bp).addScaledVector(delta, 0.129 / d);
+        hits++;
+      }
+    }
+  }
+  return hits;
+}
+function drawNet() {
+  let k = 0;
+  for (const [a, b] of links) {
+    for (const p of [netP[a], netP[b]]) {
+      netArray[k++] = p.x;
+      netArray[k++] = p.y;
+      netArray[k++] = p.z;
+    }
+  }
+  netGeom.attributes.position.needsUpdate = true;
 }
 var sky = document.createElement("canvas");
 sky.width = 1024;
@@ -34823,6 +35144,7 @@ var hand;
 var footL;
 var footR;
 var bodyBounds;
+var bones = {};
 var mode = "Jumpshot";
 var time = 0;
 var playing = false;
@@ -34841,6 +35163,7 @@ avatar.traverse((o) => {
     o.receiveShadow = false;
   }
   if (o.isBone) {
+    bones[o.name] = o;
     if (o.name === "hand_r") hand = o;
     if (o.name === "foot_l") footL = o;
     if (o.name === "foot_r") footR = o;
@@ -34861,7 +35184,7 @@ for (const clip of gltf.animations) {
 function actionFor(name) {
   return actions[name] || Object.entries(actions).find(([k]) => k.includes(name))?.[1];
 }
-function lerp2(a, b, t) {
+function lerp3(a, b, t) {
   return a + (b - a) * t;
 }
 function smooth(t) {
@@ -34874,6 +35197,16 @@ function ballHand() {
   return handpos.clone().add(new Vector3(0, 0.15, 0).applyQuaternion(q));
 }
 var releaseTimes = { Jumpshot: 0.48, OneHandDunk: 0.67 };
+var Y = new Vector3(0, 1, 0);
+var AXIS_Z = new Vector3(0, 0, 1);
+function aimWorld(b, dir) {
+  if (!b) return;
+  const q = b.getWorldQuaternion(new Quaternion()), from = Y.clone().applyQuaternion(q);
+  const next = new Quaternion().setFromUnitVectors(from.normalize(), dir.clone().normalize()).multiply(q);
+  const pq = b.parent.getWorldQuaternion(new Quaternion());
+  b.quaternion.copy(pq.invert().multiply(next));
+  b.updateMatrixWorld(true);
+}
 function poseAt(name, t) {
   const a = actionFor(name);
   if (!a) throw Error("Missing clip " + name);
@@ -34881,61 +35214,120 @@ function poseAt(name, t) {
   a.reset().play();
   mixer.setTime(Math.min(t, a.getClip().duration));
   avatar.position.set(0, 0, 0);
+  avatar.rotation.set(0, Math.PI / 2, 0);
   avatar.updateMatrixWorld(true);
   return ballHand();
 }
-var dunkRelative = poseAt("OneHandDunk", releaseTimes.OneHandDunk);
-var dunkRoot = new Vector3(hoop.x - dunkRelative.x, 3.23 - dunkRelative.y, -dunkRelative.z);
+var dunkRelative = poseAt("OneHandDunk", 0.67);
+var dunkRoot = new Vector3(hoop2.x - dunkRelative.x, 3.23 - dunkRelative.y, -dunkRelative.z);
+function palm() {
+  const q = hand.getWorldQuaternion(new Quaternion());
+  return hand.getWorldPosition(new Vector3()).add(new Vector3(0, 0.085, 0).applyQuaternion(q));
+}
+function gripPoint(t) {
+  return rimPoint(new Vector3(4.755, 3.062, 0), rimAngle(t, true));
+}
+function hangPose(t) {
+  poseAt("OneHandDunk", 0.64);
+  avatar.rotation.z = 0.1 * Math.sin((t - 0.77) * 8);
+  avatar.updateMatrixWorld(true);
+  aimWorld(bones.upperarm_r, new Vector3(0.13, 1, 0));
+  aimWorld(bones.lowerarm_r, new Vector3(0.08, 1, 0));
+  aimWorld(hand, new Vector3(0.3, 1, 0));
+  const grip = gripPoint(t);
+  avatar.position.add(grip.clone().sub(palm()));
+  avatar.updateMatrixWorld(true);
+  for (const f of ["index", "middle", "ring", "pinky"]) {
+    aimWorld(bones[f + "_01_r"], new Vector3(0.78, 0.62, 0));
+    aimWorld(bones[f + "_02_r"], new Vector3(0.96, -0.28, 0));
+    aimWorld(bones[f + "_03_r"], new Vector3(0.18, -1, 0));
+  }
+  aimWorld(bones.thumb_01_r, new Vector3(0.1, 0.45, -0.5));
+  aimWorld(bones.thumb_02_r, new Vector3(0.85, -0.35, -0.1));
+  aimWorld(bones.thumb_03_r, new Vector3(0.2, -1, 0.1));
+  return { root: avatar.position.clone(), gripError: palm().distanceTo(grip) };
+}
+var HANG_START = 0.77;
+var HANG_END = 1.15;
 function actorAt(name, t) {
   const dunk = name === "OneHandDunk";
+  if (dunk && t >= HANG_START && t <= HANG_END) {
+    hangPose(t);
+    return ballHand();
+  }
+  if (dunk && t > HANG_END) {
+    const hangRoot = hangPose(HANG_END).root;
+    const u2 = MathUtils.clamp((t - HANG_END) / 0.52, 0, 1);
+    poseAt(name, 0.75 + u2 * 0.53);
+    avatar.position.set(lerp3(hangRoot.x, 4.36, smooth(u2)), Math.max(0, hangRoot.y * (1 - u2 * u2)), lerp3(hangRoot.z, 0, smooth(u2)));
+    avatar.updateMatrixWorld(true);
+    return ballHand();
+  }
   poseAt(name, t);
-  const u = MathUtils.clamp((t - 0.34) / 0.33, 0, 1), v = MathUtils.clamp((t - 0.67) / 0.38, 0, 1);
-  let x = dunk ? t < 0.67 ? lerp2(2.1, dunkRoot.x, smooth(t / 0.67)) : lerp2(dunkRoot.x, 4.65, smooth(v)) : 1;
-  let y = dunk ? t < 0.34 ? 0 : t < 0.67 ? dunkRoot.y * (2 * u - u * u) : dunkRoot.y * (1 - v * v) : Math.max(0, 0.5 * Math.sin(Math.PI * MathUtils.clamp((t - 0.2) / 0.56, 0, 1)));
-  let z = dunk ? dunkRoot.z * (t < 0.67 ? smooth(u) : 1 - smooth(v)) : 0;
+  const u = MathUtils.clamp((t - 0.34) / 0.33, 0, 1);
+  let x = dunk ? lerp3(2.1, dunkRoot.x, smooth(Math.min(t, 0.67) / 0.67)) : 1;
+  let y = dunk ? t < 0.34 ? 0 : dunkRoot.y * (2 * u - u * u) : Math.max(0, 0.5 * Math.sin(Math.PI * MathUtils.clamp((t - 0.2) / 0.56, 0, 1)));
+  let z = dunk ? dunkRoot.z * smooth(u) : 0;
   avatar.position.set(x, y, z);
   avatar.updateMatrixWorld(true);
+  if (dunk && t > 0.67) {
+    const old = avatar.position.clone(), target = gripPoint(t), w = smooth((t - 0.67) / (HANG_START - 0.67));
+    aimWorld(hand, new Vector3(0.3, 1, 0));
+    const delta = target.sub(palm());
+    avatar.position.copy(old).addScaledVector(delta, w);
+    avatar.updateMatrixWorld(true);
+  }
   return ballHand();
 }
-function shotFlight(start, t, dunk) {
-  const duration = 0.76;
-  const vel = dunk ? new Vector3(0, -5.7, 0) : new Vector3((hoop.x - start.x) / duration, (hoop.y - start.y + 0.5 * 9.81 * duration * duration) / duration, (hoop.z - start.z) / duration);
-  const p = start.clone();
-  const step = 1 / 120;
-  for (let a = 0; a < t - 1e-8; ) {
-    const dt = Math.min(step, t - a);
-    p.addScaledVector(vel, dt);
-    p.y -= 0.5 * 9.81 * dt * dt;
-    vel.y -= 9.81 * dt;
-    if (p.y < 0.12 && vel.y < 0) {
-      p.y = 0.12;
-      vel.y *= -0.66;
-      vel.x *= 0.75;
-      vel.z *= 0.75;
-    }
-    if (p.x > 6.8) {
-      p.x = 6.8;
-      vel.x *= -0.65;
-    }
-    a += dt;
+var physicalBasket = hoop(5, 0, 1, "R");
+function trajectory(start, dunk) {
+  const p = start.toArray(), v = dunk ? [0, -5.7, 0] : shotVelocity(p, physicalBasket, { rng: () => 0.5 });
+  const sim = new Ball(p, v, [physicalBasket]);
+  const states = [{ p: start.clone(), events: [], v: v.slice() }];
+  let seen = 0;
+  for (let i = 1; i <= 360; i++) {
+    sim.step(DT);
+    states.push({ p: new Vector3(...sim.p), v: sim.v.slice(), events: sim.events.slice(seen) });
+    seen = sim.events.length;
   }
-  return p;
+  return states;
+}
+var netCache = {};
+function prepareNet(name) {
+  const dunk = name === "OneHandDunk", release = releaseTimes[name], start = actorAt(name, release).clone(), frames = [];
+  resetNet();
+  const flight = trajectory(start, dunk);
+  let totalHits = 0;
+  for (let i = 0; i <= 360; i++) {
+    const t = i / 120, bp = t < release ? new Vector3(-100, 0, 0) : flight[Math.max(0, Math.round((t - release) * 120))].p;
+    const hits = netStep(t, dunk, bp, 1 / 120);
+    totalHits += hits;
+    frames.push({ nodes: netP.map((p) => p.clone()), hits, totalHits });
+  }
+  return { frames, start, flight };
 }
 function setFrame(name, t) {
   mode = name;
   const dunk = name === "OneHandDunk", release = releaseTimes[name];
-  const start = actorAt(name, release).clone();
-  const hp = actorAt(name, t);
-  ball.position.copy(t <= release ? hp : shotFlight(start, t - release, dunk));
-  const hit = dunk ? Math.max(0, 1 - Math.abs(t - 0.76) / 0.15) : 0;
-  rim.rotation.x = Math.PI / 2 + Math.sin((t - 0.67) * 45) * hit * 0.09;
-  const zoom = dunk ? Math.exp(-Math.pow((t - 0.69) / 0.39, 2)) : 0;
-  const target = new Vector3(dunk ? lerp2(3.45, 4.65, zoom) : 2.9, dunk ? lerp2(1.65, 2.1, zoom) : 1.95, 0);
-  camera.position.set(target.x - 1.1, 3 + zoom * 0.26, lerp2(6.9, 5.05, zoom));
+  const cache = netCache[name] || (netCache[name] = prepareNet(name)), hp = actorAt(name, t);
+  const fi = Math.max(0, Math.min(360, Math.round((t - release) * 120))), flight = cache.flight[fi];
+  ball.position.copy(t <= release ? hp : flight.p);
+  ball.rotation.set(t > release ? (t - release) * (dunk ? 4 : 12) : 0, 0, t > release ? (t - release) * 1.1 : 0);
+  const ang = rimAngle(t, dunk);
+  rim.position.copy(rimPoint(hoop2, ang));
+  rim.quaternion.setFromAxisAngle(AXIS_Z, ang).multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI / 2));
+  const ni = Math.min(360, Math.round(t * 120)), nf = cache.frames[ni];
+  for (let i = 0; i < netP.length; i++) netP[i].copy(nf.nodes[i]);
+  drawNet();
+  const zoom = dunk ? Math.exp(-Math.pow((t - 0.86) / 0.48, 2)) : 0;
+  const target = new Vector3(dunk ? lerp3(3.45, 4.65, zoom) : 2.9, dunk ? lerp3(1.65, 2.13, zoom) : 1.95, 0);
+  camera.position.set(target.x - 1.6, 3 + zoom * 0.36, lerp3(6.9, 4.55, zoom));
   camera.lookAt(target);
   renderer.render(scene, camera);
-  document.getElementById("phase").textContent = dunk ? t < 0.34 ? "DRIVE / GATHER" : t < 0.64 ? "TAKEOFF" : t < 0.83 ? "RIM ATTACK" : "LANDING" : t < 0.2 ? "GATHER" : t < release ? "RISE" : t < 0.75 ? "RELEASE" : "FOLLOW THROUGH";
-  return { time: t, mode, ball: ball.position.toArray(), handSocket: hp.toArray(), wrist: handpos.toArray(), gap: ball.position.distanceTo(hp), root: avatar.position.toArray(), clips: Object.keys(actions), triangles: renderer.info.render.triangles };
+  const holding = dunk && t >= HANG_START && t <= HANG_END;
+  document.getElementById("phase").textContent = dunk ? t < 0.34 ? "DRIVE / GATHER" : t < 0.67 ? "TAKEOFF" : t < HANG_START ? "SLAM" : holding ? "RIM GRIP" : t < 1.67 ? "RELEASE / LAND" : "RECOVER" : t < 0.2 ? "GATHER" : t < release ? "RISE" : nf.hits ? "NET CONTACT" : "FOLLOW THROUGH";
+  const displacement = Math.max(...netP.slice(N).map((p, i) => p.distanceTo(rimPoint(netRest[i + N], ang))));
+  return { time: t, mode, ball: ball.position.toArray(), handSocket: hp.toArray(), wrist: handpos.toArray(), gap: ball.position.distanceTo(hp), root: avatar.position.toArray(), gripActive: holding, gripError: holding ? palm().distanceTo(gripPoint(t)) : null, rimAngle: ang, netHits: nf.hits, netTotalHits: nf.totalHits, netDisplacement: displacement, ballEvents: t >= release ? flight.events.map((e) => e.type) : [], fingerBones: Object.keys(bones).filter((n) => /^(index|middle|ring|pinky|thumb)_.*_r$/.test(n)).length, clips: Object.keys(actions), triangles: renderer.info.render.triangles };
 }
 window.motionReady = true;
 window.motionFrame = setFrame;
@@ -34944,10 +35336,16 @@ avatar.traverse((o) => {
   if (o.isBone) window.motionModel.bones++;
 });
 ready = true;
+var audio = new CourtAudio();
+var audioFrame = -1;
+var netHeard = false;
 function play(n) {
+  audio.unlock();
   mode = n;
   time = 0;
   playing = true;
+  audioFrame = -1;
+  netHeard = false;
   last = performance.now();
 }
 document.getElementById("shot").onclick = () => play("Jumpshot");
@@ -34957,7 +35355,23 @@ function tick(now) {
   if (playing) {
     time += (now - last) / 1e3;
     if (time >= maxTime[mode]) playing = false;
-    else setFrame(mode, time);
+    else {
+      const result = setFrame(mode, time);
+      const cache = netCache[mode], release = releaseTimes[mode], frame = Math.max(0, Math.floor((time - release) * 120));
+      if (time >= release) {
+        for (let i = audioFrame + 1; i <= frame; i++) {
+          for (const e of cache.flight[i]?.events || []) {
+            if (e.type === "Floor" || e.type === "Rim" || e.type === "Board") audio.play(e.type);
+          }
+        }
+        audioFrame = frame;
+        if (!netHeard && result.netTotalHits > 0) {
+          netHeard = true;
+          audio.play(mode === "OneHandDunk" ? "Dunk" : "Net");
+          if (navigator.vibrate && mode === "OneHandDunk") navigator.vibrate(32);
+        }
+      }
+    }
   }
   last = now;
   requestAnimationFrame(tick);
