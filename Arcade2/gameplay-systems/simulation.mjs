@@ -6,10 +6,10 @@ import {OpponentBrain,seededRandom} from './opponent.mjs';
 // exactly the same observation distribution and the same shot resolver. Difficulty
 // only changes delayed decision policy and shot selection. No score/accuracy bonus.
 export function shotProbability(quality){check(Number.isFinite(quality)&&quality>=0&&quality<=1,'Invalid shot quality');return .06+.75*quality}
-export function simulateMatch(difficulty,seed){
- int(seed,0,4294967295);const rng=seededRandom(seed),players=['Subject','Baseline'];
- const levels=[difficulty,'Medium'],brains=levels.map((l,i)=>new OpponentBrain(l,{seed:(seed^((i+1)*0x9e3779b9))>>>0}));
- const m=new MatchManager({matchId:'simulation:'+seed,players,firstPossession:players[seed%2]});
+export function simulateMatch(difficulty,seed,{matchId='simulation:'+seed,players=['Subject','Baseline'],baselineDifficulty='Medium',includeRecord=false}={}){
+ int(seed,0,4294967295);const rng=seededRandom(seed);
+ const levels=[difficulty,baselineDifficulty],brains=levels.map((l,i)=>new OpponentBrain(l,{seed:(seed^((i+1)*0x9e3779b9))>>>0}));
+ const m=new MatchManager({matchId,players,firstPossession:players[seed%2]});
  let iterations=0,qualitySum=0,opportunities=0;
  while(m.state.phase!=='finished'){
   check(++iterations<=2000,'Simulation did not terminate');
@@ -27,7 +27,7 @@ export function simulateMatch(difficulty,seed){
    if(!hit&&m.state.phase!=='finished')m.dispatch({type:'turnover',player:s.possession});
   }else m.dispatch({type:'tick',dt:1700});
  }
- const r=m.result();return {attempts:r.attempts[0],hits:r.hits[0],opponentAttempts:r.attempts[1],opponentHits:r.hits[1],won:r.winner===players[0],qualitySum,opportunities};
+ const r=m.result();return {attempts:r.attempts[0],hits:r.hits[0],opponentAttempts:r.attempts[1],opponentHits:r.hits[1],won:r.winner===players[0],qualitySum,opportunities,...(includeRecord?{record:r}:{})};
 }
 export function calibrate(n=1000,seed=92717){
  int(n,1,10000);const out=[];

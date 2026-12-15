@@ -1,49 +1,114 @@
 {
-  "runtime": "V8 JavaScript tool; exact module bodies evaluated with explicit import/export binding adaptation; native Node runner supplied but not executed here",
+  "runtime": "V8 JavaScript tool; module bodies evaluated with explicit import/export binding adaptation. Native Node runner supplied, not executed.",
   "reference": "0a7fce5092087b4e18655954f15276682611854e",
-  "passed": 56,
+  "passed": 74,
   "failed": 0,
   "metrics": {
     "botDecisions": [
       {
-        "level": "Easy",
+        "difficulty": "Easy",
         "n": 2000,
         "wrong": 568,
-        "avgReactionMs": 509.5385
+        "averageReactionMs": 509.5385
       },
       {
-        "level": "Medium",
+        "difficulty": "Medium",
         "n": 2000,
         "wrong": 290,
-        "avgReactionMs": 329.181
+        "averageReactionMs": 329.181
       },
       {
-        "level": "Hard",
+        "difficulty": "Hard",
         "n": 2000,
         "wrong": 112,
-        "avgReactionMs": 200.1685
+        "averageReactionMs": 200.1685
       }
-    ]
+    ],
+    "simulatedMatches": [
+      {
+        "difficulty": "Easy",
+        "matches": 1000,
+        "attempts": 11834,
+        "hits": 5975,
+        "opponentAttempts": 11844,
+        "opponentHits": 6776,
+        "wins": 359,
+        "qualitySum": 7376.171821680386,
+        "opportunities": 22224,
+        "zeroShotMatches": 0,
+        "hitRate": 0.5049011323305729,
+        "baselineHitRate": 0.5721040189125296,
+        "averageShotQuality": 0.6233033481223919,
+        "target": [
+          0.35,
+          0.55
+        ]
+      },
+      {
+        "difficulty": "Medium",
+        "matches": 1000,
+        "attempts": 11370,
+        "hits": 6479,
+        "opponentAttempts": 11401,
+        "opponentHits": 6474,
+        "wins": 494,
+        "qualitySum": 8328.288076668978,
+        "opportunities": 26562,
+        "zeroShotMatches": 0,
+        "hitRate": 0.5698328935795954,
+        "baselineHitRate": 0.5678449258836944,
+        "averageShotQuality": 0.7324791624159172,
+        "target": [
+          0.44,
+          0.64
+        ]
+      },
+      {
+        "difficulty": "Hard",
+        "matches": 1000,
+        "attempts": 10701,
+        "hits": 7022,
+        "opponentAttempts": 10352,
+        "opponentHits": 5980,
+        "wins": 669,
+        "qualitySum": 8517.632972405525,
+        "opportunities": 36790,
+        "zeroShotMatches": 0,
+        "hitRate": 0.6562003551069994,
+        "baselineHitRate": 0.5776661514683153,
+        "averageShotQuality": 0.7959660753579595,
+        "target": [
+          0.53,
+          0.73
+        ]
+      }
+    ],
+    "simulatedBracket": {
+      "matches": 7,
+      "placement": "Runner-up",
+      "coins": 150,
+      "competitionPoints": 60
+    }
   },
   "results": [
     {
-      "name": "M01 defaults",
+      "name": "M01 default 180s / 12s / target 11",
       "status": "pass"
     },
     {
-      "name": "M02 one point resets possession clock",
+      "name": "M02 one point and opponent receives ball",
       "status": "pass"
     },
     {
-      "name": "M03 two points",
+      "name": "M03 two point base basket",
       "status": "pass"
     },
     {
-      "name": "M04 exact 11 wins",
+      "name": "M04 exact 11 knockout",
       "status": "pass"
     },
     {
-      "name": "M05 overshoot wins",
+      "name": "M05 overshoot target valid",
       "status": "pass"
     },
     {
@@ -55,103 +120,139 @@
       "status": "pass"
     },
     {
-      "name": "M08 sudden death first basket wins",
+      "name": "M08 first sudden death basket wins",
       "status": "pass"
     },
     {
-      "name": "M09 sudden death shot clock",
+      "name": "M09 shot clock expires and emits once",
       "status": "pass"
     },
     {
-      "name": "M10 shot clock expiry once",
+      "name": "M10 simultaneous expiry switches before sudden death",
       "status": "pass"
     },
     {
-      "name": "M11 multiple clock expirations",
+      "name": "M11 sudden death shot clock",
       "status": "pass"
     },
     {
-      "name": "M12 exact regulation boundary priority",
+      "name": "M12 multiple expiries and residual",
       "status": "pass"
     },
     {
-      "name": "M13 duplicate basket harmless",
+      "name": "M13 duplicate event ID idempotent",
       "status": "pass"
     },
     {
-      "name": "M14 conflicting basket rejected",
+      "name": "M14 invalid event points, player or possession",
       "status": "pass"
     },
     {
-      "name": "M15 invalid points or possession",
+      "name": "M15 final immutable",
       "status": "pass"
     },
     {
-      "name": "M16 turnover idempotency",
+      "name": "M16 snapshot and event data isolated",
       "status": "pass"
     },
     {
-      "name": "M17 final immutable",
+      "name": "M17 clock partition invariance and replay",
       "status": "pass"
     },
     {
-      "name": "M18 invalid inputs",
+      "name": "M18 third hit starts streak, third not doubled",
       "status": "pass"
     },
     {
-      "name": "M19 snapshot isolated",
+      "name": "M19 both boosted point values",
       "status": "pass"
     },
     {
-      "name": "M20 clock partition invariance",
+      "name": "M20 miss ends fire but does not award possession automatically",
       "status": "pass"
     },
     {
-      "name": "B01 delayed visible observation",
+      "name": "M21 turnover ends fire",
       "status": "pass"
     },
     {
-      "name": "B02 defense contest",
+      "name": "M22 opponent basket ends fire",
       "status": "pass"
     },
     {
-      "name": "B03 loose ball",
+      "name": "M23 shot clock turnover ends fire",
       "status": "pass"
     },
     {
-      "name": "B04 6000 seeded decisions",
+      "name": "M24 opponent misses do not break streak",
       "status": "pass"
     },
     {
-      "name": "B05 hidden input ignored",
+      "name": "M25 miss before threshold resets consecutive hits",
       "status": "pass"
     },
     {
-      "name": "B06 invalid observation/clock/level",
+      "name": "M26 custom threshold/multiplier and replay",
       "status": "pass"
     },
     {
-      "name": "B07 stale ownership intent cancelled",
+      "name": "M27 manipulated result and unknown rule rejected",
       "status": "pass"
     },
     {
-      "name": "T01 8 entrants and 7 completed matches",
+      "name": "B01 no response before configured delay",
       "status": "pass"
     },
     {
-      "name": "T02 runner up",
+      "name": "B02 defense contest and loose-ball decisions",
       "status": "pass"
     },
     {
-      "name": "T03 early eliminations",
+      "name": "B03 seeded replay and hidden input ignored",
       "status": "pass"
     },
     {
-      "name": "T04 no invented AI results; round readiness",
+      "name": "B04 invalid observation/clock/level",
       "status": "pass"
     },
     {
-      "name": "T05 invalid participants and duplicate entrant",
+      "name": "B05 stale intent cancels on possession change",
+      "status": "pass"
+    },
+    {
+      "name": "B06 6000 seeded intent reaction and error checks",
+      "status": "pass"
+    },
+    {
+      "name": "B07 optional recommendation after consecutive same-level titles",
+      "status": "pass"
+    },
+    {
+      "name": "B08 1000 simulated matches per difficulty within predeclared hit ranges",
+      "status": "pass"
+    },
+    {
+      "name": "B09 simulated match deterministic",
+      "status": "pass"
+    },
+    {
+      "name": "T01 8 entrants and 7 matches, exact title payout",
+      "status": "pass"
+    },
+    {
+      "name": "T02 full headless simulated bracket and computed payout",
+      "status": "pass"
+    },
+    {
+      "name": "T03 all placements and levels",
+      "status": "pass"
+    },
+    {
+      "name": "T04 generic definition and unlock",
+      "status": "pass"
+    },
+    {
+      "name": "T05 no invented AI results; next round unavailable",
       "status": "pass"
     },
     {
@@ -159,19 +260,39 @@
       "status": "pass"
     },
     {
-      "name": "T07 difficulty and all placement rewards",
+      "name": "T07 persisted bracket reload and completion",
       "status": "pass"
     },
     {
-      "name": "T08 malformed settlement or unfinished result",
+      "name": "T08 save failed leaves prior bracket untouched",
       "status": "pass"
     },
     {
-      "name": "P01 reload and isolated state",
+      "name": "T09 CPU entrants explicitly labeled",
       "status": "pass"
     },
     {
-      "name": "P02 signed streaks",
+      "name": "T10 Hard cannot receive continue offer",
+      "status": "pass"
+    },
+    {
+      "name": "T11 easy offer persists then decline advances opponent",
+      "status": "pass"
+    },
+    {
+      "name": "T12 invalid or tampered save rejected",
+      "status": "pass"
+    },
+    {
+      "name": "T13 unregistered or altered rules never rank",
+      "status": "pass"
+    },
+    {
+      "name": "P01 profile save and exact reload",
+      "status": "pass"
+    },
+    {
+      "name": "P02 signed streaks and best score",
       "status": "pass"
     },
     {
@@ -179,27 +300,35 @@
       "status": "pass"
     },
     {
-      "name": "P04 tournament once and stats",
+      "name": "P04 exact tournament base coins plus quests; no double payout",
       "status": "pass"
     },
     {
-      "name": "P05 settlement needs recorded matches",
+      "name": "P05 first completed lost tournament can buy cheapest cosmetic",
       "status": "pass"
     },
     {
-      "name": "P06 cosmetic inventory and funds",
+      "name": "P06 must record exact player matches first",
       "status": "pass"
     },
     {
-      "name": "P07 corrupt storage not overwritten",
+      "name": "P07 daily quest auto claim once and UTC reset",
       "status": "pass"
     },
     {
-      "name": "P08 failed write does not create receipt",
+      "name": "P08 login streak consecutive / duplicate / gap",
       "status": "pass"
     },
     {
-      "name": "P09 forged placement rejected against match history",
+      "name": "P09 corrupt and legacy saves not overwritten",
+      "status": "pass"
+    },
+    {
+      "name": "P10 failed write never duplicates coins or receipts",
+      "status": "pass"
+    },
+    {
+      "name": "P11 visible recommendation from actual profile history",
       "status": "pass"
     },
     {
@@ -207,7 +336,7 @@
       "status": "pass"
     },
     {
-      "name": "L02 Monday UTC and future exclusion",
+      "name": "L02 Monday UTC, old/future exclusion and personal goal",
       "status": "pass"
     },
     {
@@ -215,39 +344,47 @@
       "status": "pass"
     },
     {
-      "name": "L04 fixtures excluded by default",
+      "name": "L04 test fixtures labeled and excluded by default; CPU rejected",
       "status": "pass"
     },
     {
-      "name": "L05 idempotency and serialization",
+      "name": "L05 duplicate, export and reload, pure points",
       "status": "pass"
     },
     {
-      "name": "L06 ties share rank",
+      "name": "A01 same-day base win coin double only once",
       "status": "pass"
     },
     {
-      "name": "L07 AI and wrong identity rejected",
+      "name": "A02 loss, unknown and cancelled attempts grant nothing",
       "status": "pass"
     },
     {
-      "name": "A01 completion grants coins once",
+      "name": "A03 daily bonus once and cap across placements / days",
       "status": "pass"
     },
     {
-      "name": "A02 cancelled/unknown attempt no grant",
+      "name": "A04 restart idempotency",
       "status": "pass"
     },
     {
-      "name": "A03 duplicate across restart",
+      "name": "A05 Easy/Medium one continue, persisted, no ranked points",
       "status": "pass"
     },
     {
-      "name": "A04 no live SDK grant",
+      "name": "A06 Hard rejects continue through facade and internal test port",
       "status": "pass"
     },
     {
-      "name": "A05 no competitive power",
+      "name": "A07 second continue unavailable after retry loss",
+      "status": "pass"
+    },
+    {
+      "name": "A08 bracket write failure recovery without double reward",
+      "status": "pass"
+    },
+    {
+      "name": "A09 no live provider, no competitive power or stat change",
       "status": "pass"
     }
   ]
