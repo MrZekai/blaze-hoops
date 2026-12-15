@@ -28,8 +28,8 @@ export class Match {
   this.owner=id;this.ball=null;this.meta=null;this.attack=this.mode==='duel'?10:8;this.protect=1;this.loose=0;
  }
  hand(a){
-  const s=this.owner===a.id?this.target(a.id).sign:a.face;
-  if(a.action==='block')return [a.x+s*.28,2.1+.75*Math.sin(Math.PI*cap(a.age/.58,0,1)),a.z];
+  const s=this.owner===a.id?this.target(a.id).sign:Math.sign(this.players[1-a.id].x-a.x)||a.face;
+  if(a.action==='block'){const o=this.players[1-a.id],d=direction(o.x-a.x,o.z-a.z);return [a.x+d[0]*.37,2.25+.88*Math.sin(Math.PI*cap(a.age/.58,0,1)),a.z+d[1]*.37]}
   if(a.action==='steal')return [a.x+s*(.26+.36*Math.sin(Math.PI*cap(a.age/.26,0,1))),.95,a.z];
   if(a.action==='charge')return [a.x+s*.24,1.35+.98*cap(a.charge/.65,0,1),a.z];
   return [a.x+s*.23,1.05,a.z+.26];
@@ -157,14 +157,14 @@ export function brain(m,id,style='adaptive'){
   const d=Math.hypot(h.x-a.x,h.z-a.z),guard=distance(a,o);
   if(style==='stationary'){out.shoot=!a.prevShoot;return out}
   const drive=style==='drive'||d>5.5||guard<1.15;
-  if(drive){let tx=h.x-h.sign*1.1,tz=guard<1.35?cap(o.z+(a.z<=o.z?-1.35:1.35),-2.6,2.6):0;[out.x,out.z]=direction(tx-a.x,tz-a.z);if(guard<.9&&!a.prevSkill)out.skill=true}
-  if(a.lock<=0&&!a.prevShoot&&((d<2.25&&Math.hypot(a.vx,a.vz)>2.6)||(d>2.8&&d<6.7&&guard>1.35&&style!=='drive')||m.attack<1.1))out.shoot=true;
+  if(drive){let tx=h.x-h.sign*.75,tz=d<3.0?0:guard<1.35?cap(o.z+(a.z<=o.z?-1.35:1.35),-2.6,2.6):0;[out.x,out.z]=direction(tx-a.x,tz-a.z);if(guard<.9&&!a.prevSkill)out.skill=true}
+  if(a.lock<=0&&!a.prevShoot&&((d<2.65&&Math.hypot(a.vx,a.vz)>2.6)||(d>2.8&&d<6.7&&guard>1.35&&style!=='drive')||m.attack<1.1))out.shoot=true;
  }else{
-  const oh=m.target(o.id),s=oh.sign;let tx=o.x+s*.8,tz=o.z;[out.x,out.z]=direction(tx-a.x,tz-a.z);
+  const oh=m.target(o.id),s=oh.sign;let tx=o.x+s*.75,tz=o.z;if(o.action==='dunk'){tx=oh.x-s*.45;tz=oh.z;}else if(Math.hypot(oh.x-o.x,oh.z-o.z)<3){tx=o.x+s*.9;tz=o.z*.5;}[out.x,out.z]=direction(tx-a.x,tz-a.z);
   if(Math.hypot(tx-a.x,tz-a.z)<.3){out.x=0;out.z=0}
   if(style==='sticky'){[out.x,out.z]=direction(o.x-a.x,o.z-a.z);out.skill=!a.prevSkill;return out}
-  if((o.action==='charge'&&o.charge>.30||o.action==='dunk')&&distance(a,o)<1.02&&!a.prevShoot)out.shoot=true;
-  else if(distance(a,o)<.85&&p[1]<.8&&!a.prevSkill)out.skill=true;
+  if((o.action==='charge'&&o.charge>.28&&distance(a,o)<1.08||o.action==='dunk'&&o.age>.17&&o.age<.33&&Math.hypot(oh.x-a.x,oh.z-a.z)<1.5)&&!a.prevShoot&&a.lock<=0)out.shoot=true;
+  else if(o.action!=='dunk'&&distance(a,o)<.78&&p[1]<.65&&!a.prevSkill&&a.lock<=0)out.skill=true;
  }
  return out;
 }
