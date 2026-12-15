@@ -1,0 +1,34 @@
+name: Court equipment
+on:
+  push:
+    branches: ['v0.2/environment-production']
+    paths: ['Arcade2/environment/courtside.py', '.github/workflows/environment-kit.yml']
+permissions:
+  contents: write
+jobs:
+  assets:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build original fittings in Blender
+        run: |
+          set -eu
+          base=https://download.blender.org/release/Blender4.5
+          file=blender-4.5.3-linux-x64.tar.xz
+          curl -fsSL --retry 2 --max-time 180 "$base/$file" -o "/tmp/$file"
+          curl -fsSL --retry 2 "$base/blender-4.5.3.sha256" -o /tmp/blender.sha256
+          (cd /tmp && grep "$file" blender.sha256 | sha256sum -c - && tar -xJf "$file")
+          /tmp/blender-4.5.3-linux-x64/blender -b --factory-startup --python-exit-code 1 -P Arcade2/environment/courtside.py
+      - name: Store derived meshes on the environment branch
+        run: |
+          git config user.name "blaze-hoops-validation[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f Arcade2/environment/art/courtside.glb
+          if ! git diff --cached --quiet; then
+            git commit -m "Build bench, duffel, safety pad, planter and hoop mount from Blender"
+            git push origin HEAD:refs/heads/v0.2/environment-production
+          fi
+
+
