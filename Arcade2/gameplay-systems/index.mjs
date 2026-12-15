@@ -1,3 +1,4 @@
+export * from './config.mjs';
 export * from './rules.mjs';
 export * from './match.mjs';
 export * from './opponent.mjs';

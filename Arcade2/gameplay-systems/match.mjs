@@ -1,51 +1,57 @@
+import {CONFIG} from './config.mjs';
 import {VERSION,MATCH_MS,SHOT_MS,TARGET,check,id,int,clone,same} from './rules.mjs';
-// No renderer/physics import. Caller supplies a legal score event from the existing physics engine.
+// Pure event-in/event-out rules. Only a trusted integration may classify a real shot.
 export class MatchManager{
- #s;#events=[];#seen=new Map();
- constructor({matchId,players,firstPossession=players?.[0]}){
+ #s;#history=[];#seen=new Map();#out=[];
+ constructor({matchId,players,firstPossession=players?.[0],streak=CONFIG.match.streak}){
   id(matchId);check(Array.isArray(players)&&players.length===2,'Two participants required');players.forEach(id);
-  check(players[0]!==players[1]&&players.includes(firstPossession),'Invalid participants');
-  this.#s={version:VERSION,matchId,players:[...players],scores:[0,0],possession:firstPossession,remainingMs:MATCH_MS,shotClockMs:SHOT_MS,elapsedMs:0,phase:'regulation',winner:null,finishReason:null,sequence:0};
+  check(players[0]!==players[1]&&players.includes(firstPossession),'Invalid participants');int(streak.threshold,1,20);int(streak.multiplier,1,4);
+  this.#s={version:VERSION,matchId,players:[...players],firstPossession,streakConfig:{threshold:streak.threshold,multiplier:streak.multiplier},scores:[0,0],attempts:[0,0],hits:[0,0],blazeBaskets:[0,0],streaks:[0,0],onFire:[false,false],possession:firstPossession,remainingMs:MATCH_MS,shotClockMs:SHOT_MS,elapsedMs:0,phase:'regulation',winner:null,finishReason:null,sequence:0};
  }
- get state(){return clone(this.#s)} get events(){return clone(this.#events)}
- #emit(type,data={}){this.#events.push({type,sequence:++this.#s.sequence,elapsedMs:this.#s.elapsedMs,...data})}
- #switch(reason){const s=this.#s,from=s.possession;s.possession=s.players[1-s.players.indexOf(from)];s.shotClockMs=SHOT_MS;this.#emit('PossessionChanged',{from,to:s.possession,reason})}
- #finish(winner,reason){const s=this.#s;s.phase='finished';s.winner=winner;s.finishReason=reason;this.#emit('MatchFinished',{winner,reason,scores:[...s.scores]})}
- #duplicate(key,data){id(key);if(!this.#seen.has(key))return false;check(same(this.#seen.get(key),data),'Conflicting event ID');return true}
- advance(ms){
-  int(ms,0,MATCH_MS);const s=this.#s;let left=ms;
-  while(left>0&&s.phase!=='finished'){
-   const step=Math.min(left,s.shotClockMs,s.phase==='regulation'?s.remainingMs:Infinity);
-   s.elapsedMs=int(s.elapsedMs+step);s.shotClockMs-=step;if(s.phase==='regulation')s.remainingMs-=step;left-=step;
-   // At simultaneous expiry regulation takes precedence. No late-flight grace.
-   if(s.phase==='regulation'&&s.remainingMs===0){
-    if(s.scores[0]!==s.scores[1]){this.#finish(s.players[s.scores[0]>s.scores[1]?0:1],'TimeExpired');break}
-    s.phase='sudden-death';s.shotClockMs=SHOT_MS;this.#emit('SuddenDeathStarted',{possession:s.possession});continue;
-   }
-   if(s.shotClockMs===0)this.#switch('ShotClockExpired');
-  }return this.state;
+ get state(){return clone(this.#s)}
+ #emit(type,data={}){this.#out.push({type,sequence:++this.#s.sequence,elapsedMs:this.#s.elapsedMs,...data})}
+ #endStreak(i,reason){const s=this.#s,was=s.onFire[i];s.streaks[i]=0;s.onFire[i]=false;if(was)this.#emit('streakEnded',{player:s.players[i],reason})}
+ #switch(reason){const s=this.#s,from=s.possession;s.possession=s.players[1-s.players.indexOf(from)];s.shotClockMs=SHOT_MS;this.#emit('possessionChanged',{from,to:s.possession,reason})}
+ #finish(winner,reason){const s=this.#s;s.phase='finished';s.winner=winner;s.finishReason=reason;this.#emit('matchEnded',{winner,reason,scores:[...s.scores]})}
+ #tick(dt){let left=dt,s=this.#s;while(left>0&&s.phase!=='finished'){
+  const step=Math.min(left,s.shotClockMs,s.phase==='regulation'?s.remainingMs:Infinity);s.elapsedMs=int(s.elapsedMs+step);s.shotClockMs-=step;if(s.phase==='regulation')s.remainingMs-=step;left-=step;
+  if(s.phase==='regulation'&&s.remainingMs===0){
+   if(s.scores[0]!==s.scores[1]){this.#finish(s.players[s.scores[0]>s.scores[1]?0:1],'TimeExpired');break}
+   s.phase='sudden-death';s.shotClockMs=SHOT_MS;this.#emit('suddenDeathStarted',{possession:s.possession});continue;
+  }
+  if(s.shotClockMs===0){const p=s.possession;this.#emit('shotClockExpired',{player:p});this.#endStreak(s.players.indexOf(p),'ShotClockExpired');this.#switch('ShotClockExpired')}
+ }}
+ dispatch(e){
+  check(e&&['shotMade','shotMissed','turnover','tick'].includes(e.type),'Unknown input event');
+  const s=this.#s;this.#out=[];let input;
+  if(e.type==='tick'){input={type:'tick',dt:int(e.dt,0,MATCH_MS)};if(s.phase==='finished'||input.dt===0)return {state:this.state,events:[]}}
+  else{
+   check(s.players.includes(e.player),'Unknown player');input={type:e.type,player:e.player};if(e.type==='shotMade'){check([1,2].includes(e.points),'Base points must be 1 or 2');input.points=e.points}
+   if(e.eventId!==undefined){input.eventId=id(e.eventId);if(this.#seen.has(input.eventId)){check(same(this.#seen.get(input.eventId),input),'Conflicting event ID');return {state:this.state,events:[]}}}
+   check(s.phase!=='finished'&&s.possession===e.player,'Invalid active possession');
+  }
+  if(input.type==='tick'){const last=this.#history.at(-1);if(last?.type==='tick'&&last.dt+input.dt<=MATCH_MS)last.dt+=input.dt;else this.#history.push(input);this.#tick(input.dt)}
+  else{
+   this.#history.push(input);if(input.eventId)this.#seen.set(input.eventId,input);
+   const i=s.players.indexOf(input.player),j=1-i;
+   if(input.type==='shotMade'){
+    const boosted=s.onFire[i],points=input.points*(boosted?s.streakConfig.multiplier:1);s.attempts[i]++;s.hits[i]++;s.streaks[i]++;if(boosted&&s.streakConfig.multiplier>1)s.blazeBaskets[i]++;s.scores[i]+=points;
+    this.#emit('scoreChanged',{player:input.player,basePoints:input.points,points,blaze:boosted&&s.streakConfig.multiplier>1,scores:[...s.scores]});
+    this.#endStreak(j,'OpponentBasket');
+    if(!s.onFire[i]&&s.streaks[i]>=s.streakConfig.threshold){s.onFire[i]=true;this.#emit('streakStarted',{player:input.player,count:s.streaks[i],multiplier:s.streakConfig.multiplier})}
+    if(s.phase==='sudden-death')this.#finish(input.player,'SuddenDeath');
+    else if(s.scores[i]>=TARGET)this.#finish(input.player,'TargetScore');else this.#switch('MadeBasket');
+   }else if(input.type==='shotMissed'){s.attempts[i]++;this.#endStreak(i,'MissedShot')}
+   else{this.#endStreak(i,'Turnover');this.#switch('Turnover')}
+  }
+  return {state:this.state,events:clone(this.#out)};
  }
- basket({eventId,player,points}){
-  const s=this.#s,data=['basket',player,points];check(s.players.includes(player)&&[1,2].includes(points),'Invalid basket');
-  if(this.#duplicate(eventId,data))return this.state;
-  check(s.phase!=='finished'&&player===s.possession,'Invalid scoring possession');
-  this.#seen.set(eventId,data);const i=s.players.indexOf(player);s.scores[i]+=points;this.#emit('Basket',{eventId,player,points,scores:[...s.scores]});
-  if(s.phase==='sudden-death')this.#finish(player,'SuddenDeath');else if(s.scores[i]>=TARGET)this.#finish(player,'TargetScore');else this.#switch('MadeBasket');return this.state;
- }
- turnover({eventId,player,reason='Turnover'}){
-  const s=this.#s,data=['turnover',player,reason];check(s.players.includes(player)&&['Turnover','Steal','OutOfBounds','DefensiveRebound'].includes(reason),'Invalid turnover');
-  if(this.#duplicate(eventId,data))return this.state;check(s.phase!=='finished'&&player===s.possession,'Invalid turnover possession');
-  this.#seen.set(eventId,data);this.#switch(reason);return this.state;
- }
- result(){check(this.#s.phase==='finished','Match not finished');return this.state}
+ result(){check(this.#s.phase==='finished','Match not finished');return {...this.state,history:clone(this.#history)}}
 }
-export function validateResult(s){
- check(s&&s.version===VERSION&&s.phase==='finished','Invalid completed match');id(s.matchId);
- check(Array.isArray(s.players)&&s.players.length===2&&s.players[0]!==s.players[1],'Invalid players');s.players.forEach(id);
- check(Array.isArray(s.scores)&&s.scores.length===2,'Invalid scores');s.scores.forEach(n=>int(n,0,12));
- const w=s.players.indexOf(s.winner);check(w>=0&&s.scores[w]>s.scores[1-w],'Invalid winner');int(s.remainingMs,0,MATCH_MS);int(s.elapsedMs);
- if(s.finishReason==='TargetScore')check(s.remainingMs>0&&s.elapsedMs===MATCH_MS-s.remainingMs&&s.scores[w]>=TARGET&&s.scores[1-w]<TARGET,'Invalid target result');
- else if(s.finishReason==='TimeExpired')check(s.remainingMs===0&&s.elapsedMs===MATCH_MS&&s.scores.every(n=>n<TARGET),'Invalid timeout');
- else if(s.finishReason==='SuddenDeath')check(s.remainingMs===0&&s.elapsedMs>=MATCH_MS&&s.scores[1-w]<TARGET&&[1,2].includes(s.scores[w]-s.scores[1-w]),'Invalid sudden death');
- else throw Error('Invalid finish reason');return clone(s);
+// Reconstruct rather than trusting supplied scores, streak counts or winner. Local integrity, not anti-cheat.
+export function validateResult(record){
+ check(record&&record.version===VERSION&&record.phase==='finished'&&Array.isArray(record.history),'Invalid match record');
+ const m=new MatchManager({matchId:record.matchId,players:record.players,firstPossession:record.firstPossession,streak:record.streakConfig});
+ for(const e of record.history)m.dispatch(e);
+ const actual=m.result();check(same(actual,record),'Match record does not replay');return actual;
 }
