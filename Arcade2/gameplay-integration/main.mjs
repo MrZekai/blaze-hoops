@@ -4,6 +4,7 @@ import {createCareer} from './career.mjs'
 import {athletes} from './athletes.mjs'
 import {broadcast} from './camera.mjs'
 import {makeSound} from './audio.mjs'
+import {loadControls,saveControls,stickVector} from './settings.mjs'
 import {CONFIG,COSMETICS,memoryStorage,difficultyRecommendation} from '../gameplay-systems/index.mjs'
 
 const $=id=>document.getElementById(id)
@@ -18,7 +19,15 @@ const tile=(n,t)=>'<div class="tile"><b>'+n+'</b><span class="muted small">'+t+'
 const line=(name,value)=>'<div class="item row spread"><span>'+name+'</span><strong class="reward">'+value+'</strong></div>'
 let store,career,mode='loading',level='Medium',game,spec,cup=false,coinsAtStart=0,mute=false,gear=[],temporary=false
 let scene,actors,camera,renderer,previous=0,carry=0,stick=null,joy={x:0,z:0},elapsed=0,until=0
-let firstFrame=true
+let firstFrame=true,controlSettings
+const debug=new URLSearchParams(location.search).get('debug')==='1'||location.hash==='#debug'
+function settingsEvent(e){window.dispatchEvent(new CustomEvent('blaze:settingsChanged',{detail:e.settings}))}
+function debugControls(){
+ if(!debug)return
+ const panel=document.createElement('details');panel.style.cssText='position:fixed;z-index:9999;top:8px;left:8px;background:#17212c;color:white;padding:8px;border:1px solid #789;border-radius:6px;max-width:230px;font:13px sans-serif';panel.innerHTML='<summary>V3 Debug controls</summary><label><input id="debugLeft" type="checkbox"> Left-handed (layout hook)</label><br><label>Sensitivity <input id="debugSense" type="range" min="0.5" max="1.75" step="0.05"></label><output id="debugValue"></output>';document.body.append(panel)
+ const left=panel.querySelector('#debugLeft'),sense=panel.querySelector('#debugSense'),out=panel.querySelector('#debugValue');left.checked=controlSettings.leftHanded;sense.value=controlSettings.sensitivity;out.value=sense.value
+ const apply=()=>{controlSettings=saveControls(store,{leftHanded:left.checked,sensitivity:Number(sense.value)},settingsEvent);out.value=sense.value};left.onchange=apply;sense.oninput=apply
+}
 function initCareer(){
  try{
   store=window.localStorage;career=createCareer(store,cpuFixture)
@@ -28,6 +37,8 @@ function initCareer(){
   store=memoryStorage();temporary=true;career=createCareer(store,cpuFixture)
   career.profile.recordLogin(Date.now())
  }
+ try{controlSettings=loadControls(store)}catch{controlSettings={leftHanded:false,sensitivity:1}}
+ settingsEvent({settings:controlSettings})
  level=store.getItem('bh.level')||'Medium'
  if(!Object.hasOwn(CONFIG.opponent,level))level='Medium'
  mute=store.getItem('bh.mute')==='1'
@@ -55,6 +66,9 @@ function event(e){
   case 'Release':if(mine)message(e.feedback+(e.quality>.38?'  /  CONTESTED':''),.66);break
   case 'scoreChanged':message((mine?'YOU':'CPU')+'  +'+e.points+(e.blaze?'   ON FIRE':''),1.22);break
   case 'shotClockExpired':message('Shot clock violation',1.2);break
+  case 'clearRequired':if(mine)message('Clear beyond the arc',1.2);break
+  case 'ballCleared':if(mine)message('Ball cleared',.65);break
+  case 'offensiveRebound':if(mine)message('Offensive board  /  8s',.8);break
   case 'streakStarted':message((mine?'YOU':'CPU')+'  /  ON FIRE   ×2',1.6);break
   case 'streakEnded':if(e.reason==='Turnover')message('Streak over');break
   case 'suddenDeathStarted':message('Sudden death  /  Next basket wins',2.4);break
@@ -203,7 +217,7 @@ function hud(){
  $('meter').hidden=!charging
  if(charging){const p=timing(a.act.t)*100+'%';$('power').style.width=p;$('pin').style.left=p}
  $('toast').hidden=game.time>until
- const hint=game.dead||game.shot&&!loose||a.act?.gather&&!charging?'':loose?'Chase the rebound':s.phase==='sudden-death'?'Next basket wins':s.onFire[0]?'ON FIRE   /   ×2':s.onFire[1]?'CPU ON FIRE   /   ×2':charging?'Release in the green':!att?'Defend  ·  Block or steal':dist<=3.1?'Attack the rim  ·  Finish':s.elapsedMs<6200?'Hold Shoot  ·  Release in green':''
+ const hint=s.clearRequired==='you'?'Clear beyond the defended arc':game.dead||game.shot&&!loose||a.act?.gather&&!charging?'':loose?'Chase the rebound':s.phase==='sudden-death'?'Next basket wins':s.onFire[0]?'ON FIRE   /   ×2':s.onFire[1]?'CPU ON FIRE   /   ×2':charging?'Release in the green':!att?'Defend  ·  Block or steal':dist<=3.1?'Attack the rim  ·  Finish':s.elapsedMs<6200?'Hold Shoot  ·  Release in green':''
  $('hint').textContent=hint;$('hint').hidden=!hint
 }
 function controls(){
@@ -249,7 +263,7 @@ function controls(){
  pad.onpointermove=e=>{
   if(stick?.id!==e.pointerId)return
   let x=(e.clientX-stick.x)/stick.r,z=(stick.y-e.clientY)/stick.r,l=Math.max(1,Math.hypot(x,z))
-  joy=Math.hypot(x,z)<.075?{x:0,z:0}:{x:x/l,z:z/l}
+  joy=stickVector(x,z,controlSettings)
   $('knob').style.transform='translate('+joy.x*stick.r+'px,'+(-joy.z*stick.r)+'px)'
  }
  pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{
@@ -301,7 +315,7 @@ async function boot(){
  scene=await createVenue(0,innerWidth/innerHeight)
  actors=await athletes(scene.scene)
  camera=broadcast(scene);size();controls();selectDifficulty(level);sound()
- home();frame(performance.now());$('loading').hidden=true
+ home();debugControls();frame(performance.now());$('loading').hidden=true
 }
 boot().catch(err=>{$('loadText').textContent='Court unavailable. Open in a WebGL 2 browser. '+err.message;console.error(err)})
 

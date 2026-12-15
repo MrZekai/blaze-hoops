@@ -1,7 +1,10 @@
 // The same fixed-step court, actions, release and score path drive both sides.
-import {MatchManager, OpponentBrain, seededRandom} from '../gameplay-systems/index.mjs'
+import {MatchManager, seededRandom} from '../gameplay-systems/index.mjs'
 import {PhysicalBall,releaseVelocity} from '../g1r/physics.mjs'
 import {DT,COURT,basket,shotPoints,frame,clamp,mix} from '../g1r/world.mjs'
+
+import {V3} from '../gameplay-systems/v3-config.mjs'
+import {CourtBrain,canCpuShoot,guardTarget} from './tactics.mjs'
 
 const sat=x=>clamp(x,0,1), length=Math.hypot
 const gap=(a,b)=>length(a.x-b.x,a.z-b.z)
@@ -40,13 +43,14 @@ function begin(a,kind,t=0){a.act={kind,t,from:[a.x,a.z],side:a.side}}
 const empty={x:0,z:0}
 export class Duel{
  constructor(spec,court,{seed=Math.random()*4294967296>>>0,emit=()=>{},human='you'}={}){
-  this.match=new MatchManager(spec);this.state=this.match.state
+  this.match=new MatchManager({...spec,streetRules:true});this.difficulty=spec.difficulty;this.state=this.match.state
   this.court=court;this.emit=emit;this.rand=seededRandom(seed)
   this.players=spec.players.map(player)
   this.human=human
-  for(const a of this.players)if(a.id!==human)a.brain=new OpponentBrain(spec.difficulty,{seed:seededRandom(seed+a.i>>>0)()*4294967296>>>0})
+  for(const a of this.players)if(a.id!==human)a.brain=new CourtBrain(spec.difficulty,{seed:seededRandom(seed+a.i>>>0)()*4294967296>>>0})
   this.stepCount=0;this.nextId=0;this.dead=0;this.shot=null;this.ball=null;this.time=0
   this.check(true)
+  this.trace={player:this.owner.id,start:hoopDistance(this.owner),min:hoopDistance(this.owner),move:null,made:false}
  }
  get owner(){return this.players[this.state.players.indexOf(this.state.possession)]}
  get done(){return this.state.phase==='finished'}
@@ -56,6 +60,7 @@ export class Duel{
   Object.assign(d,{x:a.x+2.42*s,z:-.24*s,fx:-s,fz:0})
   for(const p of this.players)Object.assign(p,{vx:0,vz:0,jump:0,act:null,cross:0,cool:0})
   this.take(a)
+  if(this.trace?.player===a.id){this.trace.start=hoopDistance(a);this.trace.min=this.trace.start}
  }
  take(a){
   this.shot=null
@@ -67,6 +72,13 @@ export class Duel{
   const {events,state}=this.match.dispatch(input)
   this.state=state
   for(const e of events){
+   if(e.type==='scoreChanged'&&this.trace?.player===e.player)this.trace.made=true
+   if((e.type==='possessionChanged'||e.type==='matchEnded')&&this.trace){
+    const t=this.trace,att=this.players.find(p=>p.id===t.player),def=this.players[1-att.i]
+    const move=t.move??(t.start-t.min>=1.8?'Drive':'Other')
+    def.brain?.learn?.({move,stopped:!t.made});this.emit({type:'PossessionComplete',player:att.id,move,stopped:!t.made})
+    this.trace=e.type==='matchEnded'?null:{player:e.to,start:hoopDistance(this.owner),min:hoopDistance(this.owner),move:null,made:false}
+   }
    this.emit(e)
    if(e.type==='possessionChanged'&&e.reason!=='Turnover'){
     this.dead=e.reason==='MadeBasket'?.91:.58
@@ -76,51 +88,56 @@ export class Duel{
   }
  }
  turnover(to,reason){
-  this.send({type:'turnover',player:this.owner.id,eventId:'loss'+ ++this.nextId})
+  this.send({type:reason==='Rebound'?'defensiveRebound':'turnover',player:reason==='Rebound'?to.id:this.owner.id,eventId:'loss'+ ++this.nextId})
   this.emit({type:reason,player:to.id})
   this.take(to)
  }
  cpu(a,d){
   const now=this.state.elapsedMs,p=this.ball.p,has=a===this.owner&&!this.shot,other=!has&&!this.shot
-  const dist=hoopDistance(a),sep=gap(a,d),lane=1-challenge(a,d)
-  // A defender closing along the dribble side is a visible threat.
+  const dist=hoopDistance(a),sep=gap(a,d),lane=1-challenge(a,d),outside=shotPoints([a.x,0,a.z],this.court.h[a.i])===3
+  const clearing=this.state.clearRequired===a.id
   const exposed=has&&sep<1.46&&((d.x-a.x)*a.fz-(d.z-a.z)*a.fx)*a.side>-.1
-  const decision=a.brain.update(now,{hasBall:has,opponentHasBall:other,distanceToHoop:dist,distanceToOpponent:sep,
-   openLane:exposed?lane*.49:lane,shotQuality:dist<2.1?.23:sat((8.5-dist)/5)*(.16+.84*lane),
+  const observation={hasBall:has,opponentHasBall:other,distanceToHoop:dist,distanceToOpponent:sep,
+   openLane:exposed?lane*.49:lane,shotQuality:sat((8.5-dist)/5)*(.16+.84*lane),
    opponentShot:d.act?.kind==='shot'?sat(d.act.t*5+.42):d.act?.gather?1:0,
-   looseBallDistance:length(a.x-p[0],a.z-p[2]),shotClockMs:this.state.shotClockMs})
+   looseBallDistance:length(a.x-p[0],a.z-p[2]),shotClockMs:this.state.shotClockMs,
+   remainingMs:this.state.phase==='regulation'?this.state.remainingMs:null,backcourt:a.x*a.dir<=0,outside,clearRequired:clearing,opponentOnFire:this.state.onFire[d.i]}
+  const decision=a.brain.update(now,observation),policy=V3.tactics[this.difficulty]??V3.tactics.Medium
   if(decision){
    const {action,mistaken}=decision
+   this.emit({type:'Decision',player:a.id,action,ownership:decision.ownership,mistaken,reactionMs:decision.actualReactionMs??decision.reactionMs,learned:a.brain.defenseHint??null})
    a.plan={action,mistaken,side:Math.abs(a.z)>2?-Math.sign(a.z):this.rand()<.5?1:-1}
-   if(has&&!a.act&&['Shoot','Finish'].includes(action)){
-    if(dist<2.35)this.finish(a)
-    else this.charge(a,meter+(this.rand()+this.rand()-1)*.31+(mistaken?.19:0))
+   if(has&&!clearing&&!a.act&&['Shoot','Finish'].includes(action)){
+    // Revalidate at execution, not just at observation. Both players share physical release.
+    if(dist<=policy.finishRange||(action==='Finish'&&dist<=3.1))this.finish(a)
+    else if(canCpuShoot({distance:dist,outside,backcourt:observation.backcourt,shotClockMs:observation.shotClockMs,remainingMs:observation.remainingMs})){
+     this.charge(a,meter+(this.rand()+this.rand()-1)*policy.aimError+(mistaken?policy.aimError*.55:0))
+    }else a.plan.action='Drive'
    }else if(has&&action==='Crossover'){
     if(exposed||lane<.72)this.cross(a)
     if(exposed)a.plan.side=-Math.sign(d.z-a.z||a.dir)
    }
-   else if(other&&action==='Contest'&&sep<1.9)this.defend(a,'block')
+   else if(other&&action==='Contest'&&sep<2.1)this.defend(a,'block')
    else if(other&&action==='Steal'&&sep<1.1)this.defend(a,'steal')
   }
   const plan=a.plan
-  if(!plan||plan.action==='Hold')return empty
+  if(!plan)return empty
   let tx,tz
   if(this.shot){
    tx=p[0];tz=p[2]
    if(this.shot.loose&&gap(a,{x:tx,z:tz})<.97&&p[1]>1.45&&p[1]<2.52)this.defend(a,'board')
   }else if(has){
-   tx=a.dir*8;tz=0
-   if(plan.action==='Crossover'){
-    const side=plan.side
-    tx=a.x+1.6*a.dir;tz=a.z+side*2.85
+   if(clearing){tx=a.dir*8;tz=0}
+   else if(plan.action==='Hold')return empty
+   else{
+    tx=a.dir*6.9;tz=0
+    if(plan.action==='Crossover'||lane<.55&&dist>2.65){
+     const side=plan.side;tx=a.x+1.6*a.dir;tz=clamp(a.z+side*2.15,-3.9,3.9)
+    }
    }
   }else{
-   const [u,v]=vec(d.dir*8-d.x,-d.z)
-   const recovering=plan.action==='Recover',cut=plan.action==='Guard'&&d.vx*u+d.vz*v>1.3
-   const step=recovering?1.87:plan.action==='Steal'?.45:cut?1.16:.71
-   // Lead the drive from observed velocity. Commit to one side on a bad read.
-   const lead=cut&&!plan.mistaken?.14:0
-   tx=d.x+u*step+d.vx*lead;tz=d.z+v*step+d.vz*lead+(plan.mistaken?.9*plan.side:0)
+   const target=guardTarget({level:this.difficulty,attacker:d,defender:a,plan,onFire:this.state.onFire[d.i],learned:a.brain.defenseHint??null})
+   tx=target.x;tz=target.z
   }
   return {x:(tx-a.x)*1.5,z:(tz-a.z)*1.5}
  }
@@ -134,11 +151,11 @@ export class Duel{
   if(kind==='steal')a.act.swipe=vec(this.ball.p[0]-a.x,this.ball.p[2]-a.z)
  }
  charge(a,auto=null){
-  if(a.act||a.cool>.48)return
+  if(a.act||a.cool>.48||this.state.clearRequired===a.id)return
   begin(a,'shot');Object.assign(a.act,{gather:true,start:this.ball.p.slice(),auto})
  }
  finish(a){
-  if(a.act||a.cool>.48)return
+  if(a.act||a.cool>.48||this.state.clearRequired===a.id)return
   const dist=hoopDistance(a)
   if(dist>3.1){this.charge(a,meter-.09);return}
   const speed=length(a.vx,a.vz),kind=dist<2.02&&dist>.35&&(speed>1.65||dist<1.24)?'dunk':'lay'
@@ -212,9 +229,11 @@ export class Duel{
    feedback=lay?'LAYUP':Math.abs(err)<.05?'PERFECT':err<0?'EARLY':'LATE'
   }
   const shotId=++this.nextId
-  this.shot={id:shotId,a,points:shotPoints([act.from[0],0,act.from[1]],h)-1,loose:false,kind,blocked:false}
+  const shotDist=length(a.dir*8-act.from[0],act.from[1]),basePoints=shotPoints([act.from[0],0,act.from[1]],h)-1
+  if(this.trace?.player===a.id)this.trace.move=kind==='dunk'||kind==='lay'||shotDist<=3.1||this.trace.start-this.trace.min>=1.8?'Drive':basePoints===2?'Shooter':'Other'
+  this.shot={id:shotId,a,points:basePoints,loose:false,kind,blocked:false}
   this.ball=this.court.release(p,velocity,shotId,[-a.fz*13,0,a.fx*13])
-  this.emit({type:'Release',player:a.id,kind,feedback,quality:q,shotId,position:p})
+  this.emit({type:'Release',player:a.id,kind,feedback,quality:q,shotId,position:p,distance:shotDist,basePoints,backcourt:act.from[0]*a.dir<=0,shotClockMs:this.state.shotClockMs,remainingMs:this.state.phase==='regulation'?this.state.remainingMs:null})
   act.released=true;act.apex=act.t
  }
  gather(a,d){
@@ -283,7 +302,7 @@ export class Duel{
   if(nearest){
    const a=nearest[0]
    if(a!==s.a)this.turnover(a,'Rebound')
-   else{this.take(a);this.emit({type:'Rebound',player:a.id})}
+   else{this.send({type:'offensiveRebound',player:a.id,eventId:'oreb'+ ++this.nextId});this.take(a);this.emit({type:'Rebound',player:a.id})}
   }
  }
  loads(){
@@ -324,13 +343,16 @@ export class Duel{
    let f=(.65-sep)*.5
    a.x+=x*f;a.z+=z*f;d.x-=x*f;d.z-=z*f;bound(a);bound(d)
   }
+  if(this.trace?.player===a.id)this.trace.min=Math.min(this.trace.min,hoopDistance(a))
   if(this.shot){this.fly();return}
+  if(this.state.clearRequired===a.id&&shotPoints([a.x,0,a.z],this.court.h[d.i])===3)this.send({type:'ballCleared',player:a.id,eventId:'clear'+ ++this.nextId})
   if(a.act?.gather&&!a.act.released){
    this.gather(a,d)
    if(this.shot)this.fly()
    else this.court.advance(null)
   }else{
    this.dribble(a)
+   if(Math.abs(this.ball.p[0])>COURT.length*.5||Math.abs(this.ball.p[2])>COURT.width*.5){this.send({type:'turnover',player:a.id,eventId:'out'+ ++this.nextId});this.shot=null;this.dead=.72;this.emit({type:'Out'});return}
    if(d.act?.kind==='steal'&&d.act.t>.138&&d.act.t<.228&&a.cross<=0&&this.time-a.securedAt>.42){
     const hand=this.reach(d)
     const forward=d.fx*d.act.swipe[0]+d.fz*d.act.swipe[1]
