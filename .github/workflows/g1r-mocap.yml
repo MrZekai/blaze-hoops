@@ -1,0 +1,50 @@
+name: G1R real CMU motion retarget
+on:
+  push:
+    branches: ['v0.2/g1r-motion']
+    paths: ['.github/workflows/g1r-mocap.yml']
+permissions:
+  contents: write
+jobs:
+  retarget:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch pinned free sources and tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          curl -fL --retry 1 --max-time 180 https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          tar -xJf /tmp/blender.tar.xz -C /tmp
+          curl -fL --retry 1 --max-time 90 https://extensions.blender.org/download/sha256:4f0a879d64a39bf646fbf5f53601ac678855da329d650617dca5737548239a87/add-on-mpfb-v2.0.17.zip -o /tmp/mpfb.zip
+          echo '4f0a879d64a39bf646fbf5f53601ac678855da329d650617dca5737548239a87  /tmp/mpfb.zip' | sha256sum -c -
+          /tmp/blender-4.5.3-linux-x64/blender --background --command extension install-file -r user_default --enable /tmp/mpfb.zip
+          python3 - <<'PY'
+          import json, pathlib, urllib.request, hashlib
+          m=json.load(open('Arcade2/g1r/mocap-manifest.json'))
+          for c in m['clips']:
+              path=pathlib.Path('/tmp/blaze-cmu')/c['path'];path.parent.mkdir(parents=True,exist_ok=True)
+              raw=urllib.request.urlopen('https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/'+m['sourceRevision']+'/'+c['path'],timeout=45).read()
+              assert hashlib.sha1(('blob '+str(len(raw))+'\0').encode()+raw).hexdigest()==c['blob']
+              path.write_bytes(raw)
+          PY
+      - name: Build full rig and transfer measured motion
+        run: /tmp/blender-4.5.3-linux-x64/blender --background --python-exit-code 1 --python Arcade2/g1r/retarget.py
+      - name: Capture actual retargeted clips
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund three@0.187.0 esbuild playwright
+          npx playwright install chromium --with-deps
+          npx esbuild Arcade2/g1r/mocap-preview.mjs --bundle --format=esm --outfile=Arcade2/g1r/private/preview.js
+          python3 -m http.server 8080 >/tmp/g1r-mocap-http.log 2>&1 &
+          node Arcade2/g1r/capture-mocap.mjs
+          ffmpeg -y -loglevel error -framerate 30 -i /tmp/mocap-frames/%04d.png -c:v libx264 -pix_fmt yuv420p -crf 24 Arcade2/g1r/evidence/mocap-review.mp4
+      - name: Store derived visual evidence only
+        if: always()
+        run: |
+          git config user.name "blaze-hoops-validation[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f Arcade2/g1r/evidence/mocap-* 2>/dev/null || true
+          if ! git diff --cached --quiet; then git commit -m "Save real motion retarget review and measurements"; git push origin HEAD:refs/heads/v0.2/g1r-motion; fi

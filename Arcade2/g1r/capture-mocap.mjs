@@ -1,0 +1,6 @@
+import {chromium} from 'playwright';import fs from 'node:fs';
+const browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const page=await browser.newPage({viewport:{width:854,height:480}});const errors=[];page.on('pageerror',e=>errors.push(String(e)));await page.goto('http://127.0.0.1:8080/Arcade2/g1r/mocap-preview.html');await page.waitForFunction(()=>window.preview,{timeout:60000});
+const clips=await page.evaluate(()=>window.preview.clips);const selected=clips.filter(c=>/06_02|124_05|124_06|127_21/.test(c.name));if(selected.length!==4)throw Error(JSON.stringify(clips));
+fs.mkdirSync('/tmp/mocap-frames',{recursive:true});let i=0;
+for(const c of selected)for(const view of ['rear','side']){const count=Math.min(75,Math.floor(c.duration*30));for(let j=0;j<count;j++){await page.evaluate(([n,t,v])=>window.preview.frame(n,t,v),[c.name,j/30,view]);await page.screenshot({path:'/tmp/mocap-frames/'+String(i++).padStart(4,'0')+'.png'});}}
+fs.writeFileSync('Arcade2/g1r/evidence/mocap-browser.json',JSON.stringify({clips,frames:i,errors,playback:'actual retargeted clips; fixed-time visual sampling, not device performance; no ball or audio'},null,2));await browser.close();if(errors.length)throw Error(errors.join('\n'));
