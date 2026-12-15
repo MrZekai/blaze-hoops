@@ -8,7 +8,7 @@ mod=next(n for n in sys.modules if n.endswith("mpfb.services.humanservice"))
 HS=importlib.import_module(mod).HumanService
 TS=importlib.import_module(mod.rsplit(".",1)[0]+".targetservice").TargetService
 macro=TS.get_default_macro_info_dict()
-macro.update(gender=.95,age=.47,muscle=.82,weight=.44,proportions=.63,height=.65)
+macro.update(gender=.95,age=.47,muscle=.94,weight=.51,proportions=.57,height=.65)
 mesh=HS.create_human(macro_detail_dict=macro)
 rig=HS.add_builtin_rig(mesh,"game_engine")
 mesh.name="P01_Athletic"; rig.name="P01_Rig"
@@ -32,11 +32,11 @@ for m in materials:mesh.data.materials.append(m)
 for p in mesh.data.polygons:
     q=p.center; z=(q.z-z0)/h; x=abs(q.x)/h; y=q.y/h
     index=0
-    if .45<=z<.60: index=2
+    if .405<=z<.60 and x<.19: index=2
     if .60<=z<.79 and x<.134: index=1
-    if .59<=z<.61 and x<.14:index=3
-    if .735<z<.79 and .105<x<.134:index=3
-    if .465<z<.48:index=3
+    if .585<=z<.60 and x<.14:index=3
+    if .75<z<.79 and .112<x<.134:index=3
+    if .405<z<.42 and x<.19:index=3
     if z<.075:index=4 if z<.045 else 3
     if z>.958 or (z>.91 and y>.01):index=5
     p.material_index=index
@@ -48,7 +48,7 @@ for p in mesh.data.polygons:
 for v in mesh.data.vertices:
     z=(v.co.z-z0)/h
     if adj[v.index] and adj[v.index].issubset({1,2,3}):
-        v.co+=v.normal*(.007 if z>.60 else .012)
+        v.co+=v.normal*(.013 if z>.60 else .024)
     elif adj[v.index]=={4}:v.co+=v.normal*.009
 mesh.data.update()
 # Merge finger skin influences into the hand; remove only the redundant finger bones.
@@ -60,8 +60,7 @@ for v in mesh.data.vertices:
         if dest is None:continue
         w=sum(g.weight for g in v.groups if mesh.vertex_groups[g.group].name in finger_names and mesh.vertex_groups[g.group].name.endswith("_"+side))
         if w>0:
-            try:old=dest.weight(v.index)
-            except RuntimeError:old=0
+            old=next((g.weight for g in v.groups if g.group==dest.index),0)
             dest.add([v.index],min(1,w+old),"REPLACE")
 for n in sorted(finger_names):
     g=mesh.vertex_groups.get(n)
@@ -150,7 +149,7 @@ for tr in rig.animation_data.nla_tracks:tr.mute=False
 bpy.context.scene.frame_set(1)
 bpy.ops.object.select_all(action="DESELECT");mesh.select_set(True);rig.select_set(True);bpy.context.view_layer.objects.active=rig
 bpy.ops.export_scene.gltf(filepath=str(OUT/"P01.glb"),export_format="GLB",use_selection=True,export_animations=True,export_animation_mode="NLA_TRACKS",export_apply=False,export_all_influences=False)
-report={"triangles":len(mesh.data.loop_triangles),"bones":len(rig.data.bones),"materials":len(mesh.data.materials),"glb_bytes":(OUT/"P01.glb").stat().st_size,"source_height_m":h,"source":"MPFB CC0 macro body","style":"first candidate, clothing surface coloration and offset","visual_acceptance":False}
+report={"triangles":len(mesh.data.loop_triangles),"bones":len(rig.data.bones),"materials":len(mesh.data.materials),"glb_bytes":(OUT/"P01.glb").stat().st_size,"source_height_m":h,"source":"MPFB CC0 macro body","style":"second candidate, stronger athletic body and extended kit","visual_acceptance":False}
 pathlib.Path("Arcade2/evidence").mkdir(exist_ok=True)
 pathlib.Path("Arcade2/evidence/model.json").write_text(json.dumps(report,indent=2))
 print("G1 MODEL",json.dumps(report))
