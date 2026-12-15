@@ -1,0 +1,129 @@
+{
+  "checks": [
+    {
+      "name": "Brooklyn Underground",
+      "moments": [
+        {
+          "direction": 1,
+          "boardErrorMetres": 1.7763568394002505e-15,
+          "loopRadius": 0.234,
+          "ropeAnchors": 12,
+          "topY": 3.05,
+          "scores": 1,
+          "centerNet": false,
+          "offsetNet": true,
+          "offsetScores": 1,
+          "solverLimits": 0,
+          "gl": 0
+        },
+        {
+          "direction": -1,
+          "boardErrorMetres": 1.7763568394002505e-15,
+          "loopRadius": 0.234,
+          "ropeAnchors": 12,
+          "topY": 3.05,
+          "scores": 1,
+          "centerNet": false,
+          "offsetNet": true,
+          "offsetScores": 1,
+          "solverLimits": 0,
+          "gl": 0
+        }
+      ]
+    },
+    {
+      "name": "Sunset Coast",
+      "moments": [
+        {
+          "direction": 1,
+          "boardErrorMetres": 1.7763568394002505e-15,
+          "loopRadius": 0.234,
+          "ropeAnchors": 12,
+          "topY": 3.05,
+          "scores": 1,
+          "centerNet": false,
+          "offsetNet": true,
+          "offsetScores": 1,
+          "solverLimits": 0,
+          "gl": 0
+        },
+        {
+          "direction": -1,
+          "boardErrorMetres": 1.7763568394002505e-15,
+          "loopRadius": 0.234,
+          "ropeAnchors": 12,
+          "topY": 3.05,
+          "scores": 1,
+          "centerNet": false,
+          "offsetNet": true,
+          "offsetScores": 1,
+          "solverLimits": 0,
+          "gl": 0
+        }
+      ]
+    },
+    {
+      "name": "Neon District",
+      "moments": [
+        {
+          "direction": 1,
+          "boardErrorMetres": 1.7763568394002505e-15,
+          "loopRadius": 0.234,
+          "ropeAnchors": 12,
+          "topY": 3.05,
+          "scores": 1,
+          "centerNet": false,
+          "offsetNet": true,
+          "offsetScores": 1,
+          "solverLimits": 0,
+          "gl": 0
+        },
+        {
+          "direction": -1,
+          "boardErrorMetres": 1.7763568394002505e-15,
+          "loopRadius": 0.234,
+          "ropeAnchors": 12,
+          "topY": 3.05,
+          "scores": 1,
+          "centerNet": false,
+          "offsetNet": true,
+          "offsetScores": 1,
+          "solverLimits": 0,
+          "gl": 0
+        }
+      ]
+    },
+    {
+      "name": "Skyline Rooftop",
+      "moments": [
+        {
+          "direction": 1,
+          "boardErrorMetres": 1.7763568394002505e-15,
+          "loopRadius": 0.234,
+          "ropeAnchors": 12,
+          "topY": 3.05,
+          "scores": 1,
+          "centerNet": false,
+          "offsetNet": true,
+          "offsetScores": 1,
+          "solverLimits": 0,
+          "gl": 0
+        },
+        {
+          "direction": -1,
+          "boardErrorMetres": 1.7763568394002505e-15,
+          "loopRadius": 0.234,
+          "ropeAnchors": 12,
+          "topY": 3.05,
+          "scores": 1,
+          "centerNet": false,
+          "offsetNet": true,
+          "offsetScores": 1,
+          "solverLimits": 0,
+          "gl": 0
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

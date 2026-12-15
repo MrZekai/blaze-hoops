@@ -206,14 +206,14 @@ function bake(rig){
  for(let p of parts)p.dispose()
  return simplify(geo)
 }
-export async function characters(env){
+export async function characters(env,{spectatorsOnly=false}={}){
  const model=await glb('model'),actors=group(env.scene);actors.name='Framing samples'
  const white=['#935336','#ffedd3','#e6ded2','#18263c','#ffead6','#22161a']
  const dark=['#80412b','#20212d','#24212a','#ff6925','#f5eee4','#201417']
  const def=['#bb7754','#f2e9db','#902534','#171522','#eee6dc','#221b1d']
- const a=prepare(model,'23',env.id===1||env.id===2?white:dark,0)
- const b=prepare(model,'08',env.id===1||env.id===2?dark:def,1)
- const hero=group(actors),defender=group(actors);hero.add(a.rig);defender.add(b.rig)
+ const a=spectatorsOnly?null:prepare(model,'23',env.id===1||env.id===2?white:dark,0)
+ const b=spectatorsOnly?null:prepare(model,'08',env.id===1||env.id===2?dark:def,1)
+ const hero=group(actors),defender=group(actors);if(!spectatorsOnly){hero.add(a.rig);defender.add(b.rig)}
  // Spectator skinning is baked once, then grouped into two static instanced draws.
  const crowd=group(env.root),rnd=random(53)
  for(let mode of [2,3]){
@@ -239,6 +239,7 @@ export async function characters(env){
   })
   inst.castShadow=true;crowd.add(inst)
  }
+ if(spectatorsOnly){actors.removeFromParent();return {crowd}}
  const shade=canvas(128,128,g=>{let k=g.createRadialGradient(64,64,0,64,64,64);k.addColorStop(0,'rgba(9,5,12,.87)');k.addColorStop(1,'rgba(9,5,12,0)');g.fillStyle=k;g.fillRect(0,0,128,128)})
  for(const player of [hero,defender]){
   let m=flat('white',{map:shade,transparent:true,depthWrite:false})

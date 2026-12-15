@@ -1,0 +1,35 @@
+{
+  "results": [
+    {
+      "kind": "down",
+      "n": 20,
+      "scores": 20,
+      "withContact": 20,
+      "through": 20,
+      "energyLoss": 20,
+      "maxDisplacement": 0.2090558607548387,
+      "limits": 0
+    },
+    {
+      "kind": "up",
+      "n": 20,
+      "scores": 0,
+      "withContact": 20,
+      "through": 0,
+      "energyLoss": 0,
+      "maxDisplacement": 0.24274191080311877,
+      "limits": 0
+    },
+    {
+      "kind": "side",
+      "n": 20,
+      "scores": 0,
+      "withContact": 20,
+      "through": 0,
+      "energyLoss": 0,
+      "maxDisplacement": 0.5669906671097157,
+      "limits": 0
+    }
+  ],
+  "limitations": "Post-rigid-step iterative rope/ball coupling, not fully simultaneous CCD. Controlled trajectories only; upward paths can physically fall back in after genuine top entry."
+}

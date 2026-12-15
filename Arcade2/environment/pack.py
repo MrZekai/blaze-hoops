@@ -30,7 +30,7 @@ for n in sorted((here/'art').glob('*')):
     if n.suffix in ('.jpg','.webp') and not n.name.endswith('_1k.jpg'):
         assets[n.stem]=image(n.name)
 for f in here.glob('*.mjs'):
-    if f.stem!='main':
+    if f.stem not in ('main','binding'):
         imports[f.stem]=module(source(f))
 out = Path(sys.argv[1] if len(sys.argv)>1 else 'Blaze_Hoops_Worlds.html')
 out.write_text(source(here/'index.html').replace('@@LICENSE@@',vendorfile('LICENSE')).replace('@@MAP@@',json.dumps({'imports':imports})).replace('@@DATA@@',json.dumps(assets)).replace('@@JS@@',source(here/'main.mjs')),encoding='utf8')

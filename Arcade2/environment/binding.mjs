@@ -1,0 +1,30 @@
+// Entry point for the gameplay team. Owns neither an animation loop nor a canvas.
+import * as Three from 'three'
+import {characters} from 'actors'
+import {loadCourt,FollowCamera,venues,bounds} from 'environment'
+import {PhysicalBall} from 'physics'
+import {DT} from 'world'
+export {Three,PhysicalBall,DT,bounds,venues,loadCourt,FollowCamera}
+export async function createVenue(id,aspect=16/9,{crowd=true}={}){
+ const world=await loadCourt(id)
+ if(crowd){
+   await characters(world,{spectatorsOnly:true})
+ }
+ const camera=new FollowCamera(aspect)
+ const release=(position,velocity,shotId,spin=[0,0,0])=>new PhysicalBall(position,velocity,world.h,shotId,spin)
+ const idle={p:[0,0,0],v:[0,0,0],time:0}
+ let live=[0,0]
+ function advance(ball=null,torques=[0,0]){
+   if(ball&&(!ball.hoops||world.h.some((h,i)=>h!==ball.hoops[i])))throw Error('Use venue.release or the live basket references')
+   world.goals.forEach((g,i)=>g.load(torques[i]||0))
+   if(ball)ball.step(DT)
+   world.goals.forEach((g,i)=>{
+     if(!ball)g.h.angle+=g.h.omega*DT
+     const near=ball&&Math.hypot(ball.p[0]-g.h.x,ball.p[1]-g.h.y,ball.p[2]-g.h.z)<1.07
+     if(near||Math.abs(g.h.omega)>.0001||g.net.contact||torques[i])live[i]=180
+     if(live[i]>0){g.net.step(ball||idle,DT);g.sync();live[i]--}
+   })
+ }
+ return {...world,follow:camera,release,advance}
+}
+
