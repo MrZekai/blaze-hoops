@@ -2718,10 +2718,10 @@ var Vector3 = class {
    * @return {Vector3} A reference to this vector.
    */
   setFromMatrixScale(m) {
-    const sx = this.setFromMatrixColumn(m, 0).length();
+    const sx2 = this.setFromMatrixColumn(m, 0).length();
     const sy = this.setFromMatrixColumn(m, 1).length();
     const sz = this.setFromMatrixColumn(m, 2).length();
-    this.x = sx;
+    this.x = sx2;
     this.y = sy;
     this.z = sz;
     return this;
@@ -3150,16 +3150,16 @@ var Matrix3 = class {
    * @param {number} cy - Center y of rotation
    * @return {Matrix3} A reference to this matrix.
    */
-  setUvTransform(tx, ty, sx, sy, rotation, cx, cy) {
+  setUvTransform(tx, ty, sx2, sy, rotation, cx2, cy) {
     const c = Math.cos(rotation);
     const s = Math.sin(rotation);
     this.set(
-      sx * c,
-      sx * s,
-      -sx * (c * cx + s * cy) + cx + tx,
+      sx2 * c,
+      sx2 * s,
+      -sx2 * (c * cx2 + s * cy) + cx2 + tx,
       -sy * s,
       sy * c,
-      -sy * (-s * cx + c * cy) + cy + ty,
+      -sy * (-s * cx2 + c * cy) + cy + ty,
       0,
       0,
       1
@@ -3174,9 +3174,9 @@ var Matrix3 = class {
    * @param {number} sy - The amount to scale in the Y axis.
    * @return {Matrix3} A reference to this matrix.
    */
-  scale(sx, sy) {
+  scale(sx2, sy) {
     warnOnce("Matrix3: .scale() is deprecated. Use .makeScale() instead.");
-    this.premultiply(_m3.makeScale(sx, sy));
+    this.premultiply(_m3.makeScale(sx2, sy));
     return this;
   }
   /**
@@ -5938,10 +5938,10 @@ var Matrix4 = class _Matrix4 {
     const xx = x * x2, xy = x * y2, xz = x * z2;
     const yy = y * y2, yz = y * z2, zz = z * z2;
     const wx = w * x2, wy = w * y2, wz = w * z2;
-    const sx = scale.x, sy = scale.y, sz = scale.z;
-    te[0] = (1 - (yy + zz)) * sx;
-    te[1] = (xy + wz) * sx;
-    te[2] = (xz - wy) * sx;
+    const sx2 = scale.x, sy = scale.y, sz = scale.z;
+    te[0] = (1 - (yy + zz)) * sx2;
+    te[1] = (xy + wz) * sx2;
+    te[2] = (xz - wy) * sx2;
     te[3] = 0;
     te[4] = (xy - wz) * sy;
     te[5] = (1 - (xx + zz)) * sy;
@@ -5981,12 +5981,12 @@ var Matrix4 = class _Matrix4 {
       quaternion.identity();
       return this;
     }
-    let sx = _v1$7.set(te[0], te[1], te[2]).length();
+    let sx2 = _v1$7.set(te[0], te[1], te[2]).length();
     const sy = _v1$7.set(te[4], te[5], te[6]).length();
     const sz = _v1$7.set(te[8], te[9], te[10]).length();
-    if (det < 0) sx = -sx;
+    if (det < 0) sx2 = -sx2;
     _m1$2.copy(this);
-    const invSX = 1 / sx;
+    const invSX = 1 / sx2;
     const invSY = 1 / sy;
     const invSZ = 1 / sz;
     _m1$2.elements[0] *= invSX;
@@ -5999,7 +5999,7 @@ var Matrix4 = class _Matrix4 {
     _m1$2.elements[9] *= invSZ;
     _m1$2.elements[10] *= invSZ;
     quaternion.setFromRotationMatrix(_m1$2);
-    scale.x = sx;
+    scale.x = sx2;
     scale.y = sy;
     scale.z = sz;
     return this;
@@ -8506,28 +8506,26 @@ var Color = class {
 };
 var _color = /* @__PURE__ */ new Color();
 Color.NAMES = _colorKeywords;
-var Fog = class _Fog {
+var FogExp2 = class _FogExp2 {
   /**
    * Constructs a new fog.
    *
    * @param {number|Color} color - The fog's color.
-   * @param {number} [near=1] - The minimum distance to start applying fog.
-   * @param {number} [far=1000] - The maximum distance at which fog stops being calculated and applied.
+   * @param {number} [density=0.00025] - Defines how fast the fog will grow dense.
    */
-  constructor(color, near = 1, far = 1e3) {
-    this.isFog = true;
+  constructor(color, density = 25e-5) {
+    this.isFogExp2 = true;
     this.name = "";
     this.color = new Color(color);
-    this.near = near;
-    this.far = far;
+    this.density = density;
   }
   /**
    * Returns a new fog with copied values from this instance.
    *
-   * @return {Fog} A clone of this instance.
+   * @return {FogExp2} A clone of this instance.
    */
   clone() {
-    return new _Fog(this.color, this.near, this.far);
+    return new _FogExp2(this.color, this.density);
   }
   /**
    * Serializes the fog into JSON.
@@ -8537,11 +8535,10 @@ var Fog = class _Fog {
    */
   toJSON() {
     return {
-      type: "Fog",
+      type: "FogExp2",
       name: this.name,
       color: this.color.getHex(),
-      near: this.near,
-      far: this.far
+      density: this.density
     };
   }
 };
@@ -12805,12 +12802,12 @@ var Ray = class {
       }
     }
     if (dkz === 0) return null;
-    const sx = dkx / dkz, sy = dky / dkz, sz = 1 / dkz;
-    const ax = akx - sx * akz, ay = aky - sy * akz;
-    const bx = bkx - sx * bkz, by = bky - sy * bkz;
-    const cx = ckx - sx * ckz, cy = cky - sy * ckz;
-    const u = cx * by - cy * bx;
-    const v = ax * cy - ay * cx;
+    const sx2 = dkx / dkz, sy = dky / dkz, sz = 1 / dkz;
+    const ax = akx - sx2 * akz, ay = aky - sy * akz;
+    const bx = bkx - sx2 * bkz, by = bky - sy * bkz;
+    const cx2 = ckx - sx2 * ckz, cy = cky - sy * ckz;
+    const u = cx2 * by - cy * bx;
+    const v = ax * cy - ay * cx2;
     const w = bx * ay - by * ax;
     if (backfaceCulling) {
       if (u < 0 || v < 0 || w < 0) return null;
@@ -14601,6 +14598,26 @@ var CubeTexture = class extends Texture {
     this.image = value;
   }
 };
+var CanvasTexture = class extends Texture {
+  /**
+   * Constructs a new texture.
+   *
+   * @param {HTMLCanvasElement} [canvas] - The HTML canvas element.
+   * @param {number} [mapping=Texture.DEFAULT_MAPPING] - The texture mapping.
+   * @param {number} [wrapS=ClampToEdgeWrapping] - The wrapS value.
+   * @param {number} [wrapT=ClampToEdgeWrapping] - The wrapT value.
+   * @param {number} [magFilter=LinearFilter] - The mag filter value.
+   * @param {number} [minFilter=LinearMipmapLinearFilter] - The min filter value.
+   * @param {number} [format=RGBAFormat] - The texture format.
+   * @param {number} [type=UnsignedByteType] - The texture type.
+   * @param {number} [anisotropy=Texture.DEFAULT_ANISOTROPY] - The anisotropy value.
+   */
+  constructor(canvas, mapping, wrapS, wrapT, magFilter, minFilter, format, type, anisotropy) {
+    super(canvas, mapping, wrapS, wrapT, magFilter, minFilter, format, type, anisotropy);
+    this.isCanvasTexture = true;
+    this.needsUpdate = true;
+  }
+};
 var DepthTexture = class extends Texture {
   /**
    * Constructs a new depth texture.
@@ -14791,6 +14808,156 @@ var BoxGeometry = class _BoxGeometry extends BufferGeometry {
    */
   static fromJSON(data) {
     return new _BoxGeometry(data.width, data.height, data.depth, data.widthSegments, data.heightSegments, data.depthSegments);
+  }
+};
+var CylinderGeometry = class _CylinderGeometry extends BufferGeometry {
+  /**
+   * Constructs a new cylinder geometry.
+   *
+   * @param {number} [radiusTop=1] - Radius of the cylinder at the top.
+   * @param {number} [radiusBottom=1] - Radius of the cylinder at the bottom.
+   * @param {number} [height=1] - Height of the cylinder.
+   * @param {number} [radialSegments=32] - Number of segmented faces around the circumference of the cylinder.
+   * @param {number} [heightSegments=1] - Number of rows of faces along the height of the cylinder.
+   * @param {boolean} [openEnded=false] - Whether the base of the cylinder is open or capped.
+   * @param {number} [thetaStart=0] - Start angle for first segment, in radians.
+   * @param {number} [thetaLength=Math.PI*2] - The central angle, often called theta, of the circular sector, in radians.
+   * The default value results in a complete cylinder.
+   */
+  constructor(radiusTop = 1, radiusBottom = 1, height2 = 1, radialSegments = 32, heightSegments = 1, openEnded = false, thetaStart = 0, thetaLength = Math.PI * 2) {
+    super();
+    this.type = "CylinderGeometry";
+    this.parameters = {
+      radiusTop,
+      radiusBottom,
+      height: height2,
+      radialSegments,
+      heightSegments,
+      openEnded,
+      thetaStart,
+      thetaLength
+    };
+    const scope = this;
+    radialSegments = Math.floor(radialSegments);
+    heightSegments = Math.floor(heightSegments);
+    const indices = [];
+    const vertices = [];
+    const normals = [];
+    const uvs = [];
+    let index = 0;
+    const indexArray = [];
+    const halfHeight = height2 / 2;
+    let groupStart = 0;
+    generateTorso();
+    if (openEnded === false) {
+      if (radiusTop > 0) generateCap(true);
+      if (radiusBottom > 0) generateCap(false);
+    }
+    this.setIndex(indices);
+    this.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+    this.setAttribute("normal", new Float32BufferAttribute(normals, 3));
+    this.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
+    function generateTorso() {
+      const normal = new Vector3();
+      const vertex2 = new Vector3();
+      let groupCount = 0;
+      const slope = (radiusBottom - radiusTop) / height2;
+      for (let y = 0; y <= heightSegments; y++) {
+        const indexRow = [];
+        const v = y / heightSegments;
+        const radius = v * (radiusBottom - radiusTop) + radiusTop;
+        for (let x = 0; x <= radialSegments; x++) {
+          const u = x / radialSegments;
+          const theta = u * thetaLength + thetaStart;
+          const sinTheta = Math.sin(theta);
+          const cosTheta = Math.cos(theta);
+          vertex2.x = radius * sinTheta;
+          vertex2.y = -v * height2 + halfHeight;
+          vertex2.z = radius * cosTheta;
+          vertices.push(vertex2.x, vertex2.y, vertex2.z);
+          normal.set(sinTheta, slope, cosTheta).normalize();
+          normals.push(normal.x, normal.y, normal.z);
+          uvs.push(u, 1 - v);
+          indexRow.push(index++);
+        }
+        indexArray.push(indexRow);
+      }
+      for (let x = 0; x < radialSegments; x++) {
+        for (let y = 0; y < heightSegments; y++) {
+          const a = indexArray[y][x];
+          const b = indexArray[y + 1][x];
+          const c = indexArray[y + 1][x + 1];
+          const d = indexArray[y][x + 1];
+          if (radiusTop > 0 || y !== 0) {
+            indices.push(a, b, d);
+            groupCount += 3;
+          }
+          if (radiusBottom > 0 || y !== heightSegments - 1) {
+            indices.push(b, c, d);
+            groupCount += 3;
+          }
+        }
+      }
+      scope.addGroup(groupStart, groupCount, 0);
+      groupStart += groupCount;
+    }
+    function generateCap(top) {
+      const centerIndexStart = index;
+      const uv = new Vector2();
+      const vertex2 = new Vector3();
+      let groupCount = 0;
+      const radius = top === true ? radiusTop : radiusBottom;
+      const sign = top === true ? 1 : -1;
+      for (let x = 1; x <= radialSegments; x++) {
+        vertices.push(0, halfHeight * sign, 0);
+        normals.push(0, sign, 0);
+        uvs.push(0.5, 0.5);
+        index++;
+      }
+      const centerIndexEnd = index;
+      for (let x = 0; x <= radialSegments; x++) {
+        const u = x / radialSegments;
+        const theta = u * thetaLength + thetaStart;
+        const cosTheta = Math.cos(theta);
+        const sinTheta = Math.sin(theta);
+        vertex2.x = radius * sinTheta;
+        vertex2.y = halfHeight * sign;
+        vertex2.z = radius * cosTheta;
+        vertices.push(vertex2.x, vertex2.y, vertex2.z);
+        normals.push(0, sign, 0);
+        uv.x = cosTheta * 0.5 + 0.5;
+        uv.y = sinTheta * 0.5 * sign + 0.5;
+        uvs.push(uv.x, uv.y);
+        index++;
+      }
+      for (let x = 0; x < radialSegments; x++) {
+        const c = centerIndexStart + x;
+        const i = centerIndexEnd + x;
+        if (top === true) {
+          indices.push(i, i + 1, c);
+        } else {
+          indices.push(i + 1, i, c);
+        }
+        groupCount += 3;
+      }
+      scope.addGroup(groupStart, groupCount, top === true ? 1 : 2);
+      groupStart += groupCount;
+    }
+  }
+  copy(source) {
+    super.copy(source);
+    this.parameters = Object.assign({}, source.parameters);
+    return this;
+  }
+  /**
+   * Factory method for creating an instance of this class from the given
+   * JSON object.
+   *
+   * @param {Object} data - A JSON object representing the serialized geometry.
+   * @return {CylinderGeometry} A new instance.
+   */
+  static fromJSON(data) {
+    return new _CylinderGeometry(data.radiusTop, data.radiusBottom, data.height, data.radialSegments, data.heightSegments, data.openEnded, data.thetaStart, data.thetaLength);
   }
 };
 var PlaneGeometry = class _PlaneGeometry extends BufferGeometry {
@@ -18287,10 +18454,10 @@ var OrthographicCamera = class extends Camera {
   updateProjectionMatrix() {
     const dx = (this.right - this.left) / (2 * this.zoom);
     const dy = (this.top - this.bottom) / (2 * this.zoom);
-    const cx = (this.right + this.left) / 2;
+    const cx2 = (this.right + this.left) / 2;
     const cy = (this.top + this.bottom) / 2;
-    let left = cx - dx;
-    let right = cx + dx;
+    let left = cx2 - dx;
+    let right = cx2 + dx;
     let top = cy + dy;
     let bottom = cy - dy;
     if (this.view !== null && this.view.enabled) {
@@ -34465,8 +34632,8 @@ function addPrimitiveAttributes(geometry, primitiveDef, parser) {
 
 // Arcade2/src/motion.js
 var scene = new Scene();
-scene.background = new Color(2506320);
-scene.fog = new Fog(2506320, 22, 55);
+scene.background = new Color(1452870);
+scene.fog = new FogExp2(3164518, 0.025);
 var renderer = new WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(innerWidth, innerHeight);
 renderer.setPixelRatio(1);
@@ -34480,7 +34647,9 @@ scene.add(ambient);
 var key = new DirectionalLight(16768426, 3);
 key.position.set(-5, 9, 7);
 key.castShadow = true;
-key.shadow.mapSize.set(1024, 1024);
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.normalBias = 0.035;
+key.shadow.bias = -2e-4;
 key.shadow.camera.left = -9;
 key.shadow.camera.right = 9;
 key.shadow.camera.top = 8;
@@ -34497,8 +34666,10 @@ function mesh(g, c, x, y, z, rough = 0.8) {
   scene.add(o);
   return o;
 }
-var court = mesh(new BoxGeometry(15, 0.13, 9), 2254444, 0, -0.075, 0);
-var paint = mesh(new BoxGeometry(4, 5e-3, 3.8), 1460559, 4, 3e-3, 0);
+var court = mesh(new BoxGeometry(15, 0.13, 9), 1654342, 0, -0.075, 0);
+court.castShadow = false;
+var paint = mesh(new BoxGeometry(4, 0.018, 3.8), 2383207, 4, 5e-3, 0);
+paint.castShadow = false;
 function line(points, color = 15128232) {
   const p = new BufferGeometry().setFromPoints(points.map((a) => new Vector3(...a)));
   scene.add(new Line(p, new LineBasicMaterial({ color })));
@@ -34514,18 +34685,130 @@ for (let j = 0; j < 2; j++) {
   line(pts);
 }
 var hoop = new Vector3(5, 3.05, 0);
-mesh(new BoxGeometry(0.14, 3.55, 0.14), 1780537, 5.75, 1.75, 0);
-mesh(new BoxGeometry(0.1, 1.05, 1.8), 14084585, 5.38, 3.52, 0, 0.4);
+mesh(new BoxGeometry(0.17, 3.62, 0.17), 2306373, 5.75, 1.81, 0, 0.4);
+mesh(new BoxGeometry(0.52, 1.55, 0.5), 1058102, 5.75, 0.78, 0);
+mesh(new BoxGeometry(0.7, 0.12, 0.12), 2306373, 5.46, 3.52, 0);
+var board = mesh(new BoxGeometry(0.07, 1.05, 1.8), 10405077, 5.38, 3.52, 0, 0.23);
+board.material.transparent = true;
+board.material.opacity = 0.68;
+for (const z of [-0.9, 0.9]) mesh(new BoxGeometry(0.09, 1.09, 0.035), 15067359, 5.33, 3.52, z);
+for (const y of [2.995, 4.045]) mesh(new BoxGeometry(0.09, 0.035, 1.8), 15067359, 5.33, y, 0);
+for (const z of [-0.295, 0.295]) mesh(new BoxGeometry(0.012, 0.43, 0.025), 16777215, 5.329, 3.4, z);
+for (const y of [3.19, 3.61]) mesh(new BoxGeometry(0.012, 0.025, 0.59), 16777215, 5.329, y, 0);
 var rim = mesh(new TorusGeometry(0.245, 0.023, 12, 44), 16741163, hoop.x, hoop.y, hoop.z, 0.38);
 rim.rotation.x = Math.PI / 2;
 for (let i = 0; i < 16; i++) {
   const a = i * Math.PI / 8, b = a + Math.PI / 8;
   line([[5 + Math.cos(a) * 0.245, 3.05, Math.sin(a) * 0.245], [5 + Math.cos(b) * 0.14, 2.66, Math.sin(b) * 0.14]], 15066328);
 }
-for (let i = 0; i < 15; i++) {
-  const x = -10 + i * 1.6, h = 3 + i * 19 % 7 * 0.8;
-  mesh(new BoxGeometry(1.3, h, 1.1), i % 2 ? 2702665 : 3427929, x, h / 2, -7);
-  for (let r = 1; r < h - 0.2; r += 0.7) mesh(new BoxGeometry(0.55, 0.16, 0.012), 11638634, x, r, -6.43);
+var sky = document.createElement("canvas");
+sky.width = 1024;
+sky.height = 512;
+var sx = sky.getContext("2d");
+var grad = sx.createLinearGradient(0, 0, 0, 512);
+grad.addColorStop(0, "#101c3f");
+grad.addColorStop(0.48, "#384a70");
+grad.addColorStop(0.78, "#cb7965");
+grad.addColorStop(1, "#e1a66e");
+sx.fillStyle = grad;
+sx.fillRect(0, 0, 1024, 512);
+var glow = sx.createRadialGradient(790, 300, 9, 790, 300, 180);
+glow.addColorStop(0, "#fff0bd");
+glow.addColorStop(0.35, "#ffc17788");
+glow.addColorStop(1, "#ffb46e00");
+sx.fillStyle = glow;
+sx.fillRect(0, 0, 1024, 512);
+var seed = 4242;
+function rnd() {
+  seed = 1664525 * seed + 1013904223 >>> 0;
+  return seed / 4294967296;
+}
+for (let layer = 0; layer < 3; layer++) {
+  let x = 0;
+  while (x < 1024) {
+    const w = 18 + rnd() * 65, h = 25 + rnd() * (110 + layer * 55);
+    const base = 512 - layer * 5;
+    sx.fillStyle = ["#687084", "#38475e", "#203146"][layer];
+    sx.fillRect(x, base - h, w, h);
+    if (layer > 0) {
+      for (let xx = x + 5; xx < x + w - 4; xx += 10) for (let yy = base - h + 9; yy < base - 4; yy += 14) {
+        if (rnd() > 0.52) {
+          sx.fillStyle = rnd() > 0.7 ? "#e7bb78" : "#668494";
+          sx.fillRect(xx, yy, 4, 6);
+        }
+      }
+    }
+    x += w + 2;
+  }
+}
+var skyTex = new CanvasTexture(sky);
+skyTex.colorSpace = SRGBColorSpace;
+var back = new Mesh(new PlaneGeometry(42, 21), new MeshBasicMaterial({ map: skyTex, fog: false }));
+back.position.set(0, 6, -14);
+scene.add(back);
+var art = document.createElement("canvas");
+art.width = 1536;
+art.height = 920;
+var cx = art.getContext("2d");
+var cw = art.width;
+var ch = art.height;
+var cg = cx.createLinearGradient(0, 0, cw, ch);
+cg.addColorStop(0, "#294d57");
+cg.addColorStop(1, "#123b49");
+cx.fillStyle = cg;
+cx.fillRect(0, 0, cw, ch);
+for (let i = 0; i < 18e3; i++) {
+  cx.fillStyle = rnd() > 0.5 ? "#ffffff0d" : "#00000012";
+  cx.fillRect(rnd() * cw, rnd() * ch, 1 + rnd() * 3, 1 + rnd() * 2);
+}
+var X = (x) => (x + 7.5) / 15 * cw;
+var Z = (z) => (z + 4.5) / 9 * ch;
+cx.fillStyle = "#336776";
+cx.fillRect(X(2), Z(-1.9), X(6.7) - X(2), Z(1.9) - Z(-1.9));
+cx.strokeStyle = "#e4dbbd";
+cx.lineWidth = 5;
+cx.strokeRect(X(-7), Z(-4), X(7) - X(-7), Z(4) - Z(-4));
+cx.strokeRect(X(2), Z(-1.9), X(6.7) - X(2), Z(1.9) - Z(-1.9));
+cx.beginPath();
+cx.arc(X(2), Z(0), 1.8 * cw / 15, 0, Math.PI * 2);
+cx.stroke();
+cx.beginPath();
+cx.arc(X(5), Z(0), 4.6 * cw / 15, Math.PI * 0.67, Math.PI * 1.33);
+cx.stroke();
+cx.fillStyle = "#e9e0c420";
+cx.font = "italic 900 106px sans-serif";
+cx.textAlign = "center";
+cx.fillText("BLAZE", X(-3.1), Z(0.2));
+cx.font = "700 36px sans-serif";
+cx.fillText("S T R E E T   C O U R T", X(-3.1), Z(0.7));
+var courtTex = new CanvasTexture(art);
+courtTex.colorSpace = SRGBColorSpace;
+courtTex.anisotropy = 4;
+court.material.map = courtTex;
+court.material.color.setHex(16777215);
+court.material.needsUpdate = true;
+paint.visible = false;
+var fenceMat = new LineBasicMaterial({ color: 7375249, transparent: true, opacity: 0.37 });
+var fencePts = [];
+for (let i = 0; i < 44; i++) {
+  const x = -7.6 + i * 0.35;
+  fencePts.push(x, 0, -4.55, x, 2.4, -4.55);
+}
+for (let i = 0; i <= 8; i++) {
+  const y = i * 0.3;
+  fencePts.push(-7.6, y, -4.55, 7.6, y, -4.55);
+}
+var fenceGeo = new BufferGeometry();
+fenceGeo.setAttribute("position", new Float32BufferAttribute(fencePts, 3));
+scene.add(new LineSegments(fenceGeo, fenceMat));
+for (let x = -7.5; x <= 7.6; x += 3) {
+  mesh(new BoxGeometry(0.08, 2.5, 0.08), 2307911, x, 1.25, -4.55);
+}
+for (const x of [-6.5, 6.6]) {
+  mesh(new CylinderGeometry(0.055, 0.085, 5.6, 8), 3163220, x, 2.8, -4.7);
+  const lamp = mesh(new BoxGeometry(0.7, 0.13, 0.36), 16113584, x, 5.55, -4.6);
+  lamp.material.emissive.setHex(16764040);
+  lamp.material.emissiveIntensity = 1.3;
 }
 var ball = mesh(new SphereGeometry(0.12, 24, 16), 15302966, 0, 1, 0, 0.7);
 for (let j = 0; j < 3; j++) {
@@ -34555,7 +34838,7 @@ scene.add(avatar);
 avatar.traverse((o) => {
   if (o.isMesh) {
     o.castShadow = true;
-    o.receiveShadow = true;
+    o.receiveShadow = false;
   }
   if (o.isBone) {
     if (o.name === "hand_r") hand = o;
@@ -34590,47 +34873,69 @@ function ballHand() {
   const q = hand.getWorldQuaternion(new Quaternion());
   return handpos.clone().add(new Vector3(0, 0.15, 0).applyQuaternion(q));
 }
-function setFrame(name, t) {
-  mode = name;
-  const dunk = name === "OneHandDunk";
+var releaseTimes = { Jumpshot: 0.48, OneHandDunk: 0.67 };
+function poseAt(name, t) {
   const a = actionFor(name);
-  if (!a) throw Error("Animation missing " + name + " " + Object.keys(actions));
+  if (!a) throw Error("Missing clip " + name);
   mixer.stopAllAction();
   a.reset().play();
   mixer.setTime(Math.min(t, a.getClip().duration));
-  const u = MathUtils.clamp((t - 0.36) / 0.42, 0, 1), v = MathUtils.clamp((t - 0.78) / 0.38, 0, 1);
-  let x = dunk ? lerp2(2.1, 4.42, smooth(t / 0.73)) : 1;
-  let y = dunk ? t < 0.36 ? 0 : t < 0.78 ? 1.05 * Math.sin(u * Math.PI / 2) : 1.05 * Math.cos(v * Math.PI / 2) : Math.max(0, 0.34 * Math.sin(Math.PI * MathUtils.clamp((t - 0.2) / 0.58, 0, 1)));
-  avatar.position.set(x, y, 0);
+  avatar.position.set(0, 0, 0);
   avatar.updateMatrixWorld(true);
-  let hp = ballHand(), release = dunk ? 0.78 : 0.55;
-  if (dunk) {
-    const w = Math.exp(-Math.pow((t - 0.75) / 0.17, 2));
-    avatar.position.x += (hoop.x - hp.x) * w;
-    avatar.position.y += (3.24 - hp.y) * w;
-    avatar.position.z += (hoop.z - hp.z) * w;
-    avatar.updateMatrixWorld(true);
-    hp = ballHand();
+  return ballHand();
+}
+var dunkRelative = poseAt("OneHandDunk", releaseTimes.OneHandDunk);
+var dunkRoot = new Vector3(hoop.x - dunkRelative.x, 3.23 - dunkRelative.y, -dunkRelative.z);
+function actorAt(name, t) {
+  const dunk = name === "OneHandDunk";
+  poseAt(name, t);
+  const u = MathUtils.clamp((t - 0.34) / 0.33, 0, 1), v = MathUtils.clamp((t - 0.67) / 0.38, 0, 1);
+  let x = dunk ? t < 0.67 ? lerp2(2.1, dunkRoot.x, smooth(t / 0.67)) : lerp2(dunkRoot.x, 4.65, smooth(v)) : 1;
+  let y = dunk ? t < 0.34 ? 0 : t < 0.67 ? dunkRoot.y * (2 * u - u * u) : dunkRoot.y * (1 - v * v) : Math.max(0, 0.5 * Math.sin(Math.PI * MathUtils.clamp((t - 0.2) / 0.56, 0, 1)));
+  let z = dunk ? dunkRoot.z * (t < 0.67 ? smooth(u) : 1 - smooth(v)) : 0;
+  avatar.position.set(x, y, z);
+  avatar.updateMatrixWorld(true);
+  return ballHand();
+}
+function shotFlight(start, t, dunk) {
+  const duration = 0.76;
+  const vel = dunk ? new Vector3(0, -5.7, 0) : new Vector3((hoop.x - start.x) / duration, (hoop.y - start.y + 0.5 * 9.81 * duration * duration) / duration, (hoop.z - start.z) / duration);
+  const p = start.clone();
+  const step = 1 / 120;
+  for (let a = 0; a < t - 1e-8; ) {
+    const dt = Math.min(step, t - a);
+    p.addScaledVector(vel, dt);
+    p.y -= 0.5 * 9.81 * dt * dt;
+    vel.y -= 9.81 * dt;
+    if (p.y < 0.12 && vel.y < 0) {
+      p.y = 0.12;
+      vel.y *= -0.66;
+      vel.x *= 0.75;
+      vel.z *= 0.75;
+    }
+    if (p.x > 6.8) {
+      p.x = 6.8;
+      vel.x *= -0.65;
+    }
+    a += dt;
   }
-  if (t <= release) {
-    ball.position.copy(hp);
-    releasePos.copy(hp);
-  } else if (dunk) {
-    let f = t - release;
-    ball.position.set(hoop.x, 3.24 - 4.8 * f, 0);
-    if (ball.position.y < 0.12) ball.position.y = 0.12 + Math.abs(Math.sin((f - 0.65) * 8)) * 0.3;
-  } else {
-    let f = MathUtils.clamp((t - release) / 0.85, 0, 1);
-    ball.position.copy(releasePos).lerp(hoop, f);
-    ball.position.y += 1.25 * 4 * f * (1 - f);
-    if (t > release + 0.85) ball.position.y = Math.max(0.12, 3.05 - 5 * (t - release - 0.85));
-  }
-  const target = new Vector3(dunk ? 3.5 : 3, 1.5, 0);
-  camera.position.set(target.x - 1.6, 3.8, 7.7);
+  return p;
+}
+function setFrame(name, t) {
+  mode = name;
+  const dunk = name === "OneHandDunk", release = releaseTimes[name];
+  const start = actorAt(name, release).clone();
+  const hp = actorAt(name, t);
+  ball.position.copy(t <= release ? hp : shotFlight(start, t - release, dunk));
+  const hit = dunk ? Math.max(0, 1 - Math.abs(t - 0.76) / 0.15) : 0;
+  rim.rotation.x = Math.PI / 2 + Math.sin((t - 0.67) * 45) * hit * 0.09;
+  const zoom = dunk ? Math.exp(-Math.pow((t - 0.69) / 0.39, 2)) : 0;
+  const target = new Vector3(dunk ? lerp2(3.45, 4.65, zoom) : 2.9, dunk ? lerp2(1.65, 2.1, zoom) : 1.95, 0);
+  camera.position.set(target.x - 1.1, 3 + zoom * 0.26, lerp2(6.9, 5.05, zoom));
   camera.lookAt(target);
   renderer.render(scene, camera);
-  document.getElementById("phase").textContent = dunk ? t < 0.36 ? "DRIVE / GATHER" : t < 0.7 ? "TAKEOFF" : t < 0.85 ? "RIM ATTACK" : "LANDING" : t < 0.2 ? "GATHER" : t < 0.55 ? "RISE" : t < 0.75 ? "RELEASE" : "FOLLOW THROUGH";
-  return { time: t, mode, ball: ball.position.toArray(), hand: hp.toArray(), gap: ball.position.distanceTo(hp), root: avatar.position.toArray(), clips: Object.keys(actions), triangles: renderer.info.render.triangles };
+  document.getElementById("phase").textContent = dunk ? t < 0.34 ? "DRIVE / GATHER" : t < 0.64 ? "TAKEOFF" : t < 0.83 ? "RIM ATTACK" : "LANDING" : t < 0.2 ? "GATHER" : t < release ? "RISE" : t < 0.75 ? "RELEASE" : "FOLLOW THROUGH";
+  return { time: t, mode, ball: ball.position.toArray(), handSocket: hp.toArray(), wrist: handpos.toArray(), gap: ball.position.distanceTo(hp), root: avatar.position.toArray(), clips: Object.keys(actions), triangles: renderer.info.render.triangles };
 }
 window.motionReady = true;
 window.motionFrame = setFrame;
