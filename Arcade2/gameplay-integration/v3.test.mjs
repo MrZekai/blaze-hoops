@@ -18,3 +18,10 @@ test('V3 adaptive drive cut improves geometric interception margin and Easy unch
 test('V3 fire defense closes guard distance',()=>{const args={level:'Medium',attacker:{x:2,z:0,dir:1,vx:0,vz:0},defender:{x:3,z:0},plan:{action:'Guard',mistaken:false,side:1},learned:null};assert.ok(guardTarget({...args,onFire:true}).x<guardTarget({...args,onFire:false}).x)});
 test('V3 seeded delayed decisions reproducible',()=>{const a=new CourtBrain('Hard',{seed:45}),b=new CourtBrain('Hard',{seed:45}),o={hasBall:true,opponentHasBall:false,distanceToHoop:4,distanceToOpponent:2,openLane:.8,shotQuality:.5,opponentShot:0,looseBallDistance:1,shotClockMs:10000,remainingMs:180000,backcourt:false,outside:false};for(let i=0;i<20;i++)assert.deepEqual(a.update(i*100,o),b.update(i*100,o))});
 test('V3 control settings persistence, radial clamp, deadzone, event hook',()=>{const storage=memoryStorage(),events=[];assert.deepEqual(loadControls(storage),{leftHanded:false,sensitivity:1});const settings=saveControls(storage,{leftHanded:true,sensitivity:1.5},e=>events.push(e));assert.deepEqual(loadControls(storage),settings);assert.equal(events[0].type,'settingsChanged');assert.deepEqual(stickVector(.01,.01,settings),{x:0,z:0});assert.deepEqual(stickVector(.5,0,settings),{x:.75,z:0});assert.deepEqual(stickVector(2,0,settings),{x:1,z:0});assert.throws(()=>saveControls(storage,{leftHanded:true,sensitivity:20}))});
+
+test('V3 close layup actually enters physical score sensor from above',()=>{
+ const events=[],g=new Duel({matchId:'lay-arc',players:['you','cpu'],difficulty:'Medium'},cpuCourt(),{seed:7,emit:e=>events.push(e)});
+ g.players[1].brain=null;const a=g.players[0],d=g.players[1];a.x=5.5;a.z=0;a.fx=1;a.fz=0;d.x=0;d.z=4;g.take(a);g.press('finish');
+ for(let i=0;i<120*5&&!events.some(e=>e.type==='scoreChanged');i++)g.step();
+ assert.equal(events.find(e=>e.type==='Release').kind,'lay');assert.equal(events.filter(e=>e.type==='Score').length,1);assert.equal(g.state.scores[0],1);
+});

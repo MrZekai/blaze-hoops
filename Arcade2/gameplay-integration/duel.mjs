@@ -1,7 +1,7 @@
 // The same fixed-step court, actions, release and score path drive both sides.
 import {MatchManager, seededRandom} from '../gameplay-systems/index.mjs'
 import {PhysicalBall,releaseVelocity} from '../g1r/physics.mjs'
-import {DT,COURT,basket,shotPoints,frame,clamp,mix} from '../g1r/world.mjs'
+import {DT,G,COURT,basket,shotPoints,frame,clamp,mix} from '../g1r/world.mjs'
 
 import {V3} from '../gameplay-systems/v3-config.mjs'
 import {CourtBrain,canCpuShoot,guardTarget} from './tactics.mjs'
@@ -101,12 +101,12 @@ export class Duel{
    openLane:exposed?lane*.49:lane,shotQuality:sat((8.5-dist)/5)*(.16+.84*lane),
    opponentShot:d.act?.kind==='shot'?sat(d.act.t*5+.42):d.act?.gather?1:0,
    looseBallDistance:length(a.x-p[0],a.z-p[2]),shotClockMs:this.state.shotClockMs,
-   remainingMs:this.state.phase==='regulation'?this.state.remainingMs:null,backcourt:a.x*a.dir<=0,outside,clearRequired:clearing,opponentOnFire:this.state.onFire[d.i]}
+   remainingMs:this.state.phase==='regulation'?this.state.remainingMs:null,backcourt:a.x*a.dir<=0,outside,clearRequired:clearing,opponentOnFire:this.state.onFire[d.i],opponentDistanceToHoop:hoopDistance(d),opponentSpeed:length(d.vx,d.vz)}
   const decision=a.brain.update(now,observation),policy=V3.tactics[this.difficulty]??V3.tactics.Medium
   if(decision){
    const {action,mistaken}=decision
    this.emit({type:'Decision',player:a.id,action,ownership:decision.ownership,mistaken,reactionMs:decision.actualReactionMs??decision.reactionMs,learned:a.brain.defenseHint??null})
-   a.plan={action,mistaken,side:Math.abs(a.z)>2?-Math.sign(a.z):this.rand()<.5?1:-1}
+   a.plan={action,mistaken,side:Math.abs(a.z)>3?-Math.sign(a.z):a.plan?.side??(Math.abs(d.z-a.z)>.15?-Math.sign(d.z-a.z):this.rand()<.5?1:-1)}
    if(has&&!clearing&&!a.act&&['Shoot','Finish'].includes(action)){
     // Revalidate at execution, not just at observation. Both players share physical release.
     if(dist<=policy.finishRange||(action==='Finish'&&dist<=3.1))this.finish(a)
@@ -115,7 +115,7 @@ export class Duel{
     }else a.plan.action='Drive'
    }else if(has&&action==='Crossover'){
     if(exposed||lane<.72)this.cross(a)
-    if(exposed)a.plan.side=-Math.sign(d.z-a.z||a.dir)
+    if(exposed&&Math.abs(d.z-a.z)>.4)a.plan.side=-Math.sign(d.z-a.z||a.dir)
    }
    else if(other&&action==='Contest'&&sep<2.1)this.defend(a,'block')
    else if(other&&action==='Steal'&&sep<1.1)this.defend(a,'steal')
@@ -209,7 +209,7 @@ export class Duel{
   }
   bound(a)
  }
- release(a,d){
+ release(a,d,blocked=false){
   const act=a.act,kind=act.kind,h=this.court.h[a.i]
   const p=this.ball.p.slice(),q=challenge(a,d),dist=hoopDistance(a)
   let velocity,feedback,err=act.auto-meter
@@ -224,17 +224,23 @@ export class Duel{
    const timingError=lay?0:clamp(err,-.38,.38)*(.84+dist*.064)
    const longitudinal=timingError+noise()*spread*1.8
    const lateral=noise()*spread+timingError*.23
-   if(length(h.x-p[0],p[2])<.31)velocity=[(h.x-p[0])*1.9,3.8,-p[2]*1.9]
-   else velocity=releaseVelocity(p,h,lay?51:52,longitudinal,lateral)
+   if(lay||length(h.x-p[0],p[2])<.31){
+    // High-enough ballistic arc to enter the rim sensor from above; both players share it.
+    const c=frame(h).center,[ux,uz]=vec(c[0]-p[0],c[2]-p[2]);
+    const apex=Math.max(c[1],p[1])+.48,vy=Math.sqrt(2*G*(apex-p[1])),flight=vy/G+Math.sqrt(2*(apex-c[1])/G);
+    velocity=[(c[0]-p[0]+longitudinal*ux-lateral*uz)/flight,vy,(c[2]-p[2]+longitudinal*uz+lateral*ux)/flight]
+   }else velocity=releaseVelocity(p,h,52,longitudinal,lateral)
    feedback=lay?'LAYUP':Math.abs(err)<.05?'PERFECT':err<0?'EARLY':'LATE'
   }
+  if(blocked){velocity=[-a.fx*2.4,-2.91,-a.fz*2.4];feedback='BLOCKED'}
   const shotId=++this.nextId
   const shotDist=length(a.dir*8-act.from[0],act.from[1]),basePoints=shotPoints([act.from[0],0,act.from[1]],h)-1
-  if(this.trace?.player===a.id)this.trace.move=kind==='dunk'||kind==='lay'||shotDist<=3.1||this.trace.start-this.trace.min>=1.8?'Drive':basePoints===2?'Shooter':'Other'
-  this.shot={id:shotId,a,points:basePoints,loose:false,kind,blocked:false}
+  if(this.trace?.player===a.id)this.trace.move=basePoints===2?'Shooter':kind==='dunk'||kind==='lay'||shotDist<=3.1||this.trace.start-this.trace.min>=1.8?'Drive':'Other'
+  this.shot={id:shotId,a,points:basePoints,loose:false,kind,blocked}
   this.ball=this.court.release(p,velocity,shotId,[-a.fz*13,0,a.fx*13])
   this.emit({type:'Release',player:a.id,kind,feedback,quality:q,shotId,position:p,distance:shotDist,basePoints,backcourt:act.from[0]*a.dir<=0,shotClockMs:this.state.shotClockMs,remainingMs:this.state.phase==='regulation'?this.state.remainingMs:null})
-  act.released=true;act.apex=act.t
+  if(blocked)this.emit({type:'Block',player:d.id})
+  act.released=true;act.apex=act.t;act.blocked=blocked
  }
  gather(a,d){
   const act=a.act,t=act.t,k=act.kind
@@ -247,6 +253,7 @@ export class Duel{
   else end=at(a,-.092,2.025+a.jump,.321)
   let center=at(a,a.side*.16,1.08+Math.min(t,.17)*.72,.44)
   this.ball.p=mix(mix(act.start,center,sat(t/.15)),end,rise)
+  if(d.act?.kind==='block'&&t>.18&&this.ball.p[1]>1.45&&length(...this.ball.p.map((x,i)=>x-this.reach(d)[i]))<.252){this.release(a,d,true);return}
   if(k==='shot'&&act.auto===null&&t>=.82)act.auto=.82
   if(k==='shot'?act.auto!==null&&t>=Math.max(.36,act.auto):t>=.54)this.release(a,d)
  }
@@ -308,7 +315,7 @@ export class Duel{
  loads(){
   return this.players.map(a=>{
    const t=a.act?.t
-   if(a.act?.kind!=='dunk'||!a.act.released||t<.551||t>.711)return 0
+   if(a.act?.kind!=='dunk'||!a.act.released||a.act.blocked||t<.551||t>.711)return 0
    const c=frame(this.court.h[a.i]).center
    const lever=.234*(1+Math.abs(a.fx))
    const dist=length(a.x-c[0],a.z-c[2])

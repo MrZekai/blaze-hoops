@@ -35,11 +35,11 @@ export class CourtBrain{
    else if(legal&&late)action=distance<=V3.closeRange?'Finish':'Shoot';
    else if(legal&&distance<=V3.closeRange&&o.openLane>.32)action='Finish';
    else if(legal&&!o.outside&&r()<p.mid*(mistaken?1.8:1)&&o.shotQuality>.36)action='Shoot';
-   else if(legal&&o.outside&&distance<7.1&&r()<p.outside*(mistaken?1.7:1)&&o.openLane>.65)action='Shoot';
+   else if(legal&&o.outside&&distance<7.1&&r()<p.outside*(mistaken?1.5:1)&&o.openLane>(this.level==='Hard'?.35:.23))action='Shoot';
    else if(o.openLane<.58||mistaken||r()>p.drive)action='Crossover';
    else action='Drive';
   }else if(o.opponentHasBall){
-   if(o.opponentShot>(o.opponentOnFire?.45:.60)&&o.distanceToOpponent<(this.defenseHint==='Shooter'?2.15:1.75))action=mistaken?'Recover':'Contest';
+   if((o.opponentShot>(o.opponentOnFire?.45:.60)||o.opponentDistanceToHoop<Math.max(p.anticipate??0,this.defenseHint==='Drive'?2.8:0)&&o.opponentSpeed>1.3)&&o.distanceToOpponent<(this.defenseHint==='Shooter'?2.15:1.75))action=mistaken?'Recover':'Contest';
    else if(o.distanceToOpponent<.75&&o.opponentShot<.2)action=mistaken?'Guard':'Steal';
    else action=mistaken?'Recover':'Guard';
   }else action='ChaseLooseBall';
@@ -50,12 +50,13 @@ export class CourtBrain{
 export function guardTarget({level,attacker,defender,plan,onFire,learned}){
  const p=V3.tactics[level],dx=attacker.dir*8-attacker.x,dz=-attacker.z,l=Math.hypot(dx,dz)||1,u=dx/l,v=dz/l;
  const cutting=attacker.vx*u+attacker.vz*v>1.3;
- let gap=plan.action==='Recover'?1.65:plan.action==='Steal'?.45:p.guardGap;
+ let gap=plan.action==='Recover'?p.recoverGap:plan.action==='Steal'?.45:p.guardGap;
  let lead=plan.mistaken?0:p.lead;
- if(onFire)gap=Math.min(gap,.50);
- if(learned==='Drive'&&!plan.mistaken){gap=Math.max(gap,1.42);lead=Math.max(lead,.24)}
+ if(learned==='Drive'&&!plan.mistaken&&!onFire&&plan.action!=='Contest'&&plan.action!=='Steal'&&l>3.0)return {x:attacker.dir*5.8,z:clamp(attacker.z*.28,-.85,.85)};
+ if(learned==='Drive'&&!plan.mistaken){gap=Math.min(gap,.55);lead=Math.max(lead,.20)}
  if(learned==='Shooter'&&!plan.mistaken){gap=Math.min(gap,.48);lead=Math.max(lead,.12)}
  if(cutting&&learned!=='Drive'&&!onFire)gap=Math.max(gap,.95);
+ if(onFire)gap=Math.min(gap,.50);
  // Fire takes priority over ordinary spacing, while learned drive is still cut off.
  return {x:attacker.x+u*gap+attacker.vx*lead,z:attacker.z+v*gap+attacker.vz*lead+(plan.mistaken?.75*plan.side:0)};
 }

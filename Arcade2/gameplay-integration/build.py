@@ -71,7 +71,7 @@ def build(output: Path) -> None:
             if p.stem not in {'tests', 'simulation', 'run-tests'} and not p.name.endswith('.test.mjs'):
                 modules['v2/' + p.name] = p.read_text(encoding='utf-8')
         for p in sorted(HERE.glob('*.mjs')):
-            if not p.name.endswith('.test.mjs') and not p.name.startswith('qa'):
+            if not p.name.endswith('.test.mjs') and not p.name.startswith('qa') and p.stem not in {'v3-bots','v3-benchmark','v3-adaptation','v3-economy-report'}:
                 modules['game/' + p.name] = p.read_text(encoding='utf-8')
         if 'game/main.mjs' not in modules:
             raise ValueError('Missing integration main.mjs')

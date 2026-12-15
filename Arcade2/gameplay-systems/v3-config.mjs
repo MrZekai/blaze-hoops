@@ -4,9 +4,9 @@ export const V3=freeze({
  version:3, offensiveReboundMs:8000, closeRange:3.1, lateShotMs:2000,
  controls:{leftHanded:false,sensitivity:1,deadZone:.075,minSensitivity:.5,maxSensitivity:1.75},
  tactics:{
-  Easy:{drive:.62,mid:.28,outside:.12,aimError:.34,guardGap:1.10,lead:.02,finishRange:2.55},
-  Medium:{drive:.79,mid:.15,outside:.08,aimError:.19,guardGap:.78,lead:.11,finishRange:2.65},
-  Hard:{drive:.93,mid:.07,outside:.04,aimError:.085,guardGap:.62,lead:.19,finishRange:2.72}
+  Easy:{drive:.75,mid:.025,outside:.72,aimError:.13,guardGap:.60,lead:.17,finishRange:3.1,recoverGap:.90,anticipate:4.0},
+  Medium:{drive:.80,mid:.045,outside:.58,aimError:.10,guardGap:.62,lead:.17,finishRange:3.0,recoverGap:1.2,anticipate:3.4},
+  Hard:{drive:.94,mid:.10,outside:.04,aimError:.085,guardGap:.82,lead:.13,finishRange:2.72,recoverGap:1.65,anticipate:0}
  },
  adaptation:{minimum:5,dominance:.8,lookback:5},
  ads:{maxCoinMultiplier:2}
