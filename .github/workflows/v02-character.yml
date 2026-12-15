@@ -37,7 +37,10 @@ jobs:
           python3 -m http.server 8080 >/tmp/blaze-http.log 2>&1 &
           node Arcade2/tools/capture.mjs
           cp /tmp/blaze-frames/014.png Arcade2/evidence/Jumpshot.png
-          cp /tmp/blaze-frames/110.png Arcade2/evidence/Dunk.png
+          cp /tmp/blaze-frames/043.png Arcade2/evidence/NetContact.png
+          cp /tmp/blaze-frames/116.png Arcade2/evidence/Dunk.png
+          cp /tmp/blaze-frames/119.png Arcade2/evidence/RimGrip.png
+          cp /tmp/blaze-frames/126.png Arcade2/evidence/RimRelease.png
           ffmpeg -y -loglevel error -framerate 30 -i /tmp/blaze-frames/%03d.png -c:v libx264 -pix_fmt yuv420p -crf 24 Arcade2/evidence/G1-motion.mp4
           ffmpeg -y -loglevel error -i Arcade2/evidence/G1-motion.mp4 -vf "fps=2,scale=427:240,tile=4x3" -frames:v 1 Arcade2/evidence/G1-sheet.jpg
       - name: Commit evidence (not a visual acceptance)

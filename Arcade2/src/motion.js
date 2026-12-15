@@ -23,7 +23,40 @@ for(const y of [2.995,4.045])mesh(new THREE.BoxGeometry(.09,.035,1.8),0xe5e8df,5
 for(const z of [-.295,.295])mesh(new THREE.BoxGeometry(.012,.43,.025),0xffffff,5.329,3.40,z);
 for(const y of [3.19,3.61])mesh(new THREE.BoxGeometry(.012,.025,.59),0xffffff,5.329,y,0);
 const rim=mesh(new THREE.TorusGeometry(.245,.023,12,44),0xff732b,hoop.x,hoop.y,hoop.z,.38);rim.rotation.x=Math.PI/2;
-for(let i=0;i<16;i++){const a=i*Math.PI/8,b=a+Math.PI/8;line([[5+Math.cos(a)*.245,3.05,Math.sin(a)*.245],[5+Math.cos(b)*.14,2.66,Math.sin(b)*.14]],0xe5e4d8)}
+// The steel rim hinges at its back mount. Net nodes are physically constrained to the moving rim.
+const rimPivot=new THREE.Vector3(5.245,3.05,0);
+function rimAngle(t,dunk){if(!dunk||t<.67)return 0;const k=t-.67;return k<.10?.14*smooth(k/.10):k<.47?.14+.012*Math.sin(k*12):.14*Math.exp(-10*(k-.47))*Math.cos(29*(k-.47));}
+function rimPoint(p,angle){return p.clone().sub(rimPivot).applyAxisAngle(new THREE.Vector3(0,0,1),angle).add(rimPivot)}
+const N=16,L=6,netP=[],netPrev=[],netRest=[],links=[];
+const idx=(j,i)=>j*N+(i+N)%N;
+for(let j=0;j<L;j++)for(let i=0;i<N;i++){const a=2*Math.PI*(i+(j%2)*.5)/N,r=lerpNet(.245,.093,j/(L-1));netRest.push(new THREE.Vector3(5+r*Math.cos(a),3.05-j*.082,r*Math.sin(a)));}
+function lerpNet(a,b,t){return a+(b-a)*t}
+for(let j=0;j<L;j++)for(let i=0;i<N;i++){
+ const a=idx(j,i),b=idx(j,i+1);links.push([a,b,netRest[a].distanceTo(netRest[b])]);
+ if(j<L-1){for(const k of [i,i+(j%2?1:-1)]){const b=idx(j+1,k);links.push([a,b,netRest[a].distanceTo(netRest[b])]);}}
+}
+const netGeom=new THREE.BufferGeometry(),netArray=new Float32Array(links.length*6);
+netGeom.setAttribute('position',new THREE.BufferAttribute(netArray,3).setUsage(THREE.DynamicDrawUsage));
+const net=new THREE.LineSegments(netGeom,new THREE.LineBasicMaterial({color:0xfff0d7,transparent:true,opacity:.96}));net.frustumCulled=false;scene.add(net);
+function resetNet(){netP.length=netPrev.length=0;for(const p of netRest){netP.push(p.clone());netPrev.push(p.clone())}}
+function netStep(t,dunk,bp,dt){
+ const ang=rimAngle(t,dunk);let hits=0;
+ for(let i=0;i<netP.length;i++){
+  const p=netP[i];if(i<N){p.copy(rimPoint(netRest[i],ang));netPrev[i].copy(p);continue}
+  const v=p.clone().sub(netPrev[i]).multiplyScalar(.965);netPrev[i].copy(p);p.add(v);p.y-=5.8*dt*dt;
+  p.addScaledVector(rimPoint(netRest[i],ang).sub(p),dt*dt*12);
+ }
+ for(let it=0;it<5;it++){
+  for(const [a,b,len] of links){const pa=netP[a],pb=netP[b],v=pb.clone().sub(pa),d=v.length();if(d<1e-8)continue;v.multiplyScalar((d-len)/d);if(a<N)pb.sub(v);else{pa.addScaledVector(v,.5);pb.addScaledVector(v,-.5)}}
+  // Sphere-to-net contact, including the constricted bottom of the net.
+  for(let i=N;i<netP.length;i++){
+   const p=netP[i],delta=p.clone().sub(bp),d=delta.length();if(d<.129&&d>1e-6){p.copy(bp).addScaledVector(delta,.129/d);hits++;}
+  }
+ }
+ return hits;
+}
+function drawNet(){let k=0;for(const [a,b] of links){for(const p of [netP[a],netP[b]]){netArray[k++]=p.x;netArray[k++]=p.y;netArray[k++]=p.z}}netGeom.attributes.position.needsUpdate=true;}
+
 // Original city-at-dusk artwork. One texture, no external assets.
 const sky=document.createElement('canvas');sky.width=1024;sky.height=512;const sx=sky.getContext('2d');
 const grad=sx.createLinearGradient(0,0,0,512);grad.addColorStop(0,'#101c3f');grad.addColorStop(.48,'#384a70');grad.addColorStop(.78,'#cb7965');grad.addColorStop(1,'#e1a66e');sx.fillStyle=grad;sx.fillRect(0,0,1024,512);
@@ -52,11 +85,11 @@ for(let x=-7.5;x<=7.6;x+=3){mesh(new THREE.BoxGeometry(.08,2.5,.08),0x233747,x,1
 for(const x of [-6.5,6.6]){mesh(new THREE.CylinderGeometry(.055,.085,5.6,8),0x304454,x,2.8,-4.7);const lamp=mesh(new THREE.BoxGeometry(.7,.13,.36),0xf5dfb0,x,5.55,-4.6);lamp.material.emissive.setHex(0xffcc88);lamp.material.emissiveIntensity=1.3;}
 const ball=mesh(new THREE.SphereGeometry(.12,24,16),0xe98136,0,1,0,.7);
 for(let j=0;j<3;j++){const seam=new THREE.Mesh(new THREE.TorusGeometry(.120,.0025,5,36),new THREE.MeshBasicMaterial({color:0x59301d}));seam.rotation.set(j===0?Math.PI/2:0,j===2?Math.PI/2:0,0);ball.add(seam)}
-let avatar,mixer,actions={},hand,footL,footR,bodyBounds,mode='Jumpshot',time=0,playing=false,ready=false,origin=new THREE.Vector3(),handpos=new THREE.Vector3(),releasePos=new THREE.Vector3(),last=0;
+let avatar,mixer,actions={},hand,footL,footR,bodyBounds,bones={},mode='Jumpshot',time=0,playing=false,ready=false,origin=new THREE.Vector3(),handpos=new THREE.Vector3(),releasePos=new THREE.Vector3(),last=0;
 const maxTime={Jumpshot:3.0,OneHandDunk:3.0};
 const gltf=await new GLTFLoader().loadAsync('./assets/P01.glb');
 avatar=gltf.scene;scene.add(avatar);
-avatar.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false;}if(o.isBone){if(o.name==='hand_r')hand=o;if(o.name==='foot_l')footL=o;if(o.name==='foot_r')footR=o;}});
+avatar.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false;}if(o.isBone){bones[o.name]=o;if(o.name==='hand_r')hand=o;if(o.name==='foot_l')footL=o;if(o.name==='foot_r')footR=o;}});
 if(!hand)throw Error('Missing hand_r');
 bodyBounds=new THREE.Box3().setFromObject(avatar);const height=bodyBounds.max.y-bodyBounds.min.y;avatar.scale.setScalar(1.87/height);avatar.rotation.y=Math.PI/2;avatar.updateMatrixWorld(true);
 mixer=new THREE.AnimationMixer(avatar);for(const clip of gltf.animations){actions[clip.name]=mixer.clipAction(clip);actions[clip.name].setLoop(THREE.LoopOnce);actions[clip.name].clampWhenFinished=true;}
@@ -68,39 +101,93 @@ function ballHand(){
  return handpos.clone().add(new THREE.Vector3(0,.15,0).applyQuaternion(q));
 }
 const releaseTimes={Jumpshot:.48,OneHandDunk:.67};
+const Y=new THREE.Vector3(0,1,0),Z=new THREE.Vector3(0,0,1);
+function aimWorld(b,dir){
+ if(!b)return;const q=b.getWorldQuaternion(new THREE.Quaternion()),from=Y.clone().applyQuaternion(q);
+ const next=new THREE.Quaternion().setFromUnitVectors(from.normalize(),dir.clone().normalize()).multiply(q);
+ const pq=b.parent.getWorldQuaternion(new THREE.Quaternion());b.quaternion.copy(pq.invert().multiply(next));b.updateMatrixWorld(true);
+}
 function poseAt(name,t){
- const a=actionFor(name);if(!a)throw Error('Missing clip '+name);mixer.stopAllAction();a.reset().play();mixer.setTime(Math.min(t,a.getClip().duration));avatar.position.set(0,0,0);avatar.updateMatrixWorld(true);
+ const a=actionFor(name);if(!a)throw Error('Missing clip '+name);mixer.stopAllAction();a.reset().play();mixer.setTime(Math.min(t,a.getClip().duration));avatar.position.set(0,0,0);avatar.rotation.set(0,Math.PI/2,0);avatar.updateMatrixWorld(true);return ballHand();
+}
+const dunkRelative=poseAt('OneHandDunk',.67);
+const dunkRoot=new THREE.Vector3(hoop.x-dunkRelative.x,3.23-dunkRelative.y,-dunkRelative.z);
+function palm(){const q=hand.getWorldQuaternion(new THREE.Quaternion());return hand.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,.085,0).applyQuaternion(q))}
+function gripPoint(t){return rimPoint(new THREE.Vector3(4.755,3.062,0),rimAngle(t,true))}
+function hangPose(t){
+ poseAt('OneHandDunk',.64);
+ // Swing the suspended body while the palm stays locked to the front of the rim.
+ avatar.rotation.z=.10*Math.sin((t-.77)*8);avatar.updateMatrixWorld(true);
+ aimWorld(bones.upperarm_r,new THREE.Vector3(.13,1,0));
+ aimWorld(bones.lowerarm_r,new THREE.Vector3(.08,1,0));
+ aimWorld(hand,new THREE.Vector3(.30,1,0));
+ const grip=gripPoint(t);
+ avatar.position.add(grip.clone().sub(palm()));avatar.updateMatrixWorld(true);
+ // Curl the three articulated phalanges around the front steel tube.
+ for(const f of ['index','middle','ring','pinky']){
+  aimWorld(bones[f+'_01_r'],new THREE.Vector3(.78,.62,0));
+  aimWorld(bones[f+'_02_r'],new THREE.Vector3(.96,-.28,0));
+  aimWorld(bones[f+'_03_r'],new THREE.Vector3(.18,-1,0));
+ }
+ aimWorld(bones.thumb_01_r,new THREE.Vector3(.1,.45,-.5));
+ aimWorld(bones.thumb_02_r,new THREE.Vector3(.85,-.35,-.1));
+ aimWorld(bones.thumb_03_r,new THREE.Vector3(.2,-1,.1));
+ return {root:avatar.position.clone(),gripError:palm().distanceTo(grip)};
+}
+const HANG_START=.77,HANG_END=1.15;
+function actorAt(name,t){
+ const dunk=name==='OneHandDunk';
+ if(dunk&&t>=HANG_START&&t<=HANG_END){hangPose(t);return ballHand()}
+ if(dunk&&t>HANG_END){
+  const hangRoot=hangPose(HANG_END).root;
+  const u=THREE.MathUtils.clamp((t-HANG_END)/.52,0,1);
+  poseAt(name,.75+u*.53);avatar.position.set(lerp(hangRoot.x,4.36,smooth(u)),Math.max(0,hangRoot.y*(1-u*u)),lerp(hangRoot.z,0,smooth(u)));avatar.updateMatrixWorld(true);return ballHand();
+ }
+ poseAt(name,t);
+ const u=THREE.MathUtils.clamp((t-.34)/.33,0,1);
+ let x=dunk?lerp(2.1,dunkRoot.x,smooth(Math.min(t,.67)/.67)):1.0;
+ let y=dunk?(t<.34?0:dunkRoot.y*(2*u-u*u)):Math.max(0,.50*Math.sin(Math.PI*THREE.MathUtils.clamp((t-.20)/.56,0,1)));
+ let z=dunk?dunkRoot.z*smooth(u):0;
+ avatar.position.set(x,y,z);avatar.updateMatrixWorld(true);
+ if(dunk&&t>.67){
+  const old=avatar.position.clone(),target=gripPoint(t),w=smooth((t-.67)/(HANG_START-.67));
+  aimWorld(hand,new THREE.Vector3(.3,1,0));
+  const delta=target.sub(palm());avatar.position.copy(old).addScaledVector(delta,w);avatar.updateMatrixWorld(true);
+ }
  return ballHand();
 }
-const dunkRelative=poseAt('OneHandDunk',releaseTimes.OneHandDunk);
-const dunkRoot=new THREE.Vector3(hoop.x-dunkRelative.x,3.23-dunkRelative.y,-dunkRelative.z);
-function actorAt(name,t){
- const dunk=name==='OneHandDunk';poseAt(name,t);
- const u=THREE.MathUtils.clamp((t-.34)/.33,0,1),v=THREE.MathUtils.clamp((t-.67)/.38,0,1);
- let x=dunk?(t<.67?lerp(2.1,dunkRoot.x,smooth(t/.67)):lerp(dunkRoot.x,4.65,smooth(v))):1.0;
- let y=dunk?(t<.34?0:t<.67?dunkRoot.y*(2*u-u*u):dunkRoot.y*(1-v*v)):Math.max(0,.50*Math.sin(Math.PI*THREE.MathUtils.clamp((t-.20)/.56,0,1)));
- let z=dunk?dunkRoot.z*(t<.67?smooth(u):1-smooth(v)):0;
- avatar.position.set(x,y,z);avatar.updateMatrixWorld(true);return ballHand();
-}
 function shotFlight(start,t,dunk){
- const duration=.76;
- const vel=dunk?new THREE.Vector3(0,-5.7,0):new THREE.Vector3((hoop.x-start.x)/duration,(hoop.y-start.y+.5*9.81*duration*duration)/duration,(hoop.z-start.z)/duration);
- const p=start.clone();const step=1/120;
+ const d=Math.hypot(hoop.x-start.x,hoop.z-start.z),dy=hoop.y-start.y,angle=Math.atan(Math.tan(56*Math.PI/180)+2*dy/d),c=Math.cos(angle);
+ const speed=Math.sqrt(9.81*d*d/(2*c*c*(d*Math.tan(angle)-dy)));
+ const vel=dunk?new THREE.Vector3(0,-5.7,0):new THREE.Vector3((hoop.x-start.x)/d*speed*c,speed*Math.sin(angle),(hoop.z-start.z)/d*speed*c);
+ const p=start.clone(),step=1/120;
  for(let a=0;a<t-1e-8;){const dt=Math.min(step,t-a);p.addScaledVector(vel,dt);p.y-=.5*9.81*dt*dt;vel.y-=9.81*dt;
  if(p.y<.12&&vel.y<0){p.y=.12;vel.y*=-.66;vel.x*=.75;vel.z*=.75;}
  if(p.x>6.8){p.x=6.8;vel.x*=-.65}a+=dt;}return p;
 }
+// Cache deterministic net simulations: independently seeking a frame must give the same result.
+const netCache={};
+function prepareNet(name){
+ const dunk=name==='OneHandDunk',release=releaseTimes[name],start=actorAt(name,release).clone(),frames=[];
+ resetNet();
+ let totalHits=0;
+ for(let i=0;i<=360;i++){const t=i/120,bp=t<release?new THREE.Vector3(-100,0,0):shotFlight(start,t-release,dunk);
+  const hits=netStep(t,dunk,bp,1/120);totalHits+=hits;frames.push({nodes:netP.map(p=>p.clone()),hits,totalHits});}
+ return {frames,start};
+}
 function setFrame(name,t){
  mode=name;const dunk=name==='OneHandDunk',release=releaseTimes[name];
- // Derive release origin from the same pose regardless of seek order.
- const start=actorAt(name,release).clone();const hp=actorAt(name,t);ball.position.copy(t<=release?hp:shotFlight(start,t-release,dunk));
- const hit=dunk?Math.max(0,1-Math.abs(t-.76)/.15):0;
- rim.rotation.x=Math.PI/2+Math.sin((t-.67)*45)*hit*.09;
- const zoom=dunk?Math.exp(-Math.pow((t-.69)/.39,2)):0;
- const target=new THREE.Vector3(dunk?lerp(3.45,4.65,zoom):2.9,dunk?lerp(1.65,2.1,zoom):1.95,0);
- camera.position.set(target.x-1.1,3.0+zoom*.26,lerp(6.9,5.05,zoom));camera.lookAt(target);renderer.render(scene,camera);
- document.getElementById('phase').textContent=dunk?(t<.34?'DRIVE / GATHER':t<.64?'TAKEOFF':t<.83?'RIM ATTACK':'LANDING'):(t<.2?'GATHER':t<release?'RISE':t<.75?'RELEASE':'FOLLOW THROUGH');
- return {time:t,mode,ball:ball.position.toArray(),handSocket:hp.toArray(),wrist:handpos.toArray(),gap:ball.position.distanceTo(hp),root:avatar.position.toArray(),clips:Object.keys(actions),triangles:renderer.info.render.triangles};
+ const cache=netCache[name]||(netCache[name]=prepareNet(name)),hp=actorAt(name,t);
+ ball.position.copy(t<=release?hp:shotFlight(cache.start,t-release,dunk));
+ const ang=rimAngle(t,dunk);rim.position.copy(rimPoint(hoop,ang));rim.quaternion.setFromAxisAngle(Z,ang).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),Math.PI/2));
+ const ni=Math.min(360,Math.round(t*120)),nf=cache.frames[ni];for(let i=0;i<netP.length;i++)netP[i].copy(nf.nodes[i]);drawNet();
+ const zoom=dunk?Math.exp(-Math.pow((t-.86)/.48,2)):0;
+ const target=new THREE.Vector3(dunk?lerp(3.45,4.65,zoom):2.9,dunk?lerp(1.65,2.13,zoom):1.95,0);
+ camera.position.set(target.x-1.6,3.0+zoom*.36,lerp(6.9,4.55,zoom));camera.lookAt(target);renderer.render(scene,camera);
+ const holding=dunk&&t>=HANG_START&&t<=HANG_END;
+ document.getElementById('phase').textContent=dunk?(t<.34?'DRIVE / GATHER':t<.67?'TAKEOFF':t<HANG_START?'SLAM':holding?'RIM GRIP':t<1.67?'RELEASE / LAND':'RECOVER'):(t<.2?'GATHER':t<release?'RISE':nf.hits?'NET CONTACT':'FOLLOW THROUGH');
+ const displacement=Math.max(...netP.slice(N).map((p,i)=>p.distanceTo(rimPoint(netRest[i+N],ang))));
+ return {time:t,mode,ball:ball.position.toArray(),handSocket:hp.toArray(),wrist:handpos.toArray(),gap:ball.position.distanceTo(hp),root:avatar.position.toArray(),gripActive:holding,gripError:holding?palm().distanceTo(gripPoint(t)):null,rimAngle:ang,netHits:nf.hits,netTotalHits:nf.totalHits,netDisplacement:displacement,fingerBones:Object.keys(bones).filter(n=>/^(index|middle|ring|pinky|thumb)_.*_r$/.test(n)).length,clips:Object.keys(actions),triangles:renderer.info.render.triangles};
 }
 window.motionReady=true;window.motionFrame=setFrame;window.motionModel={height,bones:0,clips:Object.keys(actions)};avatar.traverse(o=>{if(o.isBone)window.motionModel.bones++});ready=true;
 function play(n){mode=n;time=0;playing=true;last=performance.now()}

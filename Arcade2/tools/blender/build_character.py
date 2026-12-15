@@ -53,7 +53,7 @@ for v in mesh.data.vertices:
 mesh.data.update()
 # Merge finger skin influences into the hand; remove only the redundant finger bones.
 finger=("index_","middle_","ring_","pinky_","thumb_")
-finger_names={b.name for b in rig.data.bones if b.name.startswith(finger)}
+finger_names={b.name for b in rig.data.bones if b.name.startswith(finger) and b.name.endswith("_l")}
 for v in mesh.data.vertices:
     for side in ("l","r"):
         dest=mesh.vertex_groups.get("hand_"+side)
@@ -149,8 +149,8 @@ for tr in rig.animation_data.nla_tracks:tr.mute=False
 bpy.context.scene.frame_set(1)
 bpy.ops.object.select_all(action="DESELECT");mesh.select_set(True);rig.select_set(True);bpy.context.view_layer.objects.active=rig
 bpy.ops.export_scene.gltf(filepath=str(OUT/"P01.glb"),export_format="GLB",use_selection=True,export_animations=True,export_animation_mode="NLA_TRACKS",export_apply=False,export_all_influences=False)
-report={"triangles":len(mesh.data.loop_triangles),"bones":len(rig.data.bones),"materials":len(mesh.data.materials),"glb_bytes":(OUT/"P01.glb").stat().st_size,"source_height_m":h,"source":"MPFB CC0 macro body","style":"second candidate, stronger athletic body and extended kit","visual_acceptance":False}
+report={"triangles":len(mesh.data.loop_triangles),"bones":len(rig.data.bones),"materials":len(mesh.data.materials),"glb_bytes":(OUT/"P01.glb").stat().st_size,"source_height_m":h,"source":"MPFB CC0 macro body","style":"same approved body and kit; articulated right hand for rim grip","visual_acceptance":False}
 pathlib.Path("Arcade2/evidence").mkdir(exist_ok=True)
 pathlib.Path("Arcade2/evidence/model.json").write_text(json.dumps(report,indent=2))
 print("G1 MODEL",json.dumps(report))
-assert report["triangles"]<=9000 and report["bones"]<=30
+assert report["triangles"]<=9000 and report["bones"]<=38
