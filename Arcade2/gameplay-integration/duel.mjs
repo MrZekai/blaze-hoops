@@ -1,7 +1,7 @@
 // The same fixed-step court, actions, release and score path drive both sides.
 import {MatchManager, seededRandom} from '../gameplay-systems/index.mjs'
 import {PhysicalBall,releaseVelocity} from '../g1r/physics.mjs'
-import {DT,G,COURT,basket,shotPoints,frame,clamp,mix} from '../g1r/world.mjs'
+import {DT,G,BALL_RADIUS,COURT,basket,shotPoints,frame,clamp,mix} from '../g1r/world.mjs'
 
 import {V3} from '../gameplay-systems/v3-config.mjs'
 import {CourtBrain,canCpuShoot,guardTarget} from './tactics.mjs'
@@ -352,13 +352,13 @@ export class Duel{
   }
   if(this.trace?.player===a.id)this.trace.min=Math.min(this.trace.min,hoopDistance(a))
   if(this.shot){this.fly();return}
-  if(this.state.clearRequired===a.id&&shotPoints([a.x,0,a.z],this.court.h[d.i])===3)this.send({type:'ballCleared',player:a.id,eventId:'clear'+ ++this.nextId})
   if(a.act?.gather&&!a.act.released){
    this.gather(a,d)
    if(this.shot)this.fly()
    else this.court.advance(null)
   }else{
    this.dribble(a)
+   if(this.state.clearRequired===a.id&&shotPoints([a.x,0,a.z],this.court.h[d.i])===3&&shotPoints(this.ball.p,this.court.h[d.i],BALL_RADIUS)===3)this.send({type:'ballCleared',player:a.id,eventId:'clear'+ ++this.nextId})
    if(Math.abs(this.ball.p[0])>COURT.length*.5||Math.abs(this.ball.p[2])>COURT.width*.5){this.send({type:'turnover',player:a.id,eventId:'out'+ ++this.nextId});this.shot=null;this.dead=.72;this.emit({type:'Out'});return}
    if(d.act?.kind==='steal'&&d.act.t>.138&&d.act.t<.228&&a.cross<=0&&this.time-a.securedAt>.42){
     const hand=this.reach(d)
