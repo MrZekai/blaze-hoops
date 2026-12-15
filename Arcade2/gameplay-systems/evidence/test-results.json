@@ -1,0 +1,254 @@
+{
+  "runtime": "V8 JavaScript tool; exact module bodies evaluated with explicit import/export binding adaptation; native Node runner supplied but not executed here",
+  "reference": "0a7fce5092087b4e18655954f15276682611854e",
+  "passed": 56,
+  "failed": 0,
+  "metrics": {
+    "botDecisions": [
+      {
+        "level": "Easy",
+        "n": 2000,
+        "wrong": 568,
+        "avgReactionMs": 509.5385
+      },
+      {
+        "level": "Medium",
+        "n": 2000,
+        "wrong": 290,
+        "avgReactionMs": 329.181
+      },
+      {
+        "level": "Hard",
+        "n": 2000,
+        "wrong": 112,
+        "avgReactionMs": 200.1685
+      }
+    ]
+  },
+  "results": [
+    {
+      "name": "M01 defaults",
+      "status": "pass"
+    },
+    {
+      "name": "M02 one point resets possession clock",
+      "status": "pass"
+    },
+    {
+      "name": "M03 two points",
+      "status": "pass"
+    },
+    {
+      "name": "M04 exact 11 wins",
+      "status": "pass"
+    },
+    {
+      "name": "M05 overshoot wins",
+      "status": "pass"
+    },
+    {
+      "name": "M06 timeout leader wins",
+      "status": "pass"
+    },
+    {
+      "name": "M07 tied clock enters sudden death",
+      "status": "pass"
+    },
+    {
+      "name": "M08 sudden death first basket wins",
+      "status": "pass"
+    },
+    {
+      "name": "M09 sudden death shot clock",
+      "status": "pass"
+    },
+    {
+      "name": "M10 shot clock expiry once",
+      "status": "pass"
+    },
+    {
+      "name": "M11 multiple clock expirations",
+      "status": "pass"
+    },
+    {
+      "name": "M12 exact regulation boundary priority",
+      "status": "pass"
+    },
+    {
+      "name": "M13 duplicate basket harmless",
+      "status": "pass"
+    },
+    {
+      "name": "M14 conflicting basket rejected",
+      "status": "pass"
+    },
+    {
+      "name": "M15 invalid points or possession",
+      "status": "pass"
+    },
+    {
+      "name": "M16 turnover idempotency",
+      "status": "pass"
+    },
+    {
+      "name": "M17 final immutable",
+      "status": "pass"
+    },
+    {
+      "name": "M18 invalid inputs",
+      "status": "pass"
+    },
+    {
+      "name": "M19 snapshot isolated",
+      "status": "pass"
+    },
+    {
+      "name": "M20 clock partition invariance",
+      "status": "pass"
+    },
+    {
+      "name": "B01 delayed visible observation",
+      "status": "pass"
+    },
+    {
+      "name": "B02 defense contest",
+      "status": "pass"
+    },
+    {
+      "name": "B03 loose ball",
+      "status": "pass"
+    },
+    {
+      "name": "B04 6000 seeded decisions",
+      "status": "pass"
+    },
+    {
+      "name": "B05 hidden input ignored",
+      "status": "pass"
+    },
+    {
+      "name": "B06 invalid observation/clock/level",
+      "status": "pass"
+    },
+    {
+      "name": "B07 stale ownership intent cancelled",
+      "status": "pass"
+    },
+    {
+      "name": "T01 8 entrants and 7 completed matches",
+      "status": "pass"
+    },
+    {
+      "name": "T02 runner up",
+      "status": "pass"
+    },
+    {
+      "name": "T03 early eliminations",
+      "status": "pass"
+    },
+    {
+      "name": "T04 no invented AI results; round readiness",
+      "status": "pass"
+    },
+    {
+      "name": "T05 invalid participants and duplicate entrant",
+      "status": "pass"
+    },
+    {
+      "name": "T06 duplicate and conflicting result",
+      "status": "pass"
+    },
+    {
+      "name": "T07 difficulty and all placement rewards",
+      "status": "pass"
+    },
+    {
+      "name": "T08 malformed settlement or unfinished result",
+      "status": "pass"
+    },
+    {
+      "name": "P01 reload and isolated state",
+      "status": "pass"
+    },
+    {
+      "name": "P02 signed streaks",
+      "status": "pass"
+    },
+    {
+      "name": "P03 duplicate match and conflicts",
+      "status": "pass"
+    },
+    {
+      "name": "P04 tournament once and stats",
+      "status": "pass"
+    },
+    {
+      "name": "P05 settlement needs recorded matches",
+      "status": "pass"
+    },
+    {
+      "name": "P06 cosmetic inventory and funds",
+      "status": "pass"
+    },
+    {
+      "name": "P07 corrupt storage not overwritten",
+      "status": "pass"
+    },
+    {
+      "name": "P08 failed write does not create receipt",
+      "status": "pass"
+    },
+    {
+      "name": "P09 forged placement rejected against match history",
+      "status": "pass"
+    },
+    {
+      "name": "L01 only Hard and local-only label",
+      "status": "pass"
+    },
+    {
+      "name": "L02 Monday UTC and future exclusion",
+      "status": "pass"
+    },
+    {
+      "name": "L03 country filter",
+      "status": "pass"
+    },
+    {
+      "name": "L04 fixtures excluded by default",
+      "status": "pass"
+    },
+    {
+      "name": "L05 idempotency and serialization",
+      "status": "pass"
+    },
+    {
+      "name": "L06 ties share rank",
+      "status": "pass"
+    },
+    {
+      "name": "L07 AI and wrong identity rejected",
+      "status": "pass"
+    },
+    {
+      "name": "A01 completion grants coins once",
+      "status": "pass"
+    },
+    {
+      "name": "A02 cancelled/unknown attempt no grant",
+      "status": "pass"
+    },
+    {
+      "name": "A03 duplicate across restart",
+      "status": "pass"
+    },
+    {
+      "name": "A04 no live SDK grant",
+      "status": "pass"
+    },
+    {
+      "name": "A05 no competitive power",
+      "status": "pass"
+    }
+  ]
+}

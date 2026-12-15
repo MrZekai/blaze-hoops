@@ -1,0 +1,82 @@
+import {MATCH_MS,SHOT_MS,TARGET,REWARDS} from './rules.mjs';
+import {MatchManager,validateResult} from './match.mjs';
+import {OpponentBrain,seededRandom,BOT_SETTINGS} from './opponent.mjs';
+import {BrooklynCrown,validateSettlement} from './tournament.mjs';
+import {ProfileStore,memoryStorage,COSMETICS} from './profile.mjs';
+import {LocalLeaderboard,weekStartUtc} from './leaderboard.mjs';
+import {RewardedAds} from './rewarded-ads.mjs';
+const eq=(a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error('Expected '+JSON.stringify(b)+' got '+JSON.stringify(a))};
+const yes=x=>{if(!x)throw Error('Expected truthy')};
+const reject=f=>{let ok=false;try{f()}catch{ok=true}if(!ok)throw Error('Expected rejection')};
+const mk=(matchId='m',players=['P','A'])=>new MatchManager({matchId,players});
+function win(matchId,players,winner,over=false){const m=new MatchManager({matchId,players,firstPossession:winner});let i=0;while(m.state.phase!=='finished'){m.basket({eventId:'b'+i,player:winner,points:i===5&&!over?1:2});i++;if(m.state.phase!=='finished')m.turnover({eventId:'t'+i,player:m.state.possession})}return m.result()}
+const entrants=[{id:'P',kind:'local-player'},...Array.from({length:7},(_,i)=>({id:'A'+i,kind:'ai'}))];
+const stamp=Date.UTC(2026,11,15,12);
+function crown(difficulty='Hard',placement='Champion',tid='C',at=stamp,es=entrants,playerId='P'){
+ const t=new BrooklynCrown({tournamentId:tid,entrants:es,difficulty,playerId});const results=[];
+ while(!t.state.champion){for(const m of t.readyMatches){let w=m.players[0];if(m.players.includes(playerId)){const lose=placement==='Quarterfinal'&&m.stage==='Quarterfinal'||placement==='Semifinal'&&m.stage==='Semifinal'||placement==='Runner-up'&&m.stage==='Final';w=lose?m.players.find(x=>x!==playerId):playerId}const r=win(m.id,m.players,w);t.record(r,at);results.push(r)}}return {t,results,settlement:t.settlement()}
+}
+const newProfile=(s=memoryStorage())=>new ProfileStore({storage:s,playerId:'P',displayName:'Player',countryCode:'TR'});
+function funded(){const p=newProfile(),c=crown();for(const r of c.results.filter(r=>r.players.includes('P')))p.recordMatch(r);p.recordTournament(c.settlement);return p}
+const o={hasBall:true,opponentHasBall:false,distanceToHoop:4,distanceToOpponent:1.5,openLane:.8,shotQuality:.4,opponentShot:0,looseBallDistance:2,shotClockMs:9000};
+export function runTests(){
+ const results=[],metrics={};const test=(name,f)=>{try{f();results.push({name,status:'pass'})}catch(e){results.push({name,status:'fail',error:String(e)})}};
+ test('M01 defaults',()=>{const s=mk().state;eq([s.remainingMs,s.shotClockMs,s.scores,s.possession],[180000,12000,[0,0],'P'])});
+ test('M02 one point resets possession clock',()=>{const m=mk();m.advance(1000);m.basket({eventId:'1',player:'P',points:1});eq([m.state.scores,m.state.possession,m.state.shotClockMs],[[1,0],'A',12000])});
+ test('M03 two points',()=>{const m=mk();m.basket({eventId:'1',player:'P',points:2});eq(m.state.scores,[2,0])});
+ test('M04 exact 11 wins',()=>{const r=win('m',['P','A'],'P');eq([r.scores,r.finishReason,r.winner],[[11,0],'TargetScore','P']);validateResult(r)});
+ test('M05 overshoot wins',()=>{eq(win('m',['P','A'],'P',true).scores,[12,0])});
+ test('M06 timeout leader wins',()=>{const m=mk();m.basket({eventId:'b',player:'P',points:1});m.advance(MATCH_MS);eq([m.result().finishReason,m.result().winner],['TimeExpired','P']);validateResult(m.result())});
+ test('M07 tied clock enters sudden death',()=>{const m=mk();m.advance(MATCH_MS);eq([m.state.phase,m.state.remainingMs,m.state.shotClockMs],['sudden-death',0,12000])});
+ test('M08 sudden death first basket wins',()=>{const m=mk();m.advance(MATCH_MS);m.basket({eventId:'b',player:m.state.possession,points:2});eq(m.result().finishReason,'SuddenDeath');validateResult(m.result())});
+ test('M09 sudden death shot clock',()=>{const m=mk();m.advance(MATCH_MS);const p=m.state.possession;m.advance(SHOT_MS);yes(p!==m.state.possession);eq(m.state.phase,'sudden-death')});
+ test('M10 shot clock expiry once',()=>{const m=mk();m.advance(12000);eq([m.state.possession,m.state.shotClockMs],['A',12000]);eq(m.events.filter(e=>e.type==='PossessionChanged').length,1)});
+ test('M11 multiple clock expirations',()=>{const m=mk();m.advance(25000);eq([m.state.possession,m.state.shotClockMs,m.state.remainingMs],['P',11000,155000])});
+ test('M12 exact regulation boundary priority',()=>{const m=mk();m.advance(180000);eq(m.events.filter(e=>e.type==='PossessionChanged').length,14);eq(m.events.at(-1).type,'SuddenDeathStarted')});
+ test('M13 duplicate basket harmless',()=>{const m=mk(),e={eventId:'b',player:'P',points:2};m.basket(e);const a=m.state;m.basket(e);eq(m.state,a)});
+ test('M14 conflicting basket rejected',()=>{const m=mk();m.basket({eventId:'b',player:'P',points:2});reject(()=>m.basket({eventId:'b',player:'P',points:1}))});
+ test('M15 invalid points or possession',()=>{const m=mk();reject(()=>m.basket({eventId:'b',player:'A',points:1}));reject(()=>m.basket({eventId:'c',player:'P',points:3}));eq(m.state.scores,[0,0])});
+ test('M16 turnover idempotency',()=>{const m=mk(),e={eventId:'t',player:'P',reason:'Steal'};m.turnover(e);m.turnover(e);eq(m.state.possession,'A')});
+ test('M17 final immutable',()=>{const m=mk();m.basket({eventId:'b',player:'P',points:1});m.advance(180000);const before=m.state;m.advance(50000);reject(()=>m.basket({eventId:'c',player:'A',points:2}));eq(m.state,before)});
+ test('M18 invalid inputs',()=>{reject(()=>mk('m',['P','P']));reject(()=>mk().advance(-1));reject(()=>mk().advance(.5));reject(()=>mk().result())});
+ test('M19 snapshot isolated',()=>{const m=mk();m.state.scores[0]=100;eq(m.state.scores,[0,0])});
+ test('M20 clock partition invariance',()=>{const a=mk(),b=mk();a.advance(52000);for(let i=0;i<52;i++)b.advance(1000);eq(a.state,b.state);eq(a.events,b.events)});
+ test('B01 delayed visible observation',()=>{const b=new OpponentBrain('Hard',{rng:()=>.5});eq(b.update(0,o),null);eq(b.update(149,{...o,shotQuality:1}),null);eq(b.update(250,{...o,shotQuality:1}).action,'Drive')});
+ test('B02 defense contest',()=>{const b=new OpponentBrain('Hard',{rng:()=>.5}),d={...o,hasBall:false,opponentHasBall:true,opponentShot:.9,distanceToOpponent:1};b.update(0,d);eq(b.update(250,d).action,'Contest')});
+ test('B03 loose ball',()=>{const b=new OpponentBrain('Medium',{rng:()=>.5}),d={...o,hasBall:false};b.update(0,d);eq(b.update(400,d).action,'ChaseLooseBall')});
+ test('B04 6000 seeded decisions',()=>{const counts=[];for(const l of ['Easy','Medium','Hard']){const b=new OpponentBrain(l,{rng:seededRandom(17)});let wrong=0,total=0;for(let i=0;i<2000;i++){b.update(i*1000,o);const d=b.update(i*1000+600,o);wrong+=Number(d.mistaken);total+=d.reactionMs;yes(d.reactionMs>=BOT_SETTINGS[l].min&&d.reactionMs<=BOT_SETTINGS[l].max);yes(!('score' in d)&&!('speedMultiplier' in d))}counts.push({level:l,n:2000,wrong,avgReactionMs:total/2000})}metrics.botDecisions=counts;yes(counts[0].wrong>counts[1].wrong&&counts[1].wrong>counts[2].wrong);yes(counts[0].avgReactionMs>counts[1].avgReactionMs&&counts[1].avgReactionMs>counts[2].avgReactionMs)});
+ test('B05 hidden input ignored',()=>{const a=new OpponentBrain('Hard',{rng:seededRandom(21)}),b=new OpponentBrain('Hard',{rng:seededRandom(21)});a.update(0,o);b.update(0,{...o,futureInput:'Shoot',score:999});eq(a.update(250,o),b.update(250,o))});
+ test('B06 invalid observation/clock/level',()=>{const b=new OpponentBrain('Hard');reject(()=>b.update(0,{...o,shotQuality:2}));b.update(10,o);reject(()=>b.update(9,o));reject(()=>new OpponentBrain('Impossible'))});
+ test('B07 stale ownership intent cancelled',()=>{const b=new OpponentBrain('Hard',{rng:()=>.5});b.update(0,o);const d={...o,hasBall:false,opponentHasBall:true};eq(b.update(250,d),null);eq(b.update(500,d).ownership,'defense')});
+ test('T01 8 entrants and 7 completed matches',()=>{const c=crown();eq(c.t.state.rounds.map(r=>r.length),[4,2,1]);eq(c.results.length,7);eq(c.settlement.placement,'Champion');eq(c.settlement.matchIds.length,3)});
+ test('T02 runner up',()=>{eq(crown('Hard','Runner-up').settlement.placement,'Runner-up')});
+ test('T03 early eliminations',()=>{eq(crown('Hard','Semifinal').settlement.placement,'Semifinal');eq(crown('Hard','Quarterfinal').settlement.placement,'Quarterfinal')});
+ test('T04 no invented AI results; round readiness',()=>{const t=new BrooklynCrown({tournamentId:'t',entrants,difficulty:'Hard',playerId:'P'});eq(t.readyMatches.length,4);reject(()=>t.settlement());reject(()=>t.record(win('t:1:0',['P','A1'],'P'),stamp));const m=t.readyMatches[0];t.record(win(m.id,m.players,'P'),stamp);eq(t.readyMatches.length,3)});
+ test('T05 invalid participants and duplicate entrant',()=>{const t=new BrooklynCrown({tournamentId:'t',entrants,difficulty:'Hard',playerId:'P'});reject(()=>t.record(win(t.readyMatches[0].id,['P','other'],'P'),stamp));reject(()=>new BrooklynCrown({tournamentId:'t',entrants:[...entrants.slice(0,7),entrants[0]],difficulty:'Hard',playerId:'P'}))});
+ test('T06 duplicate and conflicting result',()=>{const c=crown();const before=c.t.state;c.t.record(c.results[0],stamp);eq(c.t.state,before);reject(()=>c.t.record(win(c.results[0].matchId,c.results[0].players,'A0'),stamp))});
+ test('T07 difficulty and all placement rewards',()=>{for(const l of ['Easy','Medium','Hard'])for(const placement of Object.keys(REWARDS)){const s=crown(l,placement).settlement;eq(s.coins,REWARDS[placement][0]);eq(s.competitionPoints,l==='Hard'?REWARDS[placement][1]:0);validateSettlement(s)}});
+ test('T08 malformed settlement or unfinished result',()=>{const s=crown().settlement;reject(()=>validateSettlement({...s,coins:999}));reject(()=>validateResult(mk().state))});
+ test('P01 reload and isolated state',()=>{const storage=memoryStorage(),p=newProfile(storage);p.recordMatch(win('a',['P','A'],'P'));p.state.blazeCoins=999;const q=newProfile(storage);eq(q.state.stats.wins,1);eq(q.state.blazeCoins,0)});
+ test('P02 signed streaks',()=>{const p=newProfile();for(const [i,w] of ['P','P','A','A','P'].entries())p.recordMatch(win('m'+i,['P','A'],w));eq(p.state.stats,{wins:3,losses:2,streak:1,bestWinStreak:2,tournaments:0,championships:0})});
+ test('P03 duplicate match and conflicts',()=>{const p=newProfile(),r=win('m',['P','A'],'P');eq(p.recordMatch(r).applied,true);eq(p.recordMatch(r).applied,false);eq(p.state.stats.wins,1);reject(()=>p.recordMatch(win('m',['P','A'],'A')))});
+ test('P04 tournament once and stats',()=>{const p=funded(),s=crown().settlement;eq([p.state.blazeCoins,p.state.stats.championships,p.state.stats.tournaments,p.state.stats.wins],[150,1,1,3]);eq(p.recordTournament(s).applied,false);eq(p.state.blazeCoins,150)});
+ test('P05 settlement needs recorded matches',()=>{const p=newProfile();reject(()=>p.recordTournament(crown().settlement));eq(p.state.blazeCoins,0)});
+ test('P06 cosmetic inventory and funds',()=>{const p=funded();p.purchaseCosmetic('Shoes-Classic');eq(p.state.blazeCoins,70);eq(p.state.inventory,['Shoes-Classic']);eq(p.purchaseCosmetic('Shoes-Classic').applied,false);p.purchaseCosmetic('Jersey-Ocean');reject(()=>p.purchaseCosmetic('Headband-Blaze'));reject(()=>p.purchaseCosmetic('ShotBoost'));eq(p.state.blazeCoins,10)});
+ test('P07 corrupt storage not overwritten',()=>{const s=memoryStorage();s.setItem('blaze.profile.v1:P','{bad');reject(()=>newProfile(s));eq(s.getItem('blaze.profile.v1:P'),'{bad')});
+ test('P08 failed write does not create receipt',()=>{const s=memoryStorage(),p=newProfile(s),r=win('m',['P','A'],'P'),original=s.setItem;s.setItem=()=>{throw Error('quota')};reject(()=>p.recordMatch(r));s.setItem=original;eq(p.state.stats.wins,0);eq(p.recordMatch(r).applied,true)});
+ test('P09 forged placement rejected against match history',()=>{const p=newProfile(),c=crown('Hard','Runner-up');for(const r of c.results.filter(r=>r.players.includes('P')))p.recordMatch(r);reject(()=>p.recordTournament({...c.settlement,champion:'P',placement:'Champion',coins:150,competitionPoints:100}));eq(p.state.blazeCoins,0)});
+ const identity={kind:'local-player',playerId:'P',displayName:'Player',country:'TR'};
+ test('L01 only Hard and local-only label',()=>{const l=new LocalLeaderboard();eq(l.submit(crown('Medium').settlement,identity).accepted,false);eq(l.submit(crown().settlement,identity).accepted,true);const s=l.standings({nowMs:stamp});eq([s.verified,s.rows[0].points],[false,100]);yes(s.source.includes('not a live'))});
+ test('L02 Monday UTC and future exclusion',()=>{const l=new LocalLeaderboard();l.submit(crown('Hard','Champion','old',Date.UTC(2026,11,13,23,59)).settlement,identity);l.submit(crown('Hard','Champion','now',stamp).settlement,identity);l.submit(crown('Hard','Champion','future',stamp+1000).settlement,identity);eq(weekStartUtc(stamp),Date.UTC(2026,11,14));eq(l.standings({nowMs:stamp}).rows[0].points,100);eq(l.standings({nowMs:stamp,period:'AllTime'}).rows[0].points,200)});
+ test('L03 country filter',()=>{const l=new LocalLeaderboard();l.submit(crown().settlement,identity);eq(l.standings({scope:'Country',countryCode:'TR',nowMs:stamp}).rows.length,1);eq(l.standings({scope:'Country',countryCode:'US',nowMs:stamp}).rows.length,0);reject(()=>l.standings({scope:'Country'}))});
+ test('L04 fixtures excluded by default',()=>{const l=new LocalLeaderboard(),s=crown().settlement;l.submit(s,{...identity,kind:'test-fixture'});eq(l.standings({nowMs:stamp}).rows.length,0);eq(l.standings({nowMs:stamp,includeFixtures:true}).rows[0].kind,'test-fixture')});
+ test('L05 idempotency and serialization',()=>{const l=new LocalLeaderboard(),s=crown().settlement;l.submit(s,identity);eq(l.submit(s,identity).reason,'Duplicate');reject(()=>l.submit(s,{...identity,country:'US'}));const r=new LocalLeaderboard(l.export());eq(r.standings({nowMs:stamp}),l.standings({nowMs:stamp}))});
+ test('L06 ties share rank',()=>{const l=new LocalLeaderboard();l.submit(crown().settlement,identity);const es=entrants.map(e=>e.id==='P'?{...e,id:'Q'}:e),s=crown('Hard','Champion','fixture',stamp,es,'Q').settlement;l.submit(s,{kind:'test-fixture',playerId:'Q',displayName:'TEST Q',country:'TR'});eq(l.standings({nowMs:stamp,includeFixtures:true}).rows.map(x=>x.rank),[1,1])});
+ test('L07 AI and wrong identity rejected',()=>{const l=new LocalLeaderboard(),s=crown().settlement;reject(()=>l.submit(s,{...identity,kind:'ai'}));reject(()=>l.submit(s,{...identity,playerId:'Z'}))});
+ test('A01 completion grants coins once',()=>{const p=newProfile(),a=new RewardedAds(p);a.begin('ad');eq(p.state.blazeCoins,0);eq(a.completeTest('ad').applied,true);eq(a.completeTest('ad').applied,false);eq(p.state.blazeCoins,20);eq(p.state.stats.wins,0)});
+ test('A02 cancelled/unknown attempt no grant',()=>{const p=newProfile(),a=new RewardedAds(p);a.begin('ad');a.cancel('ad');reject(()=>a.completeTest('ad'));reject(()=>a.completeTest('unknown'));eq(p.state.blazeCoins,0)});
+ test('A03 duplicate across restart',()=>{const s=memoryStorage(),p=newProfile(s),a=new RewardedAds(p);a.begin('ad');a.completeTest('ad');const b=new RewardedAds(newProfile(s));b.begin('ad');eq(b.completeTest('ad').applied,false);eq(p.state.blazeCoins,20)});
+ test('A04 no live SDK grant',()=>{const p=newProfile();reject(()=>p.creditAdReceipt({attemptId:'live',placement:'PostMatchCosmetic',mode:'live'}));eq(p.state.blazeCoins,0)});
+ test('A05 no competitive power',()=>{const p=newProfile(),a=new RewardedAds(p);a.begin('ad');eq(a.completeTest('ad').reward,{currency:'Blaze Coins',amount:20,use:'cosmetic-only'});eq([MATCH_MS,SHOT_MS,TARGET],[180000,12000,11]);eq(Object.keys(COSMETICS).length,4)});
+ return {passed:results.filter(x=>x.status==='pass').length,failed:results.filter(x=>x.status==='fail').length,metrics,results};
+}
