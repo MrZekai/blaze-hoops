@@ -16,16 +16,20 @@ jobs:
       - name: Install pinned free tools
         run: |
           set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          if [ ! -s Arcade2/assets/P01.glb ]; then
           curl -fL --retry 1 --max-time 180 https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz -o /tmp/blender.tar.xz
           tar -xJf /tmp/blender.tar.xz -C /tmp
           curl -fL --retry 1 --max-time 90 https://extensions.blender.org/download/sha256:4f0a879d64a39bf646fbf5f53601ac678855da329d650617dca5737548239a87/add-on-mpfb-v2.0.17.zip -o /tmp/mpfb.zip
           echo '4f0a879d64a39bf646fbf5f53601ac678855da329d650617dca5737548239a87  /tmp/mpfb.zip' | sha256sum -c -
           /tmp/blender-4.5.3-linux-x64/blender --background --command extension install-file -r user_default --enable /tmp/mpfb.zip
+          fi
           npm install --no-audit --no-fund three@0.187.0 esbuild playwright
           npx playwright install chromium --with-deps
           mkdir -p Arcade2/dist
           cp node_modules/three/LICENSE Arcade2/assets/three-LICENSE.txt
       - name: Build and verify rigged model
+        if: hashFiles('Arcade2/assets/P01.glb') == ''
         run: /tmp/blender-4.5.3-linux-x64/blender --background --python-exit-code 1 --python Arcade2/tools/blender/build_character.py
       - name: Render real WebGL motion proof
         run: |
@@ -33,6 +37,8 @@ jobs:
           npx esbuild Arcade2/src/motion.js --bundle --format=esm --outfile=Arcade2/dist/app.js
           python3 -m http.server 8080 >/tmp/blaze-http.log 2>&1 &
           node Arcade2/tools/capture.mjs
+          cp /tmp/blaze-frames/016.png Arcade2/evidence/Jumpshot.png
+          cp /tmp/blaze-frames/113.png Arcade2/evidence/Dunk.png
           ffmpeg -y -loglevel error -framerate 30 -i /tmp/blaze-frames/%03d.png -c:v libx264 -pix_fmt yuv420p -crf 24 Arcade2/evidence/G1-motion.mp4
           ffmpeg -y -loglevel error -i Arcade2/evidence/G1-motion.mp4 -vf "fps=2,scale=427:240,tile=4x3" -frames:v 1 Arcade2/evidence/G1-sheet.jpg
       - name: Commit evidence (not a visual acceptance)
