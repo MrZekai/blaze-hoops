@@ -1,0 +1,68 @@
+name: Gameplay V3 verification
+on:
+  push:
+    branches: ['v0.2/gameplay-v3']
+permissions:
+  contents: read
+jobs:
+  verify-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Protected paths and unchanged regression tests
+        run: |
+          mkdir -p v3-output
+          base=996ed65c2b023d043e06b1bf1093783b3457eaee
+          git diff --stat "$base"..HEAD -- Arcade2/environment Arcade2/assets Arcade2/g1r Arcade2/brooklyn | tee v3-output/protected-diff.txt
+          git diff --exit-code "$base"..HEAD -- Arcade2/environment Arcade2/assets Arcade2/g1r Arcade2/brooklyn
+          git diff --stat "$base"..HEAD -- Arcade2/gameplay-integration/athletes.mjs | tee v3-output/athletes-diff.txt
+          git diff --exit-code "$base"..HEAD -- Arcade2/gameplay-integration/athletes.mjs
+          git diff --stat "$base"..HEAD -- Arcade2/gameplay-integration/camera.mjs | tee v3-output/camera-diff.txt
+          git diff --exit-code "$base"..HEAD -- Arcade2/gameplay-integration/camera.mjs
+          git diff --exit-code "$base"..HEAD -- Arcade2/gameplay-systems/tests.mjs Arcade2/gameplay-integration/duel.test.mjs Arcade2/gameplay-integration/career.test.mjs
+          git diff --stat "$base"..HEAD | tee v3-output/diff-stat.txt
+      - name: Run existing 74 V2 cases
+        run: |
+          node Arcade2/gameplay-systems/run-tests.mjs > v3-output/v2.json
+          node -e "const r=require('./v3-output/v2.json'); console.log(JSON.stringify({passed:r.passed,failed:r.failed}));"
+      - name: Run existing 13 integration and V3 tests
+        run: |
+          set -o pipefail
+          node --test Arcade2/gameplay-integration/duel.test.mjs Arcade2/gameplay-integration/career.test.mjs Arcade2/gameplay-integration/v3.test.mjs | tee v3-output/integration.tap
+      - name: Package actual standalone WebGL HTML
+        if: always()
+        run: python Arcade2/gameplay-integration/build.py v3-output/Blaze_Hoops_Brooklyn_V3.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Blaze-Hoops-V3-HTML-and-regression
+          path: v3-output
+          retention-days: 7
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        difficulty: [Easy, Medium, Hard]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 100 physical matches per difficulty
+        run: |
+          set -o pipefail
+          node Arcade2/gameplay-integration/v3-benchmark.mjs 100 ${{ matrix.difficulty }} | tee benchmark.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: V3-benchmark-${{ matrix.difficulty }}
+          path: benchmark.json
+          retention-days: 7
