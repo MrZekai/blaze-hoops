@@ -1,0 +1,83 @@
+name: G1 MPFB one-shot base validation
+on:
+  push:
+    branches: ['g1/mpfb-zero-cost']
+    paths: ['.github/workflows/g1-mpfb.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  base:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/g1/mpfb-zero-cost'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install official free tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 1 --max-time 180 https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          tar -xJf /tmp/blender.tar.xz -C /tmp
+          curl --fail --location --retry 1 --max-time 90 https://extensions.blender.org/download/sha256:4f0a879d64a39bf646fbf5f53601ac678855da329d650617dca5737548239a87/add-on-mpfb-v2.0.17.zip -o /tmp/mpfb.zip
+          echo '4f0a879d64a39bf646fbf5f53601ac678855da329d650617dca5737548239a87  /tmp/mpfb.zip' | sha256sum -c -
+          /tmp/blender-4.5.3-linux-x64/blender --background --command extension install-file -r user_default --enable /tmp/mpfb.zip
+      - name: Generate actual MPFB technical base and validate rig
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat >/tmp/blaze-base.py <<'PY'
+          import bpy, importlib, json, pathlib, sys
+          bpy.ops.object.select_all(action='SELECT')
+          bpy.ops.object.delete(use_global=False)
+          bpy.ops.preferences.addon_enable(module='bl_ext.user_default.mpfb')
+          modules = [n for n in sys.modules if n.endswith('mpfb.services.humanservice')]
+          assert modules, 'MPFB service not loaded'
+          service = importlib.import_module(modules[0]).HumanService
+          mesh = service.create_human()
+          assert mesh.type == 'MESH' and len(mesh.data.vertices) > 0
+          mesh.name = 'P01_TechnicalBase'
+          rig = service.add_builtin_rig(mesh, 'game_engine')
+          assert rig.type == 'ARMATURE' and len(rig.data.bones) > 0
+          assert any(m.type == 'ARMATURE' and m.object == rig for m in mesh.modifiers), 'Missing binding'
+          mesh.data.calc_loop_triangles()
+          report = {
+              'stage': 'technical base only; not visual approval',
+              'blender': bpy.app.version_string,
+              'mpfb': '2.0.17',
+              'rig': 'game_engine',
+              'vertices_including_helpers': len(mesh.data.vertices),
+              'triangles_including_helpers': len(mesh.data.loop_triangles),
+              'bones': len(rig.data.bones),
+              'vertex_groups': len(mesh.vertex_groups),
+              'uv_layers': len(mesh.data.uv_layers),
+              'armature_binding': True,
+              'mobile_budget_verified': False,
+              'deformation_verified': False,
+              'styling_verified': False,
+          }
+          output = pathlib.Path('Art/Blender/P01_BaseTechnical_v01.blend').resolve()
+          output.parent.mkdir(parents=True, exist_ok=True)
+          bpy.ops.wm.save_as_mainfile(filepath=str(output), compress=True)
+          evidence = pathlib.Path('Evidence/G1-P01-base-technical.json')
+          evidence.parent.mkdir(parents=True, exist_ok=True)
+          evidence.write_text(json.dumps(report, indent=2)+'\n')
+          print(json.dumps(report, indent=2))
+          PY
+          /tmp/blender-4.5.3-linux-x64/blender --background --python-exit-code 1 --python /tmp/blaze-base.py
+          test -s Art/Blender/P01_BaseTechnical_v01.blend
+          test -s Evidence/G1-P01-base-technical.json
+          test "$(stat -c%s Art/Blender/P01_BaseTechnical_v01.blend)" -lt 25000000
+      - name: Save only technical outputs in existing public Git repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "blaze-hoops-validation[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Art/Blender/P01_BaseTechnical_v01.blend Evidence/G1-P01-base-technical.json
+          git commit -m "Save MPFB technical base and measured rig evidence"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push origin HEAD:refs/heads/g1/mpfb-zero-cost
