@@ -1,0 +1,33 @@
+name: Brooklyn CC0 asphalt
+on:
+  push:
+    branches: ['v0.2/brooklyn-underground']
+    paths: ['.github/workflows/brooklyn-paving.yml']
+permissions:
+  contents: write
+jobs:
+  paving:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch Poly Haven Worn Asphalt 1K under CC0
+        working-directory: Arcade2/brooklyn/art
+        run: |
+          set -eu
+          base=https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_asphalt
+          for channel in diff nor_gl; do
+            f=worn_asphalt_${channel}_1k.jpg
+            curl -fsSL --max-filesize 1800000 --retry 1 "$base/$f" -o "$f"
+            file "$f" | grep 'JPEG image'
+          done
+          sha256sum worn_asphalt_*_1k.jpg > paving.sha256
+          git config user.name "blaze-hoops-validation[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f worn_asphalt_*_1k.jpg paving.sha256
+          if ! git diff --cached --quiet; then
+            git commit -m "Pin Poly Haven Worn Asphalt CC0 map pair and hashes"
+            git push origin HEAD:refs/heads/v0.2/brooklyn-underground
+          fi
+
