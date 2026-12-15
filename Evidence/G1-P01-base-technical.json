@@ -1,0 +1,15 @@
+{
+  "stage": "technical base only; not visual approval",
+  "blender": "4.5.3 LTS",
+  "mpfb": "2.0.17",
+  "rig": "game_engine",
+  "vertices_including_helpers": 19158,
+  "triangles_including_helpers": 36972,
+  "bones": 53,
+  "vertex_groups": 204,
+  "uv_layers": 1,
+  "armature_binding": true,
+  "mobile_budget_verified": false,
+  "deformation_verified": false,
+  "styling_verified": false
+}
