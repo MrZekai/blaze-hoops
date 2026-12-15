@@ -1,0 +1,37 @@
+name: Build Blaze Hoops arcade Android test APK
+on:
+  push:
+    branches: ['feature/arcade-2d']
+    paths: ['.github/workflows/arcade-android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/feature/arcade-2d'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" || ! -x "$ANDROID_HOME/build-tools/35.0.0/aapt2" ]]; then
+            sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          fi
+      - name: Compile and verify APK
+        run: bash Arcade/android/build.sh
+      - name: Save verified test APK to project branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p Arcade/Builds
+          cp Arcade/build-android/Blaze_Hoops_v0.1_debug.apk Arcade/Builds/
+          test "$(stat -c%s Arcade/Builds/Blaze_Hoops_v0.1_debug.apk)" -lt 10000000
+          sha256sum Arcade/Builds/Blaze_Hoops_v0.1_debug.apk > Arcade/Builds/SHA256SUMS.txt
+          git config user.name "blaze-hoops-build[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f Arcade/Builds/Blaze_Hoops_v0.1_debug.apk Arcade/Builds/SHA256SUMS.txt
+          git commit -m "Add signed Android test APK v0.1"
+          git push origin HEAD:refs/heads/feature/arcade-2d
