@@ -3,7 +3,7 @@ import {V3} from '../gameplay-systems/v3-config.mjs';
 import {V4} from '../gameplay-systems/v4-config.mjs';
 // V4 rival profiles change decision parameters only: no speed, accuracy, reach or physics edge.
 export function profilePolicy(level,profile='All-Rounder'){
- const base=V3.tactics[level],m=V4.profiles[profile];if(!base)throw Error('Invalid difficulty');if(!m)throw Error('Unknown rival profile');
+ const base={...V3.tactics[level],...V4.cpu[level]},m=V4.profiles[profile];if(!base)throw Error('Invalid difficulty');if(!m)throw Error('Unknown rival profile');
  return Object.freeze({...base,profile,drive:Math.min(.98,base.drive*(m.drive??1)),mid:Math.min(.6,base.mid*(m.mid??1)),outside:Math.min(.9,base.outside*(m.outside??1)),finishRange:Math.min(3.1,base.finishRange+(m.finishRange??0)),guardGap:base.guardGap*(m.guardGap??1),stealBias:m.stealBias??1,contestBias:m.contestBias??1});
 }
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -35,19 +35,19 @@ export class CourtBrain{
   const mistaken=r()<this.#cfg.errorRate;
   let action;
   if(o.hasBall){
-   const distance=o.distanceToHoop,remaining=Math.min(o.shotClockMs,o.remainingMs??Infinity),late=remaining<=3400;
+   const distance=o.distanceToHoop,remaining=Math.min(o.shotClockMs,o.remainingMs??Infinity),late=remaining<=(p.attackMs??3400);
    const legal=canCpuShoot({distance,outside:o.outside,backcourt:o.backcourt,shotClockMs:o.shotClockMs,remainingMs:o.remainingMs});
    if(o.clearRequired)action='Clear';
    else if(distance<=p.finishRange)action='Finish';
    else if(legal&&late)action=distance<=V3.closeRange?'Finish':'Shoot';
    else if(legal&&distance<=V3.closeRange&&o.openLane>.32)action='Finish';
    else if(legal&&!o.outside&&r()<p.mid*(mistaken?1.8:1)&&o.shotQuality>.36)action='Shoot';
-   else if(legal&&o.outside&&distance<7.1&&r()<p.outside*(mistaken?1.5:1)&&o.openLane>(this.level==='Hard'?.35:.23))action='Shoot';
+   else if(legal&&o.outside&&distance<7.1&&r()<p.outside*(mistaken?1.5:1)&&(o.shotOpen??o.openLane>(this.level==='Hard'?.35:.23)))action='Shoot';
    else if(o.openLane<.58||mistaken||r()>p.drive)action='Crossover';
    else action='Drive';
   }else if(o.opponentHasBall){
    if((o.opponentShot>(o.opponentOnFire?.45:.60)||o.opponentDistanceToHoop<Math.max(p.anticipate??0,this.defenseHint==='Drive'?2.8:0)&&o.opponentSpeed>1.3)&&o.distanceToOpponent<(this.defenseHint==='Shooter'?2.15:1.75)*p.contestBias)action=mistaken?'Recover':'Contest';
-   else if(o.distanceToOpponent<.75*p.stealBias&&o.opponentShot<.2)action=mistaken?'Guard':'Steal';
+   else if(o.distanceToOpponent<(p.stealRange??.75)*p.stealBias&&o.opponentShot<.2)action=mistaken?'Guard':'Steal';
    else action=mistaken?'Recover':'Guard';
   }else action='ChaseLooseBall';
   this.#pending={action,ownership,mistaken,reactionMs,observedAtMs:now,executeAtMs:now+reactionMs};return null;

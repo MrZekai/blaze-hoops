@@ -7,14 +7,21 @@ export const V4=freeze({
  locks:{block:.55,blockCool:.45,board:.55,boardCool:.45,stealCool:.60,stealMissSlowS:.5,stealMissSpeed:.6,finish:.85,crossCool:.47},
  facing:{carrierSpeed:2,carrierHoopDistance:3,defenderSpeed:2.5,defenderGap:3},
  shot:{
-  greenHalfS:.065,minGreenHalfS:.022,pressureShrink:.6,distanceShrinkPerM:.05,distanceShrinkFromM:5.25,
-  pressureRadius:.8,jumpPressureRadius:1.2,contestJumpRadius:1.0,contestJumpSpread:.06,pressureSpread:.17
+  setPointY:2.24,offGreenGain:3.5,greenHalfS:.065,minGreenHalfS:.026,pressureShrink:.45,distanceShrinkPerM:.05,distanceShrinkFromM:5.25,
+  pressureRadius:.8,jumpPressureRadius:1.2,contestJumpRadius:1.0,contestJumpSpread:.05,pressureSpread:.11
  },
- steal:{windupS:.28,activeS:.09,endS:.50,reach:.30,shieldLateral:.15},
+ steal:{windupS:.28,activeS:.09,endS:.50,reach:.38,arm:.80,handLow:.25,shieldLateral:.15},
  rebound:{boardRadius:1.30,groundRadius:.78,predictMaxS:3,catchHeight:1.9},
  boxOut:{radius:.9,contact:1.15,push:1.4},
- block:{hitstopMs:80},
- half:{checkX:2.0,defenderX:3.95,halfLine:-.3,minX:.32,clearX:1.25},
+ block:{hitstopMs:80,reach:.18,minBallY:2.25,gatherFrom:.36,loadS:.06,arm:.30,under:.02,finishFrom:.2,finishMinY:1.8,finishReach:.20,finishUnderRim:.75},
+ half:{checkX:2.0,defenderX:2.75,halfLine:-.3,minX:.32,clearX:1.25},
+ // Per-difficulty CPU decision tuning on top of V3.tactics (release timing skill, spacing,
+ // willingness to take a contested shot). Identical physics and rules for both sides.
+ cpu:{
+  Easy:{outside:.35,aimError:.11,guardGap:.80,contestedShot:.75,pumpFake:.1,attackMs:5000,stealRange:.85},
+  Medium:{outside:.45,aimError:.075,guardGap:.66,contestedShot:.45,pumpFake:.35,attackMs:5500,stealRange:.95},
+  Hard:{outside:.5,aimError:.05,guardGap:.58,contestedShot:.3,pumpFake:.6,attackMs:6000,stealRange:1.0}
+ },
  profiles:{
   'All-Rounder':{},
   Shooter:{outside:1.65,mid:1.6,drive:.86,contestBias:1,stealBias:.9},

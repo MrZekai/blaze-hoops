@@ -6,7 +6,7 @@ import {broadcast} from './camera.mjs'
 import {makeSound} from './audio.mjs'
 import {loadControls,saveControls,stickVector} from './settings.mjs'
 import {AdHub,NoAds} from './ads-adapter.mjs'
-import {createProgress} from './progress-v4.mjs'
+import {createProgress,rematchBonus} from './progress-v4.mjs'
 import {V4,rivalOf} from '../gameplay-systems/v4-config.mjs'
 import {CONFIG,COSMETICS,memoryStorage,difficultyRecommendation} from '../gameplay-systems/index.mjs'
 
@@ -74,6 +74,8 @@ function selectDifficulty(next){
  for(const btn of $('difficulty').children)btn.classList.toggle('selected',btn.textContent===level)
 }
 function outfit(){
+ const inv=career.profile.state.inventory,trials=progress.trialItems()
+ gear=gear.filter(id=>inv.includes(id)||trials.includes(id))
  actors.players[0].equip(gear)
  $('bank').textContent=career.profile.state.blazeCoins
 }
@@ -116,7 +118,7 @@ function homeCards(){
  $('repPts').textContent=s.rep;$('repTitle').textContent=t.title
  const rival=progress.quickRival(),r=rivalOf(rival)
  $('rival').hidden=false
- $('rival').innerHTML=s.rematch?'<span class="small hot">Rematch waiting</span><br><b>'+r.tag+'</b> · '+r.profile+' beat you last time. Win for +'+V4.rep.rematchBonus+' bonus Rep.'
+ $('rival').innerHTML=s.rematch?'<span class="small hot">Rematch waiting</span><br><b>'+r.tag+'</b> · '+r.profile+' beat you last time. Win on '+level+' for +'+rematchBonus(level)+' bonus Rep.'
   :'<span class="small hot">Next rival</span><br><b>'+r.tag+'</b> · '+r.profile+' · Win to unlock '+(s.signatures.includes(r.signature)?'Rep':r.item)
  $('defense').hidden=!progress.defenseDue()
 }
@@ -302,7 +304,7 @@ function controls(){
  $('quick').onclick=()=>start(false);$('crown').onclick=bracket
  $('help').onclick=()=>instructions(home);$('defense').onclick=()=>start(false,'defense');$('records').onclick=records;$('profile').onclick=locker
  $('pause').onclick=pause;$('mute').onclick=toggleMute
- for(const b of $('difficulty').children)b.onclick=()=>{selectDifficulty(b.textContent);store.setItem('bh.level',level)}
+ for(const b of $('difficulty').children)b.onclick=()=>{selectDifficulty(b.textContent);store.setItem('bh.level',level);if(mode==='home')homeCards()}
  addEventListener('pointerdown',e=>{audio.unlock();if(e.target.closest('button:not(.act)'))audio.play({type:'UI'})},true)
  const buttonMap={Space:'shot',KeyC:'cross',KeyX:'finish'}
  addEventListener('keydown',e=>{

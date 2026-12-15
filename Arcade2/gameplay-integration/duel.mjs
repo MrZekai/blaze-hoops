@@ -95,7 +95,7 @@ export class Duel{
  }
  take(a){
   this.shot=null
-  a.securedAt=this.time
+  a.securedAt=this.time;a.faked=false
   this.ball=this.court.release(at(a,.46*a.side,.88,.34),[0,-3.46,0],0)
   for(const p of this.players){p.brain?.reset();p.plan=null;p.cmd=empty}
  }
@@ -136,6 +136,8 @@ export class Duel{
    openLane:exposed?lane*.49:lane,shotQuality:sat((8.5-dist)/5)*(.16+.84*lane),
    // A pump fake looks exactly like the start of a shot. CPU sees only that visible motion.
    opponentShot:shooting?sat(d.act.t*5+.42):d.act?.gather?1:0,
+   // V4: the same OPEN/CONTESTED read the human gets on the HUD.
+   shotOpen:has?pressure(a,d).state==='open':undefined,
    looseBallDistance:length(a.x-p[0],a.z-p[2]),shotClockMs:this.state.shotClockMs,
    remainingMs:this.state.phase==='regulation'?this.state.remainingMs:null,backcourt:a.x*a.dir<=0,outside,clearRequired:this.state.clearRequired===a.id,opponentOnFire:this.state.onFire[d.i],opponentDistanceToHoop:hoopDistance(d),opponentSpeed:length(d.vx,d.vz)}}
  }
@@ -151,8 +153,13 @@ export class Duel{
    if(has&&!clearing&&!a.act&&['Shoot','Finish'].includes(action)){
     // Revalidate at execution, not just at observation. Both players share physical release.
     if(dist<=policy.finishRange||(action==='Finish'&&dist<=3.1))this.finish(a)
-    else if(canCpuShoot({distance:dist,outside,backcourt:observation.backcourt,shotClockMs:observation.shotClockMs,remainingMs:observation.remainingMs})){
-     this.charge(a,meter+(this.rand()+this.rand()-1)*policy.aimError+(mistaken?policy.aimError*.55:0))
+    else if(canCpuShoot({distance:dist,outside,backcourt:observation.backcourt,shotClockMs:observation.shotClockMs,remainingMs:observation.remainingMs})
+     // Same visible ShotContext the human sees: better CPUs pass on contested looks unless the clock is short.
+     &&(this.shotContext(a,d).state==='open'||Math.min(observation.shotClockMs,observation.remainingMs??Infinity)<=3400||this.rand()<(policy.contestedShot??1))){
+     // A close defender may get a pump fake first (same 0.20 s tap rule as the human).
+     const fake=sep<1.6&&!a.faked&&this.rand()<(policy.pumpFake??0)
+     if(fake){this.charge(a,null);a.plan.pump=true;a.faked=true}
+     else this.charge(a,meter+(this.rand()+this.rand()-1)*policy.aimError+(mistaken?policy.aimError*.55:0))
     }else a.plan.action='Drive'
    }else if(has&&action==='Crossover'){
     if(exposed||lane<.72)this.cross(a)
@@ -163,13 +170,25 @@ export class Duel{
   }
   const plan=a.plan
   if(!plan)return empty
+  if(plan.pump===true&&a.act?.kind==='shot'&&a.act.t>=.08&&!a.act.released){this.pump(a);plan.pump='wait';plan.waitFrom=this.time}
+  if(plan.pump==='wait'&&!a.act){
+   // After the fake: shoot once the defender has left the floor and landed, or attack the rim.
+   const bit=d.act?.kind==='block',landed=!d.act&&d.cool>0
+   if(landed||!bit&&this.time-plan.waitFrom>.55){plan.pump=null
+    if(landed)this.charge(a,meter+(this.rand()+this.rand()-1)*policy.aimError);else plan.action='Drive'}
+   else return empty
+  }
   let tx,tz
   if(this.shot){
    tx=p[0];tz=p[2]
-   const target=this.shot.target
-   // Chase the predicted drop point (same ReboundTarget the human sees), then the ball.
-   if(this.shot.loose&&target&&length(a.x-p[0],a.z-p[2])>1.5){tx=target.x;tz=target.z}
-   if(this.shot.loose&&gap(a,{x:p[0],z:p[2]})<V4.rebound.boardRadius-.05&&p[1]>1.45&&p[1]<2.52)this.defend(a,'board')
+   const target=this.shot.target,s0=this.shot.a,hx=s0.dir*8
+   if(!this.shot.loose){
+    // Ball in the air: hold rebounding position ~1.7 m in front of the rim, on the shooter's side.
+    const [u,v]=vec(s0.x-hx,s0.z);tx=hx+u*1.7;tz=v*1.7
+   }
+   // Then the predicted drop point (same ReboundTarget the human sees), then the ball itself.
+   else if(target&&length(a.x-target.x,a.z-target.z)>.35&&length(a.x-p[0],a.z-p[2])>.9){tx=target.x;tz=target.z}
+   if(this.shot.loose&&gap(a,{x:p[0],z:p[2]})<V4.rebound.boardRadius-.05&&p[1]>1.2&&p[1]<2.9&&this.ball.v[1]<.5)this.defend(a,'board')
   }else if(has){
    if(clearing){tx=this.half?V4.half.clearX:a.dir*8;tz=this.half?a.z*.6:0}
    else if(plan.action==='Hold')return empty
@@ -192,7 +211,7 @@ export class Duel{
  defend(a,kind){
   if(a.act||a.cool>0)return false
   const L=V4.locks
-  begin(a,kind);a.cool=kind==='steal'?L.stealCool:kind==='board'?L.boardCool:L.blockCool
+  begin(a,kind);a.cool=kind==='steal'?L.stealCool:kind==='board'?L.boardCool:0
   if(kind==='steal'){
    a.act.swipe=vec(this.ball.p[0]-a.x,this.ball.p[2]-a.z)
    const victim=this.players[1-a.i]
@@ -282,7 +301,7 @@ export class Duel{
   }else{
    let speed=kind==='shot'||kind==='pump'?.28:kind==='steal'?2.8:kind==='block'||kind==='board'?2.35:a.cross>0?6.6:5.1
    if(a.slow>0)speed*=L.stealMissSpeed
-   if(kind==='steal'){const S=V4.steal;move(a,act.swipe[0],act.swipe[1],t<S.windupS?.7:t<S.windupS+S.activeS?2.45:.26,DT)}
+   if(kind==='steal'){const S=V4.steal;if(t>=S.windupS&&t<S.windupS+S.activeS)act.swipe=vec(this.ball.p[0]-a.x,this.ball.p[2]-a.z);move(a,act.swipe[0],act.swipe[1],t<S.windupS?1.6:t<S.windupS+S.activeS?3.2:.26,DT)}
    else move(a,cmd.x||0,cmd.z||0,speed,DT)
    a.walk+=length(a.vx,a.vz)*DT/2.63
    if(Math.floor(old*2)!==Math.floor(a.walk*2))this.emit({type:'Step',speed:length(a.vx,a.vz)})
@@ -302,9 +321,10 @@ export class Duel{
     a.jump=0
     if(t-act.pumpAt>=V4.input.pumpFakeRecoverS)a.act=null
    }else if(kind==='block'||kind==='board'){
-    const dur=kind==='block'?L.block:L.board,c=dur*.47
-    a.jump=.65*Math.max(0,1-((t-c)/(dur*.53))**2)
-    if(t>dur)a.act=null
+    // Takeoff from the floor after a short load: no instant reach on the first frame.
+    const dur=kind==='block'?L.block:L.board,u=sat((t-V4.block.loadS)/(dur-V4.block.loadS))
+    a.jump=.65*4*u*(1-u)
+    if(t>dur){a.act=null;if(kind==='block')a.cool=L.blockCool}
    }else{
     a.jump=0
     if(kind==='steal'&&t>V4.steal.endS){if(!act.hit)a.slow=L.stealMissSlowS;a.act=null}
@@ -328,7 +348,8 @@ export class Duel{
    const half=ctx?(ctx.greenWidth/2):0,green=!lay&&Math.abs(err)<=half+1e-9
    // Every release inside the green is the same accuracy class; both edges are symmetric.
    const off=green?0:Math.sign(err)*(Math.abs(err)-half)
-   const timingError=lay?0:clamp(off,-.38,.38)*(.84+dist*.064)
+   // Outside the green the miss grows quickly (offGreenGain); inside it there is no timing error.
+   const timingError=lay?0:clamp(off*S.offGreenGain,-.38,.38)*(.84+dist*.064)
    const longitudinal=timingError+noise()*spread*1.8
    const lateral=noise()*spread+timingError*.23
    if(lay||length(h.x-p[0],p[2])<.31){
@@ -362,11 +383,17 @@ export class Duel{
    const c=frame(this.court.h[a.i]).center
    end=[c[0]-.028*a.fx,3.277,c[2]-.028*a.fz]
   }else if(k==='lay')end=at(a,-.135,2.77,.33)
-  else end=at(a,-.092,2.025+a.jump,.321)
+  // V4: release point above the forehead (was chin height), as in a real jumper.
+  else end=at(a,-.092,V4.shot.setPointY+a.jump,.30)
   let center=at(a,a.side*.16,1.08+Math.min(t,.17)*.72,.44)
   this.ball.p=mix(mix(act.start,center,sat(t/.15)),end,rise)
   if(k==='shot')this.publishContext(a)
-  if(d.act?.kind==='block'&&t>.18&&this.ball.p[1]>1.45&&length(...this.ball.p.map((x,i)=>x-this.reach(d)[i]))<.252){this.release(a,d,true);return}
+  // A gather block needs the hand at or above the ball, within reach, while the ball is high.
+  const hand=d.act?.kind==='block'?this.reach(d):null
+  const B=V4.block,jumper=k==='shot'
+  // Jumpers: only near the set point with the hand above the ball. Finishes (layup/dunk)
+  // can be met on the way up by a hand within reach, as a rim protector would.
+  if(hand&&(jumper?t>B.gatherFrom&&this.ball.p[1]>B.minBallY&&hand[1]>=this.ball.p[1]-B.under:t>B.finishFrom&&this.ball.p[1]>B.finishMinY&&hoopDistance(d)>=B.finishUnderRim&&hoopDistance(d)<hoopDistance(a)+.1)&&length(...this.ball.p.map((x,i)=>x-hand[i]))<(jumper?B.reach:B.finishReach)){this.release(a,d,true);return}
   if(k==='shot'&&act.auto===null&&t>=.82)act.auto=.82
   if(k==='shot'?act.auto!==null&&t>=Math.max(.36,act.auto):t>=.54)this.release(a,d)
  }
@@ -391,8 +418,8 @@ export class Duel{
  reach(a){
   const p=this.ball.p
   const [x,z]=vec(p[0]-a.x,p[2]-a.z)
-  if(a.act?.kind==='steal')return [a.x+a.act.swipe[0]*.63,clamp(p[1],.68,1.45),a.z+a.act.swipe[1]*.63]
-  return [a.x+x*.42,2.04+a.jump,a.z+z*.42]
+  if(a.act?.kind==='steal')return [a.x+a.act.swipe[0]*V4.steal.arm,clamp(p[1],V4.steal.handLow,1.45),a.z+a.act.swipe[1]*V4.steal.arm]
+  return [a.x+x*V4.block.arm,2.04+a.jump,a.z+z*V4.block.arm]
  }
  // Physics look-ahead on a copy of the live ball: where it comes down to a catchable height.
  predict(){
@@ -427,7 +454,7 @@ export class Duel{
   const d=this.players[1-s.a.i]
   if(!s.loose&&d.act?.kind==='block'&&b.v[1]>0&&b.time<.38){
    const hand=this.reach(d)
-   if(length(...b.p.map((x,i)=>x-hand[i]))<.252){
+   if(hand[1]>=b.p[1]-V4.block.under&&b.p[1]>V4.block.minBallY&&length(...b.p.map((x,i)=>x-hand[i]))<V4.block.reach){
     b.v=[-s.a.fx*2.4,-2.91,-s.a.fz*2.4]
     s.blocked=true;this.impact(d,s.a,b.p)
    }

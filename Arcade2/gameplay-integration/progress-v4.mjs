@@ -10,6 +10,9 @@ const LEVELS=['Easy','Medium','Hard']
 const ok=(c,m)=>{if(!c)throw Error(m)}
 export const weekNumber=at=>Math.floor((dayNumber(at)+3)/7)
 const clone=x=>JSON.parse(JSON.stringify(x))
+// Red-team fix: losing on purpose then winning the rematch must never beat two plain wins.
+// loss + win + bonus < 2 × win  ⇒  bonus ≤ win − loss − 1.
+export const rematchBonus=level=>Math.max(0,Math.min(V4.rep.rematchBonus,V4.rep.win[level]-V4.rep.loss-1))
 
 function blank(){
  return {schema:PROGRESS_SCHEMA,migratedFrom:null,rep:0,receipts:[],signatures:[],equippedSignature:null,
@@ -86,7 +89,7 @@ export function createProgress(storage,profile,now=Date.now){
     let rep=0,bonus=null,unlocked=null
     if(!adContinued){
      rep=win?R.win[difficulty]:R.loss
-     if(win&&n.rematch?.rival===rival){rep+=R.rematchBonus;bonus='rematch'}
+     if(win&&n.rematch?.rival===rival){rep+=rematchBonus(difficulty);bonus='rematch'}
      if(win&&mode==='defense'){rep+=R.crownDefense;bonus='defense'}
     }
     n.receipts.push({id,rep,kind:mode});n.rep+=rep
@@ -141,7 +144,7 @@ export function createProgress(storage,profile,now=Date.now){
   // Always exactly one concrete next target for the result screen.
   nextGoal(profileState){
    const t=repTitle(s.rep)
-   if(s.rematch){const r=rivalOf(s.rematch.rival);return `Rematch ${r.tag} and win: +${V4.rep.rematchBonus} bonus Rep`}
+   if(s.rematch){const r=rivalOf(s.rematch.rival);return `Beat ${r.tag} in the rematch for bonus Rep`}
    if(api.defenseDue())return `Defend your ${s.crown.level} crown this week: +${V4.rep.crownDefense} Rep`
    const locked=V4.rivals.find(r=>!s.signatures.includes(r.signature))
    if(locked)return `Beat ${locked.tag} (${locked.profile}) to unlock ${locked.item}`
