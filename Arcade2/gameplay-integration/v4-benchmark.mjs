@@ -1,4 +1,5 @@
-// V4 physical benchmark. Usage: node v4-benchmark.mjs [matchesPerDifficulty=100]
+// V4 physical benchmark. Usage: node v4-benchmark.mjs [matchesPerDifficulty=100] [robot|human]
+// robot: timing-perfect bots. human: ReferenceBotV4(style,{seed,timingSigmaS:.045}) for all match play (shot trials a,b stay sigma 0).
 // Test-only: drives the real Duel (cpuCourt, human 'test') with ReferenceBotV4. Prints one JSON.
 import {Duel, cpuCourt, hoopDistance} from './duel.mjs';
 import {ReferenceBotV4, idleBrain, styles} from './v4-bots.mjs';
@@ -9,6 +10,9 @@ import {DT} from '../g1r/world.mjs';
 const levels = ['Easy', 'Medium', 'Hard'];
 const N = Number(process.argv[2] ?? 100);
 if (!Number.isInteger(N) || N < 1 || N > 2000) throw Error('Usage: node v4-benchmark.mjs [matchesPerDifficulty=100]');
+const MODE = process.argv[3] ?? 'robot';
+if (!['robot', 'human'].includes(MODE)) throw Error('Mode must be robot or human');
+const SIGMA = MODE === 'human' ? .045 : 0;
 const SHOTS = 300, METER = .52;
 const pct = (n, d) => d ? +(100 * n / d).toFixed(2) : null;
 const r3 = x => +x.toFixed(3);
@@ -74,7 +78,7 @@ function shotBlock(defender) {
 
 // ------------------------------------------------------------------ matches
 function playMatch({difficulty, style, cpu, first, seed, format = 'half'}) {
-  const bot = new ReferenceBotV4(style);
+  const bot = MODE === 'human' ? new ReferenceBotV4(style, {seed, timingSigmaS: SIGMA}) : new ReferenceBotV4(style);
   const spec = {matchId: `v4:${format}:${difficulty}:${style}:${cpu}:${seed}`, difficulty, players: ['test', cpu], firstPossession: first === 'test' ? 'test' : cpu, format};
   const m = {releasesTest: 0, releasesCpu: 0, blocksCpu: 0, blocksTest: 0, stealsCpu: 0, stealsTest: 0, windupsOnTest: 0, windupsOnTestWithBall: 0, pumps: 0, live: 0, carry: 0, carryBackcourt: 0, crosses: 0, steps: 0};
   let g;
@@ -107,7 +111,7 @@ function playMatch({difficulty, style, cpu, first, seed, format = 'half'}) {
 }
 const sum = (list, k) => list.reduce((s, m) => s + m[k], 0);
 
-const out = {benchmark: 'v4', matchesPerDifficulty: N, shotsPerCell: SHOTS, physical: true, node: process.version};
+const out = {benchmark: 'v4', mode: MODE, timingSigmaS: SIGMA, matchesPerDifficulty: N, shotsPerCell: SHOTS, physical: true, node: process.version};
 
 // (a) and (b)
 const open = shotBlock('far'), near = shotBlock('near');
@@ -153,10 +157,13 @@ for (const difficulty of levels) {
   const cr = all.filter(m => m.style === 'Crosser');
   const ev = list => ({matches: list.length, cpuWindupsOnCrosser: sum(list, 'windupsOnTestWithBall'), cpuStealsOnCrosser: sum(list, 'stealsCpu'),
     evasionPct: sum(list, 'windupsOnTestWithBall') ? +(100 * (1 - sum(list, 'stealsCpu') / sum(list, 'windupsOnTestWithBall'))).toFixed(2) : null, crossesPressed: sum(list, 'crosses')});
-  const cpuWin = pct(sum(all, 'win'), all.length);
+  const v3set = all.filter(m => ['Passive', 'Driver', 'Shooter'].includes(m.style));
+  const cpuWin = pct(sum(all, 'win'), all.length), cpuWinV3 = pct(sum(v3set, 'win'), v3set.length);
   out.perDifficulty.push({
     difficulty, matches: all.length, validated: all.length,
-    cpuWinPct: cpuWin, winTarget: winRange[difficulty], winPass: cpuWin >= winRange[difficulty][0] && cpuWin <= winRange[difficulty][1],
+    cpuWinPctAll5: cpuWin, cpuWinPctV3Set: cpuWinV3, v3SetMatches: v3set.length, winTarget: winRange[difficulty],
+    winPassAll5: cpuWin >= winRange[difficulty][0] && cpuWin <= winRange[difficulty][1],
+    winPassV3Set: cpuWinV3 >= winRange[difficulty][0] && cpuWinV3 <= winRange[difficulty][1],
     byBot: by('style', styles), byCpuProfile: by('profile', ['All-Rounder', 'Defender', 'Slasher', 'Shooter']), byCpu: by('cpu', cpuIds),
     stealsPerMatch: r3(stealsTotal / all.length), cpuStealWindupsOnTest: sum(all, 'windupsOnTest'), cpuSteals: sum(all, 'stealsCpu'), humanSteals: sum(all, 'stealsTest'),
     crosserEvasionRotation: ev(cr), crosserEvasionPooled: ev([...cr, ...dedicated]),
@@ -187,7 +194,8 @@ out.targets = [
   ...levels.map(l => T(`d) ${l} steals/match`, pd[l].stealsPerMatch, '1..3', pd[l].stealsPerMatch >= 1 && pd[l].stealsPerMatch <= 3)),
   ...levels.map(l => T(`d) ${l} Crosser evasion % (pooled)`, pd[l].crosserEvasionPooled.evasionPct, '>=60', pd[l].crosserEvasionPooled.evasionPct >= 60)),
   ...levels.map(l => T(`e) ${l} half-court carry share %`, pd[l].halfCourtCarrySharePct, '<=8', pd[l].halfCourtCarrySharePct <= 8)),
-  ...levels.map(l => T(`f) ${l} CPU win %`, pd[l].cpuWinPct, pd[l].winTarget.join('-'), pd[l].winPass))
+  ...levels.map(l => T(`f) ${l} CPU win % (V3 bot set)`, pd[l].cpuWinPctV3Set, pd[l].winTarget.join('-'), pd[l].winPassV3Set)),
+  ...levels.map(l => T(`f) ${l} CPU win % (all 5 styles)`, pd[l].cpuWinPctAll5, pd[l].winTarget.join('-'), pd[l].winPassAll5))
 ];
 out.allTargetsPass = out.targets.every(t => t.result === 'PASS');
 out.runtimeSec = +((Date.now() - t0) / 1000).toFixed(1);

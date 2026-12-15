@@ -1,0 +1,552 @@
+{
+  "benchmark": "v4",
+  "mode": "robot",
+  "timingSigmaS": 0,
+  "matchesPerDifficulty": 100,
+  "shotsPerCell": 300,
+  "physical": true,
+  "node": "v22.23.5",
+  "openShots": {
+    "centre": {
+      "n": 300,
+      "madePct": 98,
+      "perfectFeedbackPct": 100,
+      "meanGreenWidthMs": 124.6,
+      "meanTimingErrorMs": -3,
+      "contestedShots": 0
+    },
+    "early": {
+      "n": 300,
+      "madePct": 98,
+      "perfectFeedbackPct": 100,
+      "meanGreenWidthMs": 124.6,
+      "meanTimingErrorMs": -58,
+      "contestedShots": 0
+    },
+    "late": {
+      "n": 300,
+      "madePct": 98,
+      "perfectFeedbackPct": 100,
+      "meanGreenWidthMs": 124.6,
+      "meanTimingErrorMs": 55,
+      "contestedShots": 0
+    },
+    "edgeDiffPts": 0
+  },
+  "defenderInFront1_5m": {
+    "centre": {
+      "n": 300,
+      "madePct": 98,
+      "perfectFeedbackPct": 100,
+      "meanGreenWidthMs": 124.6,
+      "meanTimingErrorMs": -3,
+      "contestedShots": 0
+    },
+    "early": {
+      "n": 300,
+      "madePct": 98,
+      "perfectFeedbackPct": 100,
+      "meanGreenWidthMs": 124.6,
+      "meanTimingErrorMs": -58,
+      "contestedShots": 0
+    },
+    "late": {
+      "n": 300,
+      "madePct": 98,
+      "perfectFeedbackPct": 100,
+      "meanGreenWidthMs": 124.6,
+      "meanTimingErrorMs": 55,
+      "contestedShots": 0
+    },
+    "dropVsOpenCentrePts": 0,
+    "stateNote": "defender standing at 1.5 m: pressure 0 / contested shots = 0"
+  },
+  "timings": {
+    "shotsSec": 3.8,
+    "blockSec": 12.8,
+    "EasySec": 22.2,
+    "MediumSec": 32.2,
+    "HardSec": 42.5
+  },
+  "pumpFakerBlockRate": {
+    "Easy": {
+      "matches": 40,
+      "testReleases": 321,
+      "cpuBlocks": 0,
+      "pumpFakes": 335,
+      "blockRatePct": 0
+    },
+    "Medium": {
+      "matches": 40,
+      "testReleases": 360,
+      "cpuBlocks": 12,
+      "pumpFakes": 413,
+      "blockRatePct": 3.33
+    },
+    "Hard": {
+      "matches": 40,
+      "testReleases": 372,
+      "cpuBlocks": 14,
+      "pumpFakes": 465,
+      "blockRatePct": 3.76
+    }
+  },
+  "perDifficulty": [
+    {
+      "difficulty": "Easy",
+      "matches": 100,
+      "validated": 100,
+      "cpuWinPctAll5": 3,
+      "cpuWinPctV3Set": 5,
+      "v3SetMatches": 60,
+      "winTarget": [
+        20,
+        35
+      ],
+      "winPassAll5": false,
+      "winPassV3Set": false,
+      "byBot": {
+        "Passive": {
+          "matches": 20,
+          "cpuWinPct": 15
+        },
+        "Driver": {
+          "matches": 20,
+          "cpuWinPct": 0
+        },
+        "Shooter": {
+          "matches": 20,
+          "cpuWinPct": 0
+        },
+        "PumpFaker": {
+          "matches": 20,
+          "cpuWinPct": 0
+        },
+        "Crosser": {
+          "matches": 20,
+          "cpuWinPct": 0
+        }
+      },
+      "byCpuProfile": {
+        "All-Rounder": {
+          "matches": 15,
+          "cpuWinPct": 0
+        },
+        "Defender": {
+          "matches": 29,
+          "cpuWinPct": 3.45
+        },
+        "Slasher": {
+          "matches": 28,
+          "cpuWinPct": 0
+        },
+        "Shooter": {
+          "matches": 28,
+          "cpuWinPct": 7.14
+        }
+      },
+      "byCpu": {
+        "cpu1": {
+          "matches": 15,
+          "cpuWinPct": 0
+        },
+        "cpu2": {
+          "matches": 15,
+          "cpuWinPct": 6.67
+        },
+        "cpu3": {
+          "matches": 14,
+          "cpuWinPct": 0
+        },
+        "cpu4": {
+          "matches": 14,
+          "cpuWinPct": 7.14
+        },
+        "cpu5": {
+          "matches": 14,
+          "cpuWinPct": 0
+        },
+        "cpu6": {
+          "matches": 14,
+          "cpuWinPct": 0
+        },
+        "cpu7": {
+          "matches": 14,
+          "cpuWinPct": 7.14
+        }
+      },
+      "stealsPerMatch": 0.05,
+      "cpuStealWindupsOnTest": 268,
+      "cpuSteals": 5,
+      "humanSteals": 0,
+      "crosserEvasionRotation": {
+        "matches": 20,
+        "cpuWindupsOnCrosser": 177,
+        "cpuStealsOnCrosser": 0,
+        "evasionPct": 100,
+        "crossesPressed": 177
+      },
+      "crosserEvasionPooled": {
+        "matches": 60,
+        "cpuWindupsOnCrosser": 528,
+        "cpuStealsOnCrosser": 0,
+        "evasionPct": 100,
+        "crossesPressed": 528
+      },
+      "halfCourtCarrySharePct": 4.48,
+      "liveSteps": 577363,
+      "meanSecondsPerMatch": 48.114,
+      "cpuReleasesPerMatch": 6.24,
+      "testReleasesPerMatch": 9.77
+    },
+    {
+      "difficulty": "Medium",
+      "matches": 100,
+      "validated": 100,
+      "cpuWinPctAll5": 4,
+      "cpuWinPctV3Set": 6.67,
+      "v3SetMatches": 60,
+      "winTarget": [
+        45,
+        55
+      ],
+      "winPassAll5": false,
+      "winPassV3Set": false,
+      "byBot": {
+        "Passive": {
+          "matches": 20,
+          "cpuWinPct": 20
+        },
+        "Driver": {
+          "matches": 20,
+          "cpuWinPct": 0
+        },
+        "Shooter": {
+          "matches": 20,
+          "cpuWinPct": 0
+        },
+        "PumpFaker": {
+          "matches": 20,
+          "cpuWinPct": 0
+        },
+        "Crosser": {
+          "matches": 20,
+          "cpuWinPct": 0
+        }
+      },
+      "byCpuProfile": {
+        "All-Rounder": {
+          "matches": 15,
+          "cpuWinPct": 6.67
+        },
+        "Defender": {
+          "matches": 29,
+          "cpuWinPct": 3.45
+        },
+        "Slasher": {
+          "matches": 28,
+          "cpuWinPct": 3.57
+        },
+        "Shooter": {
+          "matches": 28,
+          "cpuWinPct": 3.57
+        }
+      },
+      "byCpu": {
+        "cpu1": {
+          "matches": 15,
+          "cpuWinPct": 6.67
+        },
+        "cpu2": {
+          "matches": 15,
+          "cpuWinPct": 6.67
+        },
+        "cpu3": {
+          "matches": 14,
+          "cpuWinPct": 0
+        },
+        "cpu4": {
+          "matches": 14,
+          "cpuWinPct": 0
+        },
+        "cpu5": {
+          "matches": 14,
+          "cpuWinPct": 0
+        },
+        "cpu6": {
+          "matches": 14,
+          "cpuWinPct": 7.14
+        },
+        "cpu7": {
+          "matches": 14,
+          "cpuWinPct": 7.14
+        }
+      },
+      "stealsPerMatch": 0.04,
+      "cpuStealWindupsOnTest": 555,
+      "cpuSteals": 4,
+      "humanSteals": 0,
+      "crosserEvasionRotation": {
+        "matches": 20,
+        "cpuWindupsOnCrosser": 203,
+        "cpuStealsOnCrosser": 0,
+        "evasionPct": 100,
+        "crossesPressed": 203
+      },
+      "crosserEvasionPooled": {
+        "matches": 60,
+        "cpuWindupsOnCrosser": 597,
+        "cpuStealsOnCrosser": 0,
+        "evasionPct": 100,
+        "crossesPressed": 597
+      },
+      "halfCourtCarrySharePct": 4.5,
+      "liveSteps": 609413,
+      "meanSecondsPerMatch": 50.784,
+      "cpuReleasesPerMatch": 8.17,
+      "testReleasesPerMatch": 10.68
+    },
+    {
+      "difficulty": "Hard",
+      "matches": 100,
+      "validated": 100,
+      "cpuWinPctAll5": 20,
+      "cpuWinPctV3Set": 33.33,
+      "v3SetMatches": 60,
+      "winTarget": [
+        65,
+        80
+      ],
+      "winPassAll5": false,
+      "winPassV3Set": false,
+      "byBot": {
+        "Passive": {
+          "matches": 20,
+          "cpuWinPct": 95
+        },
+        "Driver": {
+          "matches": 20,
+          "cpuWinPct": 5
+        },
+        "Shooter": {
+          "matches": 20,
+          "cpuWinPct": 0
+        },
+        "PumpFaker": {
+          "matches": 20,
+          "cpuWinPct": 0
+        },
+        "Crosser": {
+          "matches": 20,
+          "cpuWinPct": 0
+        }
+      },
+      "byCpuProfile": {
+        "All-Rounder": {
+          "matches": 15,
+          "cpuWinPct": 20
+        },
+        "Defender": {
+          "matches": 29,
+          "cpuWinPct": 20.69
+        },
+        "Slasher": {
+          "matches": 28,
+          "cpuWinPct": 14.29
+        },
+        "Shooter": {
+          "matches": 28,
+          "cpuWinPct": 25
+        }
+      },
+      "byCpu": {
+        "cpu1": {
+          "matches": 15,
+          "cpuWinPct": 20
+        },
+        "cpu2": {
+          "matches": 15,
+          "cpuWinPct": 20
+        },
+        "cpu3": {
+          "matches": 14,
+          "cpuWinPct": 14.29
+        },
+        "cpu4": {
+          "matches": 14,
+          "cpuWinPct": 28.57
+        },
+        "cpu5": {
+          "matches": 14,
+          "cpuWinPct": 21.43
+        },
+        "cpu6": {
+          "matches": 14,
+          "cpuWinPct": 14.29
+        },
+        "cpu7": {
+          "matches": 14,
+          "cpuWinPct": 21.43
+        }
+      },
+      "stealsPerMatch": 0.39,
+      "cpuStealWindupsOnTest": 579,
+      "cpuSteals": 39,
+      "humanSteals": 0,
+      "crosserEvasionRotation": {
+        "matches": 20,
+        "cpuWindupsOnCrosser": 214,
+        "cpuStealsOnCrosser": 0,
+        "evasionPct": 100,
+        "crossesPressed": 214
+      },
+      "crosserEvasionPooled": {
+        "matches": 60,
+        "cpuWindupsOnCrosser": 649,
+        "cpuStealsOnCrosser": 1,
+        "evasionPct": 99.85,
+        "crossesPressed": 649
+      },
+      "halfCourtCarrySharePct": 5.32,
+      "liveSteps": 633743,
+      "meanSecondsPerMatch": 52.812,
+      "cpuReleasesPerMatch": 8.5,
+      "testReleasesPerMatch": 10.7
+    }
+  ],
+  "fullCourtComparison": {
+    "Easy": {
+      "matches": 30,
+      "ownerInOwnBackcourtSharePct": 35.85,
+      "halfStyleMetricSharePct": 40.73
+    },
+    "Medium": {
+      "matches": 30,
+      "ownerInOwnBackcourtSharePct": 34.68,
+      "halfStyleMetricSharePct": 39.57
+    },
+    "Hard": {
+      "matches": 30,
+      "ownerInOwnBackcourtSharePct": 34.62,
+      "halfStyleMetricSharePct": 38.55
+    }
+  },
+  "targets": [
+    {
+      "name": "a) open green-centre make %",
+      "value": 98,
+      "target": ">=95",
+      "result": "PASS"
+    },
+    {
+      "name": "a) |early edge - late edge| make % points",
+      "value": 0,
+      "target": "<=10",
+      "result": "PASS"
+    },
+    {
+      "name": "b) make % drop with standing defender 1.5 m",
+      "value": 0,
+      "target": "<=5",
+      "result": "PASS"
+    },
+    {
+      "name": "c) Hard CPU block rate vs PumpFaker %",
+      "value": 3.76,
+      "target": "<=25",
+      "result": "PASS"
+    },
+    {
+      "name": "d) Easy steals/match",
+      "value": 0.05,
+      "target": "1..3",
+      "result": "FAIL"
+    },
+    {
+      "name": "d) Medium steals/match",
+      "value": 0.04,
+      "target": "1..3",
+      "result": "FAIL"
+    },
+    {
+      "name": "d) Hard steals/match",
+      "value": 0.39,
+      "target": "1..3",
+      "result": "FAIL"
+    },
+    {
+      "name": "d) Easy Crosser evasion % (pooled)",
+      "value": 100,
+      "target": ">=60",
+      "result": "PASS"
+    },
+    {
+      "name": "d) Medium Crosser evasion % (pooled)",
+      "value": 100,
+      "target": ">=60",
+      "result": "PASS"
+    },
+    {
+      "name": "d) Hard Crosser evasion % (pooled)",
+      "value": 99.85,
+      "target": ">=60",
+      "result": "PASS"
+    },
+    {
+      "name": "e) Easy half-court carry share %",
+      "value": 4.48,
+      "target": "<=8",
+      "result": "PASS"
+    },
+    {
+      "name": "e) Medium half-court carry share %",
+      "value": 4.5,
+      "target": "<=8",
+      "result": "PASS"
+    },
+    {
+      "name": "e) Hard half-court carry share %",
+      "value": 5.32,
+      "target": "<=8",
+      "result": "PASS"
+    },
+    {
+      "name": "f) Easy CPU win % (V3 bot set)",
+      "value": 5,
+      "target": "20-35",
+      "result": "FAIL"
+    },
+    {
+      "name": "f) Medium CPU win % (V3 bot set)",
+      "value": 6.67,
+      "target": "45-55",
+      "result": "FAIL"
+    },
+    {
+      "name": "f) Hard CPU win % (V3 bot set)",
+      "value": 33.33,
+      "target": "65-80",
+      "result": "FAIL"
+    },
+    {
+      "name": "f) Easy CPU win % (all 5 styles)",
+      "value": 3,
+      "target": "20-35",
+      "result": "FAIL"
+    },
+    {
+      "name": "f) Medium CPU win % (all 5 styles)",
+      "value": 4,
+      "target": "45-55",
+      "result": "FAIL"
+    },
+    {
+      "name": "f) Hard CPU win % (all 5 styles)",
+      "value": 20,
+      "target": "65-80",
+      "result": "FAIL"
+    }
+  ],
+  "allTargetsPass": false,
+  "runtimeSec": 53.2
+}

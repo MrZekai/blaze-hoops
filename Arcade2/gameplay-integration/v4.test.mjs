@@ -1,7 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Duel, cpuCourt, hoopDistance, pressure, greenHalf} from './duel.mjs';
-import {validateResult} from '../gameplay-systems/index.mjs';
+import {readFileSync} from 'node:fs';
+import {validateResult, MatchManager, ProfileStore, memoryStorage, COSMETICS, dayNumber} from '../gameplay-systems/index.mjs';
+import {createCareer} from './career.mjs';
+import {createProgress, migrateFromV2, rematchBonus, weekNumber, PROGRESS_KEY} from './progress-v4.mjs';
+import {AdHub, NoAds} from './ads-adapter.mjs';
 import {V3} from '../gameplay-systems/v3-config.mjs';
 import {V4} from '../gameplay-systems/v4-config.mjs';
 import {profilePolicy} from './tactics.mjs';
@@ -97,20 +101,41 @@ test('release at or after 0.20 s is a real release', () => {
 });
 
 // ---------------------------------------------------------------- lock durations
-test('block: act ends by 0.55 s and cooldown is 0.45 s', () => {
+test('block: act ends by 0.55 s; cooldown 0.45 s starts on landing (none during the act)', () => {
   const {duel, me} = make('block', {first: 'cpu1'});
   assert.equal(duel.press('shot'), true);
   assert.equal(me.act.kind, 'block');
-  near(V4.locks.blockCool, me.cool, 1e-9);
+  assert.equal(me.cool, 0, 'no cooldown while the block act runs');
   assert.equal(V4.locks.blockCool, .45);
-  let steps = 0, coolEnd = null;
+  let steps = 0, maxJump = 0;
   while (me.act && steps < 120) {
-    duel.step(); steps++;
-    if (coolEnd === null && me.cool === 0) coolEnd = steps;
+    assert.equal(me.cool, 0, 'cool stays 0 during the act (step ' + steps + ')');
+    duel.step(); steps++; maxJump = Math.max(maxJump, me.jump);
   }
   assert.ok(steps <= Math.ceil(.55 * 120) + 1, 'block ended after ' + steps + ' steps');
-  near(.45 * 120, coolEnd, 2, 'cooldown steps');
-  assert.ok(me.jump === 0 || me.jump < 1e-6, 'landed');
+  assert.ok(steps >= .55 * 120 - 2);
+  near(.45, me.cool, 1e-6, 'cooldown starts at landing');
+  assert.ok(maxJump > .5, 'jumped ' + maxJump);
+  assert.equal(me.jump, 0, 'landed');
+  // jump starts from 0 after the 0.06 s load
+  const fresh = make('block-load', {first: 'cpu1'});
+  fresh.duel.press('shot');
+  run(fresh.duel, 7);                         // 58 ms: still loading
+  assert.equal(fresh.me.jump, 0);
+  run(fresh.duel, 12);
+  assert.ok(fresh.me.jump > 0, 'airborne after the load');
+  // while on cooldown a second block press is buffered, not applied
+  const again = make('block-twice', {first: 'cpu1'});
+  again.duel.press('shot'); run(again.duel, 70);
+  assert.equal(again.duel.press('shot'), false, 'cooldown after landing blocks a new block');
+});
+
+// A board keeps the cooldown from takeoff.
+test('board: cooldown 0.45 s starts at takeoff', () => {
+  const {duel, me} = make('board-cool');
+  duel.shot = {id: 1, a: duel.players[1], loose: true, kind: 'shot', target: null, blocked: false};
+  assert.equal(duel.defend(me, 'board'), true);
+  near(V4.locks.boardCool, me.cool, 1e-9);
 });
 
 test('steal: cooldown 0.60 s; missed steal slows the defender ~0.5 s', () => {
@@ -279,7 +304,7 @@ test('half court: first possession starts at the top of the arc (x = 2.0), both 
   const {duel, events, me, opp} = make('half-start');
   assert.equal(duel.format, 'half');
   assert.equal(me.x, 2.0); assert.equal(me.z, 0);
-  assert.equal(opp.x, V4.half.defenderX);
+  assert.equal(opp.x, 2.75);
   assert.ok(hoopDistance(me) > 5.25, 'checked at/after the arc');
   assert.equal(me.dir, 1); assert.equal(opp.dir, 1);
   const hint = of(events, 'HalfCourtCameraHint');
@@ -295,8 +320,10 @@ test('half court: first possession starts at the top of the arc (x = 2.0), both 
 
 const makeBasket = (id, first = 'you') => make(id, {first});
 
-test('half court: after a made basket the new attacker starts at x = 2.0', () => {
+test('half court: after a made basket the new attacker starts at x = 2.0, defender at arm length 2.75', () => {
   const {duel, events, me, opp} = makeBasket('half-made');
+  opp.x = .6; opp.z = 3.5;                 // idle defender well away: the open green shot is clean
+  assert.equal(V4.half.defenderX, 2.75);
   duel.press('shot');
   run(duel, 62);
   duel.press('release');
@@ -308,7 +335,8 @@ test('half court: after a made basket the new attacker starts at x = 2.0', () =>
   duel.step();
   assert.equal(duel.owner, opp, 'opponent has the ball');
   assert.equal(opp.x, 2.0); assert.equal(opp.z, 0);
-  assert.equal(me.x, V4.half.defenderX);
+  assert.equal(me.x, 2.75); assert.equal(me.z, 0);
+  near(.75, Math.hypot(me.x - opp.x, me.z - opp.z), 1e-9, 'arm length');
   assert.equal(duel.state.clearRequired, null, 'no clear after a make');
   assert.equal(of(events, 'HalfCourtCameraHint').filter(e => e.mode === 'check').length, 2);
 });
@@ -465,16 +493,323 @@ test('Crosser presses cross 150 ms after a steal windup that targets it', () => 
 });
 
 // ---------------------------------------------------------------- fairness
-test('rival profiles change decision keys only: aimError, lead, anticipate, recoverGap identical to V3', () => {
-  const decision = new Set(['profile', 'drive', 'mid', 'outside', 'finishRange', 'guardGap', 'stealBias', 'contestBias']);
+test('rival profiles share every non-decision key; physics has no profile input', () => {
+  const shared = ['aimError', 'lead', 'anticipate', 'recoverGap', 'attackMs', 'pumpFake', 'contestedShot'];
   const profiles = ['All-Rounder', 'Shooter', 'Slasher', 'Defender'];
   assert.deepEqual(Object.keys(V4.profiles).sort(), [...profiles].sort());
-  for (const level of ['Easy', 'Medium', 'Hard']) for (const profile of profiles) {
-    const p = profilePolicy(level, profile), base = V3.tactics[level];
-    for (const k of ['aimError', 'lead', 'anticipate', 'recoverGap']) assert.strictEqual(p[k], base[k], `${level}/${profile}/${k}`);
-    for (const k of Object.keys(base)) if (!decision.has(k)) assert.deepEqual(p[k], base[k], `${level}/${profile}/${k}`);
-    for (const k of Object.keys(p)) assert.ok(decision.has(k) || k in base, 'no new non-decision key ' + k);
+  for (const level of ['Easy', 'Medium', 'Hard']) {
+    const base = profilePolicy(level, 'All-Rounder');
+    for (const k of shared) assert.notEqual(base[k] === undefined && !['anticipate'].includes(k), true, `${level} has ${k}`);
+    for (const profile of profiles) {
+      const p = profilePolicy(level, profile);
+      for (const k of shared) assert.strictEqual(p[k], base[k], `${level}/${profile}/${k}`);
+      // V3 values that are not decision keys also stay untouched
+      for (const k of ['aimError', 'lead', 'anticipate', 'recoverGap']) assert.strictEqual(p[k], profilePolicy(level)[k]);
+    }
+    // Difficulty tuning really lives in V4.cpu and is merged into the policy
+    for (const k of ['aimError', 'attackMs', 'pumpFake', 'contestedShot']) assert.strictEqual(base[k], V4.cpu[level][k], `${level}.${k} from V4.cpu`);
   }
   for (const [name, mods] of Object.entries(V4.profiles))
     for (const k of Object.keys(mods)) assert.ok(['drive', 'mid', 'outside', 'finishRange', 'guardGap', 'stealBias', 'contestBias'].includes(k), `${name}.${k} is a decision key`);
+  const src = readFileSync(new URL('./duel.mjs', import.meta.url), 'utf8');
+  const loco = src.slice(src.indexOf(' locomotion(a,d,cmd){'), src.indexOf(' release(a,d,blocked=false){'));
+  assert.ok(loco.length > 500, 'found locomotion source');
+  assert.equal(/profile|policy|difficulty|brain/.test(loco), false, 'locomotion speeds do not reference profile/policy/difficulty');
+  const rel = src.slice(src.indexOf(' release(a,d,blocked=false){'), src.indexOf(' impact(d,a,p){'));
+  assert.equal(/profile|policy|difficulty|brain/.test(rel), false, 'release physics does not reference profile/policy/difficulty');
+});
+
+// ---------------------------------------------------------------- MatchManager clear flag
+test('MatchManager: turnover {clear:true} sets clearRequired for the new possessor and replays', () => {
+  const m = new MatchManager({matchId: 'clear-1', players: ['a', 'b'], firstPossession: 'a', streetRules: true});
+  const {events, state} = m.dispatch({type: 'turnover', player: 'a', eventId: 'x1', clear: true});
+  assert.equal(state.possession, 'b');
+  assert.equal(state.clearRequired, 'b');
+  const ev = events.filter(e => e.type === 'clearRequired');
+  assert.equal(ev.length, 1);
+  assert.equal(ev[0].player, 'b');
+  assert.throws(() => m.dispatch({type: 'shotMade', player: 'b', points: 2, eventId: 'x2'}), /cleared|resolved/i);
+  m.dispatch({type: 'ballCleared', player: 'b', eventId: 'x3'});
+  assert.equal(m.state.clearRequired, null);
+  // Full match with clear turnovers replays through validateResult
+  const g = new MatchManager({matchId: 'clear-2', players: ['a', 'b'], firstPossession: 'a', streetRules: true});
+  let n = 0, clears = 0;
+  while (g.state.phase !== 'finished' && n < 2000) {
+    const p = g.state.possession;
+    if (g.state.clearRequired) g.dispatch({type: 'ballCleared', player: p, eventId: 'c' + n++});
+    else if (p === 'a') g.dispatch({type: 'shotMade', player: p, points: 2, eventId: 's' + n++});
+    else { g.dispatch({type: 'turnover', player: p, eventId: 't' + n++, clear: true}); clears++; }
+  }
+  assert.equal(g.state.phase, 'finished');
+  assert.ok(clears > 0);
+  const r = g.result();
+  assert.deepEqual(validateResult(r), r);
+  assert.equal(r.history.filter(e => e.type === 'turnover' && e.clear === true).length, clears);
+});
+
+test('MatchManager: clear flag is rejected without streetRules', () => {
+  const m = new MatchManager({matchId: 'clear-3', players: ['a', 'b'], firstPossession: 'a'});
+  assert.throws(() => m.dispatch({type: 'turnover', player: 'a', eventId: 'x1', clear: true}), /clear/i);
+  m.dispatch({type: 'turnover', player: 'a', eventId: 'x2'});
+  assert.equal(m.state.clearRequired, undefined);
+  const s = new MatchManager({matchId: 'clear-4', players: ['a', 'b'], firstPossession: 'a', streetRules: true});
+  assert.throws(() => s.dispatch({type: 'turnover', player: 'a', eventId: 'x1', clear: false}), /clear/i, 'only clear:true is valid');
+});
+
+// ---------------------------------------------------------------- progress-v4
+const T0 = Date.UTC(2026, 11, 15, 12);             // a Tuesday (UTC)
+const DAY = 86400000;
+function played(matchId, winner, players = ['you', 'cpu1']) {
+  const m = new MatchManager({matchId, players, firstPossession: players[0], streetRules: true});
+  while (m.state.phase !== 'finished') {
+    const p = m.state.possession;
+    m.dispatch(p === winner ? {type: 'shotMade', player: p, points: 2} : {type: 'turnover', player: p});
+  }
+  return m.result();
+}
+const fixtureWin = (f) => played(f.matchId, f.players.includes('you') ? 'you' : f.players[0], f.players);
+function v2Career(level = 'Medium') {
+  const storage = memoryStorage();
+  const career = createCareer(storage, fixtureWin, () => T0, {});
+  career.start(level);
+  for (let f; (f = career.next());) career.finish(fixtureWin(f));
+  return {storage, career};
+}
+const freshProgress = (now = () => T0) => {
+  const storage = memoryStorage(), profile = new ProfileStore({storage, playerId: 'you'});
+  return {storage, profile, progress: createProgress(storage, profile, now)};
+};
+
+test('progress: V2 migration derives Rep, signatures and crown deterministically', () => {
+  const a = v2Career('Medium'), b = v2Career('Medium');
+  const pa = createProgress(a.storage, a.career.profile, () => T0), pb = createProgress(b.storage, b.career.profile, () => T0);
+  assert.deepEqual(pa.state, pb.state, 'deterministic');
+  const st = pa.state, prof = a.career.profile.state;
+  const wins = prof.receipts.filter(r => r.kind === 'match' && r.data.result.winner === 'you').length;
+  assert.ok(wins >= 3);
+  assert.equal(st.migratedFrom, 2);
+  assert.equal(st.rep, wins * V4.rep.win.Medium + V4.rep.champion.Medium);
+  assert.equal(st.crown.level, 'Medium');
+  assert.ok(st.signatures.length >= 1 && st.signatures.every(x => V4.rivals.some(r => r.signature === x)));
+  assert.equal(st.rep, st.receipts.reduce((x, r) => x + r.rep, 0));
+  assert.deepEqual(migrateFromV2(prof), st);
+  // Reloading does not migrate again or change anything
+  assert.deepEqual(createProgress(a.storage, a.career.profile, () => T0).state, st);
+  // Migration never rewrites the V2 profile
+  assert.deepEqual(a.career.profile.state, prof);
+});
+
+test('progress: corrupt v4 JSON is backed up to key:corrupt and rebuilt', () => {
+  const {storage, career} = v2Career('Easy');
+  const good = createProgress(storage, career.profile, () => T0).state;
+  storage.setItem(PROGRESS_KEY, '{"schema":4,"rep":"lots"');
+  const rebuilt = createProgress(storage, career.profile, () => T0);
+  assert.equal(storage.getItem(PROGRESS_KEY + ':corrupt'), '{"schema":4,"rep":"lots"');
+  assert.deepEqual(rebuilt.state, good);
+  assert.deepEqual(JSON.parse(storage.getItem(PROGRESS_KEY)), good);
+  // Structurally valid JSON that breaks the Rep invariant is also rebuilt
+  storage.setItem(PROGRESS_KEY, JSON.stringify({...good, rep: good.rep + 5}));
+  assert.deepEqual(createProgress(storage, career.profile, () => T0).state, good);
+});
+
+test('progress: recordMatch is idempotent by matchId; ad-continued pays 0 Rep', () => {
+  const {progress} = freshProgress();
+  const r = played('qp-1', 'you');
+  const first = progress.recordMatch({result: r, difficulty: 'Hard'});
+  assert.equal(first.applied, true);
+  assert.equal(first.rep, V4.rep.win.Hard);
+  const repAfter = progress.state.rep;
+  const again = progress.recordMatch({result: r, difficulty: 'Hard'});
+  assert.equal(again.applied, false);
+  assert.equal(progress.state.rep, repAfter);
+  assert.equal(progress.state.receipts.filter(x => x.id === 'match:qp-1').length, 1);
+  const ad = progress.recordMatch({result: played('qp-2', 'you', ['you', 'cpu2']), difficulty: 'Hard', adContinued: true});
+  assert.equal(ad.rep, 0);
+  assert.equal(progress.state.rep, repAfter);
+  const adLoss = progress.recordMatch({result: played('qp-3', 'cpu3', ['you', 'cpu3']), difficulty: 'Hard', adContinued: true});
+  assert.equal(adLoss.rep, 0);
+  assert.equal(progress.state.rep, repAfter);
+  assert.equal(progress.recordChampion({tournamentId: 't1', difficulty: 'Hard', adContinued: true, completedAt: T0}).rep, 0);
+  assert.equal(progress.state.rep, repAfter);
+});
+
+for (const level of ['Easy', 'Medium', 'Hard']) {
+  test(`progress: losing on purpose then winning the rematch never beats two plain wins (${level})`, () => {
+    const trick = freshProgress().progress, plain = freshProgress().progress;
+    trick.recordMatch({result: played('l1', 'cpu1'), difficulty: level});
+    assert.equal(trick.state.rematch.rival, 'cpu1');
+    assert.equal(trick.quickRival(), 'cpu1');
+    const w = trick.recordMatch({result: played('w1', 'you'), difficulty: level});
+    assert.equal(w.bonus, 'rematch');
+    assert.equal(trick.state.rematch, null);
+    plain.recordMatch({result: played('p1', 'you'), difficulty: level});
+    plain.recordMatch({result: played('p2', 'you', ['you', 'cpu2']), difficulty: level});
+    assert.ok(trick.state.rep < plain.state.rep, `${trick.state.rep} < ${plain.state.rep}`);
+    assert.ok(V4.rep.loss + V4.rep.win[level] + rematchBonus(level) < 2 * V4.rep.win[level]);
+    // repeated lose/win cycles cannot beat the same number of wins either
+    const loop = freshProgress().progress, wins = freshProgress().progress;
+    for (let i = 0; i < 6; i++) {
+      loop.recordMatch({result: played('ll' + i, 'cpu1'), difficulty: level});
+      loop.recordMatch({result: played('lw' + i, 'you'), difficulty: level});
+      wins.recordMatch({result: played('wa' + i, 'you'), difficulty: level});
+      wins.recordMatch({result: played('wb' + i, 'you'), difficulty: level});
+    }
+    assert.ok(loop.state.rep < wins.state.rep);
+  });
+}
+
+test('progress: nextGoal is always a non-empty string', () => {
+  let now = T0;
+  const {progress, profile} = freshProgress(() => now);
+  const check = () => { const g = progress.nextGoal(profile.state); assert.equal(typeof g, 'string'); assert.ok(g.trim().length > 0, 'goal'); return g; };
+  check();
+  progress.recordMatch({result: played('g-l', 'cpu1'), difficulty: 'Easy'}); check();          // rematch goal
+  V4.rivals.forEach((r, i) => { progress.recordMatch({result: played('g-w' + i, 'you', ['you', r.id]), difficulty: 'Hard'}); check(); });
+  assert.equal(progress.state.signatures.length, 7);
+  progress.recordChampion({tournamentId: 'tg', difficulty: 'Hard', adContinued: false, completedAt: now}); check();
+  now += 8 * DAY; check();                                                                        // defense due
+  assert.equal(progress.nextGoal(undefined).length > 0, true);
+  assert.equal(progress.nextGoal({stats: {championships: 1}}).length > 0, true);
+  const rich = freshProgress().progress; // top title path
+  for (let i = 0; i < 100; i++) rich.recordMatch({result: played('r' + i, 'you', ['you', V4.rivals[i % 7].id]), difficulty: 'Hard'});
+  for (let i = 0; i < 100; i++) rich.recordChampion({tournamentId: 'c' + i, difficulty: 'Hard', adContinued: false, completedAt: T0});
+  assert.ok(rich.state.rep >= 1500);
+  assert.ok(rich.nextGoal({stats: {championships: 2}}).trim().length > 0);
+});
+
+test('progress: crown defense is due only in a later UTC week, once per week', () => {
+  let now = T0;
+  const {progress} = freshProgress(() => now);
+  progress.recordChampion({tournamentId: 'cw', difficulty: 'Medium', adContinued: false, completedAt: now});
+  const w0 = weekNumber(now);
+  // every day in the same UTC week: not due
+  let d = now; const start = dayNumber(now);
+  while (weekNumber(d) === w0) { now = d; assert.equal(progress.defenseDue(), false, 'same week'); d += DAY; }
+  now = d;                                                       // first day of the next week
+  assert.equal(weekNumber(now), w0 + 1);
+  assert.equal(progress.defenseDue(), true);
+  const spec = progress.defenseSpec();
+  assert.equal(spec.format, 'half'); assert.equal(spec.difficulty, 'Medium');
+  assert.throws(() => freshProgress().progress.defenseSpec(), /No crown defense due/);
+  const r = progress.recordMatch({result: played(spec.matchId, 'you', spec.players), difficulty: 'Medium', mode: 'defense'});
+  assert.equal(r.bonus, 'defense');
+  assert.equal(r.rep, V4.rep.win.Medium + V4.rep.crownDefense);
+  assert.equal(progress.defenseDue(), false, 'one defense per week');
+  now += 3 * DAY; if (weekNumber(now) === w0 + 1) assert.equal(progress.defenseDue(), false);
+  now += 14 * DAY; assert.equal(progress.defenseDue(), true, 'due again in a later week');
+  assert.ok(start > 0);
+  // a lost defense also uses up the week
+  const q = freshProgress(() => now).progress;
+  q.recordChampion({tournamentId: 'cl', difficulty: 'Easy', adContinued: false, completedAt: now - 8 * DAY});
+  assert.equal(q.defenseDue(), true);
+  const sp = q.defenseSpec();
+  q.recordMatch({result: played(sp.matchId, sp.players[1], sp.players), difficulty: 'Easy', mode: 'defense'});
+  assert.equal(q.defenseDue(), false);
+});
+
+// ---------------------------------------------------------------- AdHub
+class FakeProvider {
+  events = {rewarded: new Set(), dismissed: new Set(), failed: new Set()}; requests = [];
+  isAvailable() { return true; }
+  show(r) { this.requests.push(r); return true; }
+  onRewarded(f) { this.events.rewarded.add(f); return () => this.events.rewarded.delete(f); }
+  onDismissed(f) { this.events.dismissed.add(f); return () => this.events.dismissed.delete(f); }
+  onFailed(f) { this.events.failed.add(f); return () => this.events.failed.delete(f); }
+  emit(type, attemptId, extra = {}) { for (const f of this.events[type]) f({attemptId, localTest: true, ...extra}); }
+}
+const items = Object.keys(COSMETICS);
+function hubSetup(provider, nowRef = {t: T0}) {
+  const storage = memoryStorage(), profile = new ProfileStore({storage, playerId: 'you'});
+  const progress = createProgress(storage, profile, () => nowRef.t), events = [];
+  const hub = new AdHub({profile, progress, provider, now: () => nowRef.t, emit: e => events.push(e)});
+  return {hub, profile, progress, events, nowRef};
+}
+
+test('AdHub: NoAds hides every placement', () => {
+  const {hub} = hubSetup(new NoAds());
+  const ctx = {PostMatchDouble: {matchId: 'm'}, DailyBonus: {}, TournamentContinue: {}, CosmeticTrial: {item: items[0]}, ExtraQuest: {}};
+  for (const placement of V4.ads.placements) {
+    const o = hub.offer({placement, ...ctx[placement]});
+    assert.equal(o.eligible, false, placement);
+    assert.equal(hub.request({attemptId: 'n-' + placement, placement, ...ctx[placement]}).accepted, false, placement);
+  }
+  assert.equal(hub.offer({placement: 'CosmeticTrial', item: items[0]}).reason, 'NoProvider');
+  assert.equal(hub.offer({placement: 'Nope'}).reason, 'PlacementNotAllowed');
+});
+
+test('AdHub: verified reward grants a 3-match trial and one ExtraQuest per day', () => {
+  const provider = new FakeProvider(), {hub, progress, profile, nowRef} = hubSetup(provider);
+  const rep0 = progress.state.rep;
+  assert.equal(hub.offer({placement: 'CosmeticTrial', item: items[0]}).eligible, true);
+  assert.ok(hub.request({attemptId: 'ct1', placement: 'CosmeticTrial', item: items[0]}).accepted);
+  provider.emit('rewarded', 'ct1', {verified: true});
+  assert.equal(progress.state.trials[items[0]], 3);
+  assert.equal(V4.ads.trialMatches, 3);
+  assert.equal(hub.offer({placement: 'CosmeticTrial', item: items[0]}).reason, 'AlreadyAvailable');
+  // a duplicate callback does not grant twice
+  provider.emit('rewarded', 'ct1', {verified: true});
+  assert.equal(progress.state.adLedger.length, 1);
+  // trial counts down over 3 matches
+  for (let i = 0; i < 3; i++) {
+    assert.equal(progress.trialItems().includes(items[0]), true);
+    progress.recordMatch({result: played('tm' + i, 'you', ['you', V4.rivals[i].id]), difficulty: 'Easy'});
+  }
+  assert.equal(progress.trialItems().includes(items[0]), false, 'trial ended after 3 matches');
+  // ExtraQuest once per day
+  assert.ok(hub.request({attemptId: 'eq1', placement: 'ExtraQuest'}).accepted);
+  provider.emit('rewarded', 'eq1', {verified: true});
+  assert.equal(progress.state.extraQuest.day, dayNumber(nowRef.t));
+  assert.equal(hub.offer({placement: 'ExtraQuest'}).reason, 'AlreadyClaimed');
+  assert.equal(hub.request({attemptId: 'eq2', placement: 'ExtraQuest'}).accepted, false);
+  nowRef.t += DAY;
+  assert.equal(hub.offer({placement: 'ExtraQuest'}).eligible, true, 'available again next day');
+  assert.ok(profile.state.inventory.every(x => x !== items[0]), 'trial is not ownership');
+  const repNow = progress.state.rep;
+  assert.ok(repNow >= rep0);
+});
+
+test('AdHub: unverified callback grants nothing', () => {
+  const provider = new FakeProvider(), {hub, progress, events} = hubSetup(provider);
+  assert.ok(hub.request({attemptId: 'u1', placement: 'CosmeticTrial', item: items[1]}).accepted);
+  provider.emit('rewarded', 'u1');                           // no verified flag
+  assert.deepEqual(progress.state.trials, {});
+  assert.equal(progress.state.adLedger.length, 0);
+  assert.ok(events.some(e => e.type === 'adFailed' && e.reason === 'Unverified'));
+  assert.ok(hub.request({attemptId: 'u2', placement: 'ExtraQuest'}).accepted);
+  provider.emit('rewarded', 'u2', {verified: false});
+  assert.equal(progress.state.extraQuest, null);
+  // wrong attempt id and dismiss also grant nothing
+  hub.request({attemptId: 'u3', placement: 'CosmeticTrial', item: items[1]});
+  provider.emit('rewarded', 'other', {verified: true});
+  provider.emit('dismissed', 'u3');
+  provider.emit('rewarded', 'u3', {verified: true});
+  assert.deepEqual(progress.state.trials, {});
+});
+
+test('AdHub: daily limit 6 is shared by V2 and V4 placements; no placement changes Rep', () => {
+  const provider = new FakeProvider(), {hub, progress, profile, nowRef} = hubSetup(provider);
+  const rep0 = progress.state.rep;
+  // one V2 reward through the profile (same counter the V2 controller uses)
+  profile.grantAd({attemptId: 'v2-1', placement: 'DailyBonus', mode: 'local-test', completedAt: nowRef.t});
+  assert.equal(hub.usedToday(), 1);
+  let n = 0;
+  for (const item of items) {
+    assert.equal(hub.offer({placement: 'CosmeticTrial', item}).eligible, true, 'offer ' + item);
+    hub.request({attemptId: 'a' + n, placement: 'CosmeticTrial', item});
+    provider.emit('rewarded', 'a' + n++, {verified: true});
+  }
+  hub.request({attemptId: 'a' + n, placement: 'ExtraQuest'});
+  provider.emit('rewarded', 'a' + n++, {verified: true});
+  assert.equal(hub.usedToday(), 6, '1 V2 + 4 trials + 1 extra goal');
+  assert.equal(V4.ads.dailyLimit, 6);
+  for (const placement of V4.ads.placements) {
+    const o = hub.offer({placement, item: items[0], matchId: 'm'});
+    assert.equal(o.eligible, false, placement);
+    assert.equal(o.reason, placement === 'PlacementNotAllowed' ? o.reason : 'DailyLimit', placement);
+  }
+  assert.equal(hub.request({attemptId: 'late', placement: 'ExtraQuest'}).accepted, false);
+  assert.equal(progress.state.rep, rep0, 'ads never change Rep');
+  assert.equal(progress.state.receipts.length, 0);
+  nowRef.t += DAY;
+  assert.equal(hub.usedToday(), 0, 'new day, new allowance');
 });

@@ -10,7 +10,7 @@ export const V4=freeze({
   setPointY:2.24,offGreenGain:3.5,greenHalfS:.065,minGreenHalfS:.026,pressureShrink:.45,distanceShrinkPerM:.05,distanceShrinkFromM:5.25,
   pressureRadius:.8,jumpPressureRadius:1.2,contestJumpRadius:1.0,contestJumpSpread:.05,pressureSpread:.11
  },
- steal:{windupS:.28,activeS:.09,endS:.50,reach:.38,arm:.80,handLow:.25,shieldLateral:.15},
+ steal:{windupS:.28,activeS:.09,endS:.50,reach:.38,arm:.80,handLow:.25,shieldLateral:.35},
  rebound:{boardRadius:1.30,groundRadius:.78,predictMaxS:3,catchHeight:1.9},
  boxOut:{radius:.9,contact:1.15,push:1.4},
  block:{hitstopMs:80,reach:.18,minBallY:2.25,gatherFrom:.36,loadS:.06,arm:.30,under:.02,finishFrom:.2,finishMinY:1.8,finishReach:.20,finishUnderRim:.75},
