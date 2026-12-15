@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Blaze Hoops — Four Courts</title>
+<!-- @@LICENSE@@ -->
+<style>
+*{box-sizing:border-box;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;overflow:hidden;background:#12121a;color:#fff4db;font-family:Arial,sans-serif}
+canvas{display:block;width:100vw;height:100dvh}
+#ui{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#10091672,transparent 18%,transparent 78%,#10091755)}
+button,select{pointer-events:auto;font:700 clamp(11px,1.35vw,15px) Arial;border:1px solid #ffebd643;border-radius:22px;background:#13111bce;color:#fff4db;padding:.8em 1.15em;cursor:pointer;min-height:39px}
+select{max-width:45vw;color:#ffddb8}
+button:hover,button:active,button.active{background:#ff822e;color:#17151e}
+#ui header,#ui footer{position:absolute;left:max(2.4vw,env(safe-area-inset-left));right:max(2.4vw,env(safe-area-inset-right));display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+header{top:max(3.2vh,env(safe-area-inset-top))}footer{bottom:max(3.2vh,env(safe-area-inset-bottom))}
+#brand{margin-right:auto;line-height:.98;font-size:clamp(16px,2.4vw,30px);font-weight:1000;font-style:italic;letter-spacing:-.9px;text-shadow:0 2px 6px #0006}
+b{color:#ff882f}#mode{margin-right:auto}#hide{font-size:15px;line-height:.65}
+#load{position:absolute;inset:0;display:grid;place-items:center;background:#161522ee;font:900 italic 22px Arial;letter-spacing:1px}
+#note{position:absolute;left:2.5vw;bottom:calc(3.2vh + 47px);font:600 clamp(10px,1.05vw,13px) Arial;text-shadow:1px 2px 6px #000}
+@media (max-width:650px){button,select{padding:.68em .79em}#ui footer{gap:4px}#note{display:none}}
+</style>
+<body><main id="ui"><header><div id="brand"><b>BLAZE</b> HOOPS</div><select id="court" aria-label="Choose a court"></select><button id="hide" title="Hide controls. Tap to restore.">⛶</button></header>
+<div id="note">Drag to look around · Tap the court to move</div>
+<footer><button id="mode">Follow</button><button id="turn">Reverse</button><button id="cast">Players</button><button id="drop">Ball test</button><button id="flex">Rim load</button></footer></main>
+<div id="load">OPENING COURT</div>
+<script type=importmap>@@MAP@@</script><script>window.ASSETS=@@DATA@@</script><script type=module>@@JS@@</script></body></html>
