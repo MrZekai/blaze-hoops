@@ -3,12 +3,12 @@
     {
       "score": 1,
       "mode": "Clean shot",
-      "time": 2.5416666666666603,
+      "time": 2.5166666666666604,
       "events": [
         {
           "type": "NetContact",
           "id": 1,
-          "shotId": 1797355874801,
+          "shotId": 1797356068028,
           "time": 1.2666666666666646,
           "episode": 1,
           "downward": true,
@@ -23,7 +23,7 @@
         {
           "type": "Score",
           "id": 2,
-          "shotId": 1797355874801,
+          "shotId": 1797356068028,
           "time": 1.274999999999998,
           "hoop": "R",
           "position": [
@@ -35,7 +35,7 @@
         {
           "type": "Floor",
           "id": 3,
-          "shotId": 1797355874801,
+          "shotId": 1797356068028,
           "time": 1.6555199908142288,
           "position": [
             9.257889622862056,
@@ -52,12 +52,12 @@
     {
       "score": 2,
       "mode": "Power finish",
-      "time": 2.508333333333327,
+      "time": 2.5499999999999936,
       "events": [
         {
           "type": "Score",
           "id": 1,
-          "shotId": 1797355881629,
+          "shotId": 1797356073550,
           "time": 0.09999999999999999,
           "hoop": "R",
           "position": [
@@ -69,7 +69,7 @@
         {
           "type": "NetContact",
           "id": 2,
-          "shotId": 1797355881629,
+          "shotId": 1797356073550,
           "time": 0.15833333333333333,
           "episode": 1,
           "downward": true,
@@ -84,7 +84,7 @@
         {
           "type": "Floor",
           "id": 3,
-          "shotId": 1797355881629,
+          "shotId": 1797356073550,
           "time": 0.5017078660848244,
           "position": [
             8.000005035917702,
@@ -97,7 +97,7 @@
         {
           "type": "NetContact",
           "id": 4,
-          "shotId": 1797355881629,
+          "shotId": 1797356073550,
           "time": 1.083333333333332,
           "episode": 2,
           "downward": false,
@@ -112,7 +112,7 @@
         {
           "type": "Floor",
           "id": 5,
-          "shotId": 1797355881629,
+          "shotId": 1797356073550,
           "time": 1.9034868493628454,
           "position": [
             8.388755159808921,
@@ -127,14 +127,14 @@
       "netContacts": 2
     },
     {
-      "score": 3,
+      "score": 2,
       "mode": "From below",
-      "time": 2.533333333333327,
+      "time": 2.5416666666666603,
       "events": [
         {
           "type": "NetContact",
           "id": 1,
-          "shotId": 1797355886241,
+          "shotId": 1797356077989,
           "time": 0.03333333333333333,
           "episode": 1,
           "downward": false,
@@ -147,21 +147,21 @@
           "energyAfter": 6.421392272529088
         },
         {
-          "type": "Score",
+          "type": "UnderRim",
           "id": 2,
-          "shotId": 1797355886241,
-          "time": 0.8916666666666659,
+          "shotId": 1797356077989,
+          "time": 0.15833333333333333,
           "hoop": "R",
           "position": [
-            7.999928074974376,
-            2.912,
-            -0.00010393101878268453
+            7.999990234847781,
+            3.041,
+            -0.000014255115596089399
           ]
         },
         {
           "type": "NetContact",
           "id": 3,
-          "shotId": 1797355886241,
+          "shotId": 1797356077989,
           "time": 0.9666666666666657,
           "episode": 2,
           "downward": true,
@@ -176,7 +176,7 @@
         {
           "type": "Floor",
           "id": 4,
-          "shotId": 1797355886241,
+          "shotId": 1797356077989,
           "time": 1.3510917383660308,
           "position": [
             8.000049584726824,
@@ -187,18 +187,18 @@
           "tangentialImpulse": 0.16451585234710564
         }
       ],
-      "swish": true,
+      "swish": false,
       "netContacts": 2
     },
     {
-      "score": 3,
+      "score": 2,
       "mode": "Side contact",
-      "time": 2.5416666666666603,
+      "time": 2.508333333333327,
       "events": [
         {
           "type": "NetContact",
           "id": 1,
-          "shotId": 1797355890253,
+          "shotId": 1797356082592,
           "time": 0.05833333333333333,
           "episode": 1,
           "downward": true,
@@ -213,7 +213,7 @@
         {
           "type": "NetContact",
           "id": 2,
-          "shotId": 1797355890253,
+          "shotId": 1797356082592,
           "time": 0.12499999999999999,
           "episode": 2,
           "downward": true,
@@ -228,7 +228,7 @@
         {
           "type": "Floor",
           "id": 3,
-          "shotId": 1797355890253,
+          "shotId": 1797356082592,
           "time": 0.7423617994818908,
           "position": [
             10.659160228072293,
@@ -241,7 +241,7 @@
         {
           "type": "Floor",
           "id": 4,
-          "shotId": 1797355890253,
+          "shotId": 1797356082592,
           "time": 1.8776518094500765,
           "position": [
             14.402874392053192,
@@ -256,14 +256,14 @@
       "netContacts": 2
     },
     {
-      "score": 4,
+      "score": 3,
       "mode": "Rim test",
-      "time": 2.5166666666666604,
+      "time": 2.508333333333327,
       "events": [
         {
           "type": "Rim",
           "id": 1,
-          "shotId": 1797355894071,
+          "shotId": 1797356086748,
           "time": 0.0710309552448474,
           "hoop": "R",
           "position": [
@@ -277,7 +277,7 @@
         {
           "type": "Board",
           "id": 2,
-          "shotId": 1797355894071,
+          "shotId": 1797356086748,
           "time": 0.15833333333333333,
           "hoop": "R",
           "position": [
@@ -291,7 +291,7 @@
         {
           "type": "Rim",
           "id": 3,
-          "shotId": 1797355894071,
+          "shotId": 1797356086748,
           "time": 0.9232716153294563,
           "hoop": "R",
           "position": [
@@ -305,7 +305,7 @@
         {
           "type": "Score",
           "id": 4,
-          "shotId": 1797355894071,
+          "shotId": 1797356086748,
           "time": 0.9999999999999989,
           "hoop": "R",
           "position": [
@@ -317,7 +317,7 @@
         {
           "type": "NetContact",
           "id": 5,
-          "shotId": 1797355894071,
+          "shotId": 1797356086748,
           "time": 0.9999999999999989,
           "episode": 1,
           "downward": true,
@@ -332,7 +332,7 @@
         {
           "type": "Floor",
           "id": 6,
-          "shotId": 1797355894071,
+          "shotId": 1797356086748,
           "time": 1.5394090378514542,
           "position": [
             6.801778767066412,
