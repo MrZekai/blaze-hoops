@@ -1,0 +1,41 @@
+name: Blaze Hoops V4 Android test APK
+on:
+  push:
+    branches: ['v0.2/gameplay-v4']
+    paths: ['Arcade2/android/**', '.github/workflows/gameplay-v4-android.yml', 'Arcade2/gameplay-integration/*.mjs', 'Arcade2/gameplay-integration/index.html', 'Arcade2/gameplay-systems/*.mjs']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Android SDK
+        run: |
+          set -euo pipefail
+          if [[ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" || ! -x "$ANDROID_HOME/build-tools/35.0.0/aapt2" ]]; then
+            sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          fi
+      - name: Build and verify APK
+        run: bash Arcade2/android/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Blaze-Hoops-V4-debug-apk
+          path: Arcade2/android/build/Blaze_Hoops_V4_debug.apk
+          retention-days: 30
+      - name: Save test APK to the V4 branch
+        run: |
+          set -euo pipefail
+          mkdir -p Arcade2/Builds
+          cp Arcade2/android/build/Blaze_Hoops_V4_debug.apk Arcade2/Builds/
+          test "$(stat -c%s Arcade2/Builds/Blaze_Hoops_V4_debug.apk)" -lt 40000000
+          (cd Arcade2/Builds && sha256sum Blaze_Hoops_V4_debug.apk > SHA256SUMS.txt)
+          git config user.name "blaze-hoops-build[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f Arcade2/Builds/Blaze_Hoops_V4_debug.apk Arcade2/Builds/SHA256SUMS.txt
+          git commit -m "Add V4 debug test APK ($(git rev-parse --short HEAD))"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin HEAD:"$GITHUB_REF_NAME"
