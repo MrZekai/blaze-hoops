@@ -1,0 +1,190 @@
+{
+  "total": 10000,
+  "scores": 3116,
+  "duplicate": 0,
+  "rim": 7770,
+  "board": 4159,
+  "rows": [
+    {
+      "distance": 4,
+      "pressure": 0,
+      "error": 0,
+      "makes": 500,
+      "attempts": 500,
+      "rim": 0,
+      "board": 0
+    },
+    {
+      "distance": 4,
+      "pressure": 0,
+      "error": 0.5,
+      "makes": 259,
+      "attempts": 500,
+      "rim": 500,
+      "board": 7
+    },
+    {
+      "distance": 4,
+      "pressure": 0,
+      "error": -0.5,
+      "makes": 233,
+      "attempts": 500,
+      "rim": 439,
+      "board": 16
+    },
+    {
+      "distance": 4,
+      "pressure": 0,
+      "error": 1,
+      "makes": 0,
+      "attempts": 500,
+      "rim": 500,
+      "board": 500
+    },
+    {
+      "distance": 4,
+      "pressure": 0,
+      "error": -1,
+      "makes": 15,
+      "attempts": 500,
+      "rim": 500,
+      "board": 500
+    },
+    {
+      "distance": 4,
+      "pressure": 0.9,
+      "error": 0,
+      "makes": 354,
+      "attempts": 500,
+      "rim": 9,
+      "board": 0
+    },
+    {
+      "distance": 4,
+      "pressure": 0.9,
+      "error": 0.5,
+      "makes": 204,
+      "attempts": 500,
+      "rim": 500,
+      "board": 11
+    },
+    {
+      "distance": 4,
+      "pressure": 0.9,
+      "error": -0.5,
+      "makes": 216,
+      "attempts": 500,
+      "rim": 330,
+      "board": 212
+    },
+    {
+      "distance": 4,
+      "pressure": 0.9,
+      "error": 1,
+      "makes": 15,
+      "attempts": 500,
+      "rim": 500,
+      "board": 442
+    },
+    {
+      "distance": 4,
+      "pressure": 0.9,
+      "error": -1,
+      "makes": 15,
+      "attempts": 500,
+      "rim": 500,
+      "board": 357
+    },
+    {
+      "distance": 7,
+      "pressure": 0,
+      "error": 0,
+      "makes": 476,
+      "attempts": 500,
+      "rim": 0,
+      "board": 0
+    },
+    {
+      "distance": 7,
+      "pressure": 0,
+      "error": 0.5,
+      "makes": 133,
+      "attempts": 500,
+      "rim": 500,
+      "board": 47
+    },
+    {
+      "distance": 7,
+      "pressure": 0,
+      "error": -0.5,
+      "makes": 168,
+      "attempts": 500,
+      "rim": 403,
+      "board": 164
+    },
+    {
+      "distance": 7,
+      "pressure": 0,
+      "error": 1,
+      "makes": 0,
+      "attempts": 500,
+      "rim": 500,
+      "board": 500
+    },
+    {
+      "distance": 7,
+      "pressure": 0,
+      "error": -1,
+      "makes": 0,
+      "attempts": 500,
+      "rim": 500,
+      "board": 360
+    },
+    {
+      "distance": 7,
+      "pressure": 0.9,
+      "error": 0,
+      "makes": 230,
+      "attempts": 500,
+      "rim": 279,
+      "board": 73
+    },
+    {
+      "distance": 7,
+      "pressure": 0.9,
+      "error": 0.5,
+      "makes": 106,
+      "attempts": 500,
+      "rim": 474,
+      "board": 91
+    },
+    {
+      "distance": 7,
+      "pressure": 0.9,
+      "error": -0.5,
+      "makes": 160,
+      "attempts": 500,
+      "rim": 347,
+      "board": 226
+    },
+    {
+      "distance": 7,
+      "pressure": 0.9,
+      "error": 1,
+      "makes": 20,
+      "attempts": 500,
+      "rim": 494,
+      "board": 423
+    },
+    {
+      "distance": 7,
+      "pressure": 0.9,
+      "error": -1,
+      "makes": 12,
+      "attempts": 500,
+      "rim": 495,
+      "board": 230
+    }
+  ],
+  "execution": "Direct JavaScript kernel simulation, fixed seed 9012; no device or opponent test."
+}

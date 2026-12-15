@@ -56,7 +56,7 @@ export class Ball {
   this.p=pos.slice();this.v=vel.slice();this.hoops=hoops;this.shotId=shotId;this.sensor=new ScoreSensor(hoops);this.events=[];this.time=0;this.collisions=0;
  }
  step(dt=DT){
-  this.time+=dt;this.v[1]-=G*dt;
+  this.time+=dt;this.v[1]-=G*dt/2;
   let remain=dt;
   for(let iter=0;iter<5&&remain>1e-7;iter++){
    const a=this.p.slice(),b=a.map((v,i)=>v+this.v[i]*remain);
@@ -69,15 +69,16 @@ export class Ball {
    else if(vn<0)this.v=this.v.map((v,i)=>v-vn*hit.n[i]);
    remain*=1-hit.t;if(hit.t<.0001)remain*=.85;
   }
-  if(this.p[1]<BALL_RADIUS)this.p[1]=BALL_RADIUS;
+  this.v[1]-=G*dt/2;if(this.p[1]<BALL_RADIUS)this.p[1]=BALL_RADIUS;
   if(this.sensor.events.length>0&&!this.events.some(e=>e.type==='Score'))this.events.push({...this.sensor.events[0],time:this.time});
  }
 }
 export function shotVelocity(p,h,{error=0,pressure=0,motion=0,rng=Math.random}={}){
  const dx=h.x-p[0],dz=h.z-p[2],d=Math.hypot(dx,dz),dy=h.y-p[1];if(d<.3)throw Error('Use layup or dunk at close range');
- const angle=(52-clamp((d-2)/6,0,1)*6)*Math.PI/180,cos=Math.cos(angle);
- const speed=Math.sqrt(G*d*d/(2*cos*cos*Math.max(.2,d*Math.tan(angle)-dy)))*(1+.04*clamp(error,-1,1));
- const phi=Math.atan2(dz,dx)+(rng()*2-1)*(.004+.022*pressure+.010*motion);
+ // Solve a 56-degree descending entry angle, not a shallow launch that strikes the rim.
+ const angle=Math.atan(Math.tan(56*Math.PI/180)+2*dy/d),cos=Math.cos(angle);
+ const speed=Math.sqrt(G*d*d/(2*cos*cos*Math.max(.2,d*Math.tan(angle)-dy)))*(1+(error<0?.019:.035)*(1-.40*clamp((d-4)/3,0,1))*clamp(error,-1,1)+(rng()*2-1)*(.0018+.006*pressure));
+ const phi=Math.atan2(dz,dx)+(rng()*2-1)*(.009+.0015*clamp((d-4)/3,0,1)+.011*pressure+.010*motion+.008*error*error);
  return [Math.cos(phi)*speed*cos,speed*Math.sin(angle),Math.sin(phi)*speed*cos];
 }
 export function seeded(seed=1234){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
