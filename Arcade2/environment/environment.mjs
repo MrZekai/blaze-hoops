@@ -52,7 +52,7 @@ export async function loadCourt(id=0){
  const h=goals.map(x=>x.h)
  const ports=()=>goals.map(({h})=>({id:h.id,center:frame(h).center,board:boardBox(h),anchors:netAnchors(h),hinge:frame(h).pivot}))
  return {id,c,scene,root,goals,h,ports,bounds,street,
-  draw(renderer,cam,t,force=false){floor.reflect(renderer,cam,t,force);renderer.render(scene,cam)},
+  draw(renderer,cam,t,force=false){street.updateCrowd?.(t);floor.reflect(renderer,cam,t,force);renderer.render(scene,cam)},
   dispose(){floor.dispose();free(scene);free(details.scene);for(const t of Object.values(tex))t.dispose()}}
 }
 // The viewer and the production host use the same camera. Change attack only
@@ -70,17 +70,29 @@ export class FollowCamera{
   const k=this.ready?1-Math.exp(-dt*7):1;this.heading+=delta*k
   const h=this.heading,wide=Math.max(0,1.64-cam.aspect)
   const d=3.43+wide*1.52-close*.71
-  const shoulder=(p.z*sign>.14?-.76:.76)
+  if(p.z*sign>.55)this.side=-1
+  if(p.z*sign<-.55||!this.ready&&p.z*sign<=.55)this.side=1
+  const shoulder=.76*this.side
   const pos=V(-d*Math.cos(h)-shoulder*Math.sin(h),1.36+close*.37,d*-Math.sin(h)+shoulder*Math.cos(h)).add(V(p.x,0,p.z))
   pos.x=T.MathUtils.clamp(pos.x,-b.x,b.x);pos.z=T.MathUtils.clamp(pos.z,-b.z,b.z)
+  // Slide along the baseline when the rear wall limits the viewing distance.
+  const dx=Math.abs(pos.x-p.x),dz=pos.z-p.z
+  if(dx*dx+dz*dz<9.61){
+    const spread=Math.sqrt(9.61-dx*dx)
+    const direction=Math.abs(p.z)>2.35?-Math.sign(p.z):Math.sign(dz||1)
+    pos.z=p.z+direction*spread
+  }
   if(Math.abs(Math.abs(pos.x)-10.44)<.54&&Math.abs(pos.z)<.7)pos.z=pos.z<0?-.75:.75
   if(Math.abs(Math.abs(pos.x)-8.6)<1.17&&Math.abs(pos.z)<1.06)pos.y=Math.min(pos.y,2.44)
   cam.position.lerp(pos,this.ready?1-Math.exp(-dt*13):1)
   if(Math.abs(Math.abs(cam.position.x)-10.44)<.54&&Math.abs(cam.position.z)<.7)cam.position.z=cam.position.z<0?-.75:.75
-  const look=V(p.x,1.32,p.z).lerp(def,.16).lerp(target,.18)
+  const look=V(p.x,1.32,p.z).lerp(def,.16).lerp(target,Math.min(.18,1.28/Math.max(1,p.distanceTo(target))))
   look.y=1.30+Math.max(0,ball[1]-2)*.24+close*.64
   cam.lookAt(look)
-  cam.fov=49+Math.max(0,2.6-Math.hypot(pos.x-p.x,pos.z-p.z))*14+wide*18-close*1.5
+  const distance=Math.max(1,Math.hypot(cam.position.x-p.x,cam.position.z-p.z))
+  const tilt=Math.atan2(look.y-cam.position.y,Math.hypot(cam.position.x-look.x,cam.position.z-look.z))
+  const feet=Math.atan2(cam.position.y,distance)+tilt
+  cam.fov=Math.min(82,Math.max(49+wide*18-close*1.5,feet*360/PI+4))
   cam.updateProjectionMatrix()
   this.ready=true
   return cam

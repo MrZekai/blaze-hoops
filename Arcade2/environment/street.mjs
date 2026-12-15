@@ -113,7 +113,12 @@ export function brooklyn(E,t,forge){
  function brownstone(x,z,a,y,lod=false){
   const p=group(o,x,y,z,a)
   box(p,0,6.2,-4.58,12.6,12.4,9.12,red)
-  face(p,0,6.2,0,12.6,12.4,wall)
+  const facade=wall.clone(),map=t.brick.clone()
+  map.wrapS=T.RepeatWrapping;map.offset.x=(Math.round(x/12.7)+Math.sign(z))/3
+  map.needsUpdate=true;facade.map=map
+  if(x>4)facade.color.set('#ccafa3')
+  if(x< -4)facade.color.set('#edb183')
+  face(p,0,6.2,0,12.6,12.4,facade)
   for(let k of [-1,1])face(p,k*6.315,6.2,-4.58,9.18,12.4,wall,k*PI/2)
   p.add(forge.getObjectByName('Escape').clone())
   const cap=forge.getObjectByName('Cornice').clone();cap.position.y=12.4;p.add(cap)

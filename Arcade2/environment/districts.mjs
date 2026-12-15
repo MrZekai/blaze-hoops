@@ -88,9 +88,20 @@ function coast(E,t){
  const g=group(o,15.2,0,7.1,-PI/2+.24),ivory=std('#e7cda7'),teal=std('#428387')
  for(let k of [-1,1])for(let s of [-1,1])box(g,k*1.26,.84,s*.92,.122,1.68,.125,wood)
  box(g,0,1.66,0,3.7,.133,2.7,wood);box(g,0,2.18,-.36,2.5,1.06,1.98,teal)
- box(g,0,3.02,-.36,2.39,.69,1.88,metal)
+ const glazing=t.shore.clone();glazing.repeat.set(.31,.28);glazing.offset.set(.12,.14);glazing.needsUpdate=true
+ box(g,0,3.02,-.36,2.39,.69,1.88,flat('#a699bf',{map:glazing}))
+ for(let side of [-1,1]){
+  for(let z of [-1.32,-.69,-.04,.58])box(g,side*1.19,3.02,z,.069,.72,.066,ivory)
+  for(let j=0;j<10;j++)box(g,1.251*side,1.74+j*.098,-.36,.024,.016,1.98,ivory)
+  beam(g,[1.46+side*.37,2.26,1.23],[1.46+side*.37,.72,3.94],.031,ivory)
+  beam(g,[1.46+side*.37,.72,3.94],[1.46+side*.37,0,3.94],.029,wood)
+  beam(g,[1.26*side,.06,.92],[-1.26*side,1.61,.92],.058,wood)
+ }
+ const ring=mesh(g,new T.TorusGeometry(.23,.047,8,36),std('#fa5023'),-1.11,2.2,1.31)
+ for(let i=0;i<4;i++)mesh(ring,new T.TorusGeometry(.23,.049,8,6,.35),ivory).rotation.z=i*PI/2
  for(let x of [-1.17,-.37,.37,1.17])box(g,x,3.02,.614,.066,.72,.07,ivory)
- box(g,0,3.44,-.36,3,.14,2.56,ivory)
+ box(g,0,3.44,-.36,3.15,.12,2.91,ivory).rotation.x=.095
+ box(g,0,3.58,1.07,3.17,.094,.084,teal)
  for(let j=0;j<10;j++)box(g,0,1.74+j*.098,.641,2.5,.018,.024,ivory)
  face(g,0,2.2,.666,1.38,.45,flat('#fff',{map:decal('COAST  04','#e68744','#fff6cb')}))
  for(let x of [-1.6,1.6])box(g,x,2.12,1.22,.066,.991,.066,ivory)
@@ -102,15 +113,18 @@ function coast(E,t){
 }
 function towers(E,t,city){
  const {r,ornament:o,pink,ice,metal,al,mark}=E
- const glazing=flat(city?'#9697e8':'#d6b4c3',{map:t.towers})
- const curtain=flat(city?'#5257a1':'#9e7286',{map:t.towers})
+ const panes=['#9697e8','#5257a1','#96d1ed','#dd97b5'].map((col,i)=>{
+  const map=t.towers.clone();map.wrapS=map.wrapT=T.RepeatWrapping
+  map.offset.set(i*.25,i*.2);map.needsUpdate=true
+  return flat(city?col:['#d6b4c3','#9e7286','#98a8c8','#f6bb95'][i],{map})
+ })
  function tower(x,z,w,h,ang,index){
   const g=group(o,x,city?0:-26,z,ang)
   for(let i=0;i<4;i++){
     let side=group(g,0,0,0,PI*i*.5)
     let j=0
     const n=Math.max(2,Math.round(h/(w*.78)))
-    for(;j<n;j++)face(side,0,(j+.5)*h/n,w*.5,w,h/n,i%2?curtain:glazing)
+    for(;j<n;j++)face(side,0,(j+.5)*h/n,w*.5,w,h/n,panes[(i+j*2+index)%4])
     for(let k=0;k<=4;k++)box(side,(k/4-.5)*w,h/2,w/2+.06,.117,h,.118,metal)
     for(let k=0;k<=n;k++)box(side,0,k*h/n,w/2+.02,w+.15,.18,.19,metal)
     if(city&&index%3!==0){

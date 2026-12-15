@@ -215,7 +215,14 @@ export async function characters(env,{spectatorsOnly=false}={}){
  const b=spectatorsOnly?null:prepare(model,'08',env.id===1||env.id===2?dark:def,1)
  const hero=group(actors),defender=group(actors);if(!spectatorsOnly){hero.add(a.rig);defender.add(b.rig)}
  // Spectator skinning is baked once, then grouped into two static instanced draws.
- const crowd=group(env.root),rnd=random(53)
+ const crowd=group(env.root),rnd=random(53),poses=[]
+ env.street.updateCrowd=time=>{
+  for(const [inst,i,o,phase,seat] of poses){
+    const lean=.025*Math.sin(time*1.32+phase)+.013*Math.sin(time*.68+phase*3)
+    o.rotation.x=lean;o.position.y=seat+.45*(1-Math.cos(lean))
+    o.updateMatrix();inst.setMatrixAt(i,o.matrix);inst.instanceMatrix.needsUpdate=true
+  }
+ }
  for(let mode of [2,3]){
   let extra=prepare(model,'',dark,mode),geo=bake(extra.rig),where=[]
   const material=std('white',{vertexColors:true,roughness:.82})
@@ -231,11 +238,13 @@ export async function characters(env,{spectatorsOnly=false}={}){
    if(env.id===3&&side<0)z=6.47
    where.push([x,y,z*side,side===1?PI:0])
   }
+  if(!where.length)continue
   let inst=new T.InstancedMesh(geo,material,where.length),o=new T.Object3D()
   where.forEach(([x,y,z,ang],i)=>{
-    o.position.set(x,y,z);o.rotation.y=ang+(rnd()-.5)*.58
+    o.position.set(x,y,z);o.rotation.order='YXZ';o.rotation.y=ang+(rnd()-.5)*.58
     o.scale.set(.89+rnd()*.15,.9+rnd()*.13,.96);o.updateMatrix()
-    inst.setMatrixAt(i,o.matrix);inst.setColorAt(i,new T.Color(['#fddaca','#83abce','#ffe8d2','#eb867d','#78a795','#ffffff'][i%6]))
+    inst.setMatrixAt(i,o.matrix);inst.setColorAt(i,new T.Color(['#fddaca','#c7d7e8','#ffe8d2','#ebae93','#cccfb1','#ffffff'][i%6]))
+    if(mode===2&&i%3!==0)poses.push([inst,i,o.clone(),i*2.39,y])
   })
   inst.castShadow=true;crowd.add(inst)
  }

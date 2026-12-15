@@ -4,9 +4,9 @@
   "data": [
     {
       "name": "Brooklyn_Underground",
-      "draws": 293,
-      "triangles": 477046,
-      "textures": 35,
+      "draws": 301,
+      "triangles": 477026,
+      "textures": 36,
       "subject": [
         1.8775374837045042,
         0.7924744841802276,
@@ -207,8 +207,8 @@
     },
     {
       "name": "Sunset_Coast",
-      "draws": 273,
-      "triangles": 350350,
+      "draws": 281,
+      "triangles": 353446,
       "textures": 35,
       "subject": [
         1.8775374837045042,
@@ -410,7 +410,7 @@
     },
     {
       "name": "Neon_District",
-      "draws": 294,
+      "draws": 298,
       "triangles": 311554,
       "textures": 37,
       "subject": [
@@ -613,7 +613,7 @@
     },
     {
       "name": "Skyline_Rooftop",
-      "draws": 267,
+      "draws": 271,
       "triangles": 278030,
       "textures": 32,
       "subject": [
