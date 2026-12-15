@@ -1,5 +1,5 @@
 // Headless ball kernel. No render, DOM, or predetermined score result.
-export const G=9.81, BALL_RADIUS=.12, RIM_Y=3.05, RIM_RADIUS=.245, RIM_TUBE=.020, DT=1/120;
+export const G=9.81, BALL_RADIUS=.12, RIM_Y=3.05, RIM_RADIUS=.234, RIM_TUBE=.009, DT=1/120;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const len=a=>Math.hypot(...a);
@@ -28,7 +28,7 @@ export class ScoreSensor {
 }
 function rimContact(p,h){
  const dx=p[0]-h.x,dz=p[2]-h.z,r=Math.hypot(dx,dz),q=[h.x+RIM_RADIUS*(r>1e-9?dx/r:1),h.y,h.z+RIM_RADIUS*(r>1e-9?dz/r:0)],v=sub(p,q);
- return {d:len(v)-RIM_TUBE-BALL_RADIUS,n:norm(v),e:.55,type:'Rim'};
+ return {d:len(v)-RIM_TUBE-BALL_RADIUS,n:norm(v),e:.74,type:'Rim'};
 }
 function boardContact(p,h){
  const lo=[h.boardX-.035,h.y-.055,h.z-.9],hi=[h.boardX+.035,h.y+.995,h.z+.9];
@@ -38,7 +38,7 @@ function boardContact(p,h){
  return {d:-nearest-BALL_RADIUS,n,e:.65,type:'Board'};
 }
 function contacts(a,b,hoops){
- const list=[p=>({d:p[1]-BALL_RADIUS,n:[0,1,0],e:.78,type:'Floor'})];
+ const list=[p=>({d:p[1]-BALL_RADIUS,n:[0,1,0],e:.767,type:'Floor'})];
  for(const h of hoops){
   if(Math.min(a[0],b[0])>h.x+1.6||Math.max(a[0],b[0])<h.x-1.6||Math.min(a[1],b[1])>4.5||Math.max(a[1],b[1])<2.6||Math.min(a[2],b[2])>h.z+1.2||Math.max(a[2],b[2])<h.z-1.2)continue;
   list.push(p=>rimContact(p,h),p=>boardContact(p,h));

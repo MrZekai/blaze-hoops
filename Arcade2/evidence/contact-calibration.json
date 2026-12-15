@@ -1,0 +1,88 @@
+{
+  "apex": 1.0464301563999996,
+  "rows": [
+    {
+      "name": "stationary",
+      "phase": "caught",
+      "events": [
+        {
+          "type": "Push",
+          "time": 0,
+          "gap": 0
+        },
+        {
+          "type": "Bounce",
+          "time": 0.18880614320782385,
+          "position": [
+            0,
+            0.12,
+            0
+          ],
+          "incoming": -5.481030668865698,
+          "up": 4.20395052301999
+        },
+        {
+          "type": "Catch",
+          "time": 0.5000000000000007,
+          "gap": 0.030097547068836272
+        }
+      ]
+    },
+    {
+      "name": "moving",
+      "phase": "caught",
+      "events": [
+        {
+          "type": "Push",
+          "time": 0,
+          "gap": 0
+        },
+        {
+          "type": "Bounce",
+          "time": 0.18880614320782385,
+          "position": [
+            0.5664184296234717,
+            0.12,
+            0
+          ],
+          "incoming": -5.481030668865698,
+          "up": 4.20395052301999
+        },
+        {
+          "type": "Catch",
+          "time": 0.5000000000000007,
+          "gap": 0.030106603870144924
+        }
+      ]
+    },
+    {
+      "name": "crossover",
+      "phase": "caught",
+      "events": [
+        {
+          "type": "Push",
+          "time": 0,
+          "gap": 0
+        },
+        {
+          "type": "Bounce",
+          "time": 0.18880614320782385,
+          "position": [
+            0.28320921481173583,
+            0.12,
+            0.2999999999999999
+          ],
+          "incoming": -5.481030668865698,
+          "up": 4.20395052301999
+        },
+        {
+          "type": "Catch",
+          "time": 0.508333333333334,
+          "gap": 0.027633207398394907
+        }
+      ]
+    }
+  ],
+  "execution": "Direct JavaScript candidate module simulation",
+  "visualIntegration": false
+}
