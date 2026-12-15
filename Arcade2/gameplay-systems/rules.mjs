@@ -11,5 +11,8 @@ export function country(x){check(x===null||typeof x==='string'&&/^[A-Z]{2}$/.tes
 export function timestamp(x){return int(x,0,253402300799999)}
 export function dayNumber(x){return Math.floor(timestamp(x)/86400000)}
 export function clone(x){return JSON.parse(JSON.stringify(x))}
-export function same(a,b){return JSON.stringify(a)===JSON.stringify(b)}
+export function same(a,b){
+ if(a===b)return true;if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+ const ak=Object.keys(a),bk=Object.keys(b);return ak.length===bk.length&&ak.every(k=>Object.hasOwn(b,k)&&same(a[k],b[k]));
+}
 export function money(a,b){return int(a+b)}

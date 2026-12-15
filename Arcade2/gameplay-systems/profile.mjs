@@ -60,7 +60,7 @@ export class ProfileStore{
  purchaseCosmetic(item){check(Object.hasOwn(COSMETICS,item),'Unknown cosmetic');return this.#apply('purchase',item,{item},p=>{check(!p.inventory.includes(item)&&p.blazeCoins>=COSMETICS[item],'Insufficient coins or owned');p.blazeCoins-=COSMETICS[item];p.inventory.push(item);return {coins:-COSMETICS[item]}})}
  getAdReceipt(attemptId){id(attemptId);const r=this.#read().receipts.find(r=>r.kind==='ad'&&r.id===attemptId);return r?clone(r):null}
  // Internal local-test callback port, never wire directly to production UI.
- grantAd({attemptId,placement,mode,completedAt,matchId=null,tournamentId=null}){
+ grantAd({attemptId,placement,mode,completedAt,matchId=null,tournamentId=null,runSnapshot=null}){
   check(mode==='local-test'&&CONFIG.ads.placements.includes(placement),'No live ad provider');id(attemptId);timestamp(completedAt);
   const old=this.getAdReceipt(attemptId);
   if(old){check(old.data.placement===placement&&old.data.matchId===matchId&&old.data.tournamentId===tournamentId,'Conflicting ad receipt');return {applied:false,profile:this.state,receipt:old}}
@@ -69,12 +69,14 @@ export class ProfileStore{
    const d=daily(p,day);check(d.adRewards<CONFIG.ads.maxDailyRewards,'Daily ad reward limit reached');let coins=0,token=null;
    if(placement==='PostMatchDouble'){
     id(matchId);check(tournamentId===null,'Unexpected tournament ID');const m=p.receipts.find(r=>r.kind==='match'&&r.id===matchId);
-    check(m&&m.reward.baseCoins>0&&dayNumber(m.data.completedAt)===day,'No eligible same-day match win');
+    check(m&&m.reward.baseCoins>0&&m.data.completedAt<=completedAt&&dayNumber(m.data.completedAt)===day,'No eligible same-day match win');
     check(!p.receipts.some(r=>r.kind==='ad'&&r.data.placement===placement&&r.data.matchId===matchId),'Match reward already doubled');coins=m.reward.baseCoins;
    }else if(placement==='DailyBonus'){
     check(matchId===null&&tournamentId===null,'Unexpected target');check(!p.receipts.some(r=>r.kind==='ad'&&r.data.placement===placement&&r.data.day===day),'Daily bonus already claimed');coins=CONFIG.ads.dailyBonusCoins;
    }else{
-    id(tournamentId);id(matchId);check(!p.receipts.some(r=>r.kind==='ad'&&r.data.placement===placement&&r.data.tournamentId===tournamentId),'Continue already granted');
+    id(tournamentId);id(matchId);
+    const run=TournamentRun.restore(runSnapshot).state;check(CONFIG.ads.maxContinuesPerRun>0&&run.tournamentId===tournamentId&&run.playerId===p.playerId&&run.difficulty!=='Hard'&&!run.adContinued&&run.offer?.matchId===matchId&&run.played.at(-1).completedAt<=completedAt,'Continue not eligible');
+    check(!p.receipts.some(r=>r.kind==='ad'&&r.data.placement===placement&&r.data.tournamentId===tournamentId),'Continue already granted');
     token={kind:'local-test-continue',attemptId,tournamentId,matchId,playerId:p.playerId,completedAt};
    }
    d.adRewards++;p.blazeCoins=money(p.blazeCoins,coins);return {coins,token,use:'cosmetic-only-or-unranked-continue'};

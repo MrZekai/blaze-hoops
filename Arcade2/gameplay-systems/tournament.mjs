@@ -11,7 +11,10 @@ export function TournamentDefinition(data){
  rewards.placementPoints.Champion=int(data.rewards?.placementPoints?.Champion??CONFIG.leaderboard.placementPoints.Champion);
  return {id:id(data.id),name:data.name,court:data.court,participantCount:n,rewards,unlock};
 }
-export const BROOKLYN_CROWN=Object.freeze(TournamentDefinition(CONFIG.tournaments[0]));
+export const TOURNAMENT_DEFINITIONS=Object.freeze(CONFIG.tournaments.map(x=>deepFreeze(TournamentDefinition(x))));
+function deepFreeze(x){if(x&&typeof x==='object'){Object.values(x).forEach(deepFreeze);Object.freeze(x)}return x}
+export const BROOKLYN_CROWN=TOURNAMENT_DEFINITIONS[0];
+export function isOfficialDefinition(def){return TOURNAMENT_DEFINITIONS.some(x=>same(x,def))}
 export function isUnlocked(def,profile){const d=TournamentDefinition(def),s=profile?.stats??{};return (s.wins??0)>=d.unlock.minWins&&(s.championships??0)>=d.unlock.minChampionships}
 function initial({tournamentId,definition,entrants,difficulty,playerId}){
  id(tournamentId);id(playerId);level(difficulty);const d=TournamentDefinition(definition);
@@ -26,12 +29,12 @@ function locate(s,matchId){const r=s.rounds.findIndex(row=>row.some(m=>m.id===ma
 function advanceWinner(s,r,i,m,at){if(r<s.rounds.length-1)s.rounds[r+1][Math.floor(i/2)].players[i%2]=m.result.winner;else{s.champion=m.result.winner;s.completedAt=at}}
 function apply(s,a){
  if(a.type==='record'){
-  const result=validateResult(a.result);timestamp(a.completedAt);const old=s.played.find(x=>x.result.matchId===result.matchId);
+  const result=validateResult(a.result);timestamp(a.completedAt);check(same(result.streakConfig,CONFIG.match.streak),'Tournament match must use current streak rules');const old=s.played.find(x=>x.result.matchId===result.matchId);
   if(old){check(same(old.result,result)&&old.completedAt===a.completedAt,'Conflicting result');return false}
   const [r,i,m]=locate(s,result.matchId);check(ready(s).some(x=>x.id===m.id)&&result.players.every(p=>m.players.includes(p)),'Wrong or unready match');
-  check(s.played.every(x=>x.completedAt<=a.completedAt),'Completion time moved backwards');
+  check(s.played.every(x=>x.completedAt<=a.completedAt)&&(!s.continueReceipt||s.continueReceipt.completedAt<=a.completedAt),'Completion time moved backwards');
   m.result=result;s.played.push({stage:m.stage,result,completedAt:a.completedAt});
-  if(m.players.includes(s.playerId)&&result.winner!==s.playerId&&s.difficulty!=='Hard'&&!s.adContinued){
+  if(m.players.includes(s.playerId)&&result.winner!==s.playerId&&s.difficulty!=='Hard'&&CONFIG.ads.maxContinuesPerRun>0&&!s.adContinued){
    s.offer={matchId:m.id,stage:m.stage};return true;
   }
   advanceWinner(s,r,i,m,a.completedAt);return true;
@@ -43,7 +46,7 @@ function apply(s,a){
  if(a.type==='continue'){
   const t=a.token;check(t&&t.kind==='local-test-continue'&&t.playerId===s.playerId&&t.tournamentId===s.tournamentId,'Invalid continue token');id(t.attemptId);timestamp(t.completedAt);
   if(s.continueReceipt){check(same(s.continueReceipt,t),'Only one continue allowed');return false}
-  check(s.difficulty!=='Hard'&&!s.adContinued&&s.offer&&s.offer.matchId===t.matchId&&t.completedAt>=s.played.at(-1).completedAt,'Continue not eligible');
+  check(s.difficulty!=='Hard'&&CONFIG.ads.maxContinuesPerRun>0&&!s.adContinued&&s.offer&&s.offer.matchId===t.matchId&&t.completedAt>=s.played.at(-1).completedAt,'Continue not eligible');
   const [, ,m]=locate(s,t.matchId);m.id=id(m.id+':retry1');m.result=null;s.offer=null;s.adContinued=true;s.continueReceipt=clone(t);return true;
  }
  throw Error('Unknown tournament event');
@@ -81,7 +84,7 @@ function settle(s,run){
  const placement=s.champion===s.playerId?'Champion':last.stage==='Final'?'Runner-up':last.stage;
  const stages=[...new Set(matches.map(m=>m.stage))],roundCoins=stages.reduce((a,k)=>money(a,s.definition.rewards.roundCoins[k]),0);
  const championCoins=placement==='Champion'?s.definition.rewards.championCoins:0,matchWinCoins=matches.filter(m=>m.result.winner===s.playerId).length*CONFIG.economy.matchWin;
- const competitionPoints=s.difficulty==='Hard'&&!s.adContinued?s.definition.rewards.placementPoints[placement]:0;
+ const competitionPoints=s.difficulty==='Hard'&&!s.adContinued&&isOfficialDefinition(s.definition)?s.definition.rewards.placementPoints[placement]:0;
  return {version:VERSION,tournamentId:s.tournamentId,definitionId:s.definition.id,playerId:s.playerId,difficulty:s.difficulty,champion:s.champion,placement,adContinued:s.adContinued,completedAt:s.completedAt,roundCoins,championCoins,matchWinCoins,coins:money(roundCoins,championCoins),totalCoins:money(money(roundCoins,championCoins),matchWinCoins),competitionPoints,matchIds:matches.map(m=>m.result.matchId),run};
 }
 export function competitionPoints(runSnapshot){return TournamentRun.restore(runSnapshot).settlement().competitionPoints}

@@ -1,6 +1,6 @@
 import {CONFIG} from './config.mjs';
 import {check,id,int,country,timestamp,clone,same,money} from './rules.mjs';
-import {validateSettlement,competitionPoints} from './tournament.mjs';
+import {validateSettlement,competitionPoints,isOfficialDefinition} from './tournament.mjs';
 export {competitionPoints};
 export function weekStartUtc(ms){timestamp(ms);const d=new Date(ms),day=(d.getUTCDay()+6)%7;d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-day);return d.getTime()}
 export class LocalLeaderboard{
@@ -12,6 +12,7 @@ export class LocalLeaderboard{
   check(typeof identity.displayName==='string'&&identity.displayName===identity.displayName.trim()&&identity.displayName.length>0&&identity.displayName.length<=32,'Invalid display name');country(identity.country);
   if(s.adContinued)return {accepted:false,reason:'AdContinued'};
   if(s.difficulty!=='Hard')return {accepted:false,reason:'HardOnly'};
+  if(!isOfficialDefinition(s.run.start.definition))return {accepted:false,reason:'UnregisteredTournament'};
   const e={settlement:s,identity:{kind:identity.kind,playerId:id(identity.playerId),displayName:identity.displayName,country:identity.country,isCPU:false,label:identity.kind==='test-fixture'?'TEST':'Local player'}};
   const key=s.tournamentId,old=this.#entries.get(key);if(old){check(same(old,e),'Conflicting entry');return {accepted:false,reason:'Duplicate'}}
   this.#entries.set(key,e);return {accepted:true,reason:'LocalOnly'};

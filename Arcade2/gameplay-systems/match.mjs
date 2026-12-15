@@ -17,7 +17,10 @@ export class MatchManager{
   const step=Math.min(left,s.shotClockMs,s.phase==='regulation'?s.remainingMs:Infinity);s.elapsedMs=int(s.elapsedMs+step);s.shotClockMs-=step;if(s.phase==='regulation')s.remainingMs-=step;left-=step;
   if(s.phase==='regulation'&&s.remainingMs===0){
    if(s.scores[0]!==s.scores[1]){this.#finish(s.players[s.scores[0]>s.scores[1]?0:1],'TimeExpired');break}
-   s.phase='sudden-death';s.shotClockMs=SHOT_MS;this.#emit('suddenDeathStarted',{possession:s.possession});continue;
+   s.phase='sudden-death';
+   if(s.shotClockMs===0){const p=s.possession;this.#emit('shotClockExpired',{player:p});this.#endStreak(s.players.indexOf(p),'ShotClockExpired');this.#switch('ShotClockExpired')}
+   else s.shotClockMs=SHOT_MS;
+   this.#emit('suddenDeathStarted',{possession:s.possession});continue;
   }
   if(s.shotClockMs===0){const p=s.possession;this.#emit('shotClockExpired',{player:p});this.#endStreak(s.players.indexOf(p),'ShotClockExpired');this.#switch('ShotClockExpired')}
  }}

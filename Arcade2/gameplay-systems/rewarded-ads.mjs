@@ -8,7 +8,7 @@ export class RewardedAds{
   id(attemptId);check(CONFIG.ads.placements.includes(placement)&&!this.#pending.has(attemptId),'Invalid or duplicate ad attempt');
   let tournamentId=null;
   if(placement==='TournamentContinue'){
-   const s=run?.state;check(s&&s.playerId===this.#profile.state.playerId&&s.difficulty!=='Hard'&&!s.adContinued&&s.offer,'Continue not eligible');
+   const s=run?.state;check(s&&s.playerId===this.#profile.state.playerId&&s.difficulty!=='Hard'&&CONFIG.ads.maxContinuesPerRun>0&&!s.adContinued&&s.offer,'Continue not eligible');
    tournamentId=s.tournamentId;matchId=s.offer.matchId;
   }else if(placement==='PostMatchDouble')id(matchId);
   else check(matchId===null,'Unexpected match target');
@@ -19,7 +19,7 @@ export class RewardedAds{
   timestamp(completedAt);const p=this.#pending.get(id(attemptId));check(p&&['pending','completed'].includes(p.a.state),'No eligible attempt');
   const {a,run}=p;const old=this.#profile.getAdReceipt(attemptId);
   if(a.placement==='TournamentContinue'&&!old){const s=run.state;check(s.difficulty!=='Hard'&&!s.adContinued&&s.offer?.matchId===a.matchId,'Continue no longer eligible')}
-  const result=this.#profile.grantAd({attemptId,placement:a.placement,mode:a.mode,completedAt,matchId:a.matchId,tournamentId:a.tournamentId});
+  const result=this.#profile.grantAd({attemptId,placement:a.placement,mode:a.mode,completedAt,matchId:a.matchId,tournamentId:a.tournamentId,runSnapshot:run?.snapshot()??null});
   if(result.receipt.reward.token)run.continueWithAd(result.receipt.reward.token);
   a.state='completed';return {applied:result.applied,reward:clone(result.receipt.reward),profile:result.profile};
  }

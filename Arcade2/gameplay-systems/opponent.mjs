@@ -35,6 +35,6 @@ export class OpponentBrain{
 export function difficultyRecommendation(difficulty,history){
  level(difficulty);check(Array.isArray(history),'History required');const index=LEVELS.indexOf(difficulty);if(index===LEVELS.length-1)return null;
  const n=CONFIG.progression.consecutiveChampionships,tail=history.slice(-n);
- if(tail.length!==n||!tail.every(x=>x.difficulty===difficulty&&x.placement==='Champion'&&!x.adContinued))return null;
- return {current:difficulty,recommended:LEVELS[index+1],consecutiveChampionships:n,optional:true,reason:'You won two consecutive tournaments at this difficulty.'};
+ if(tail.length!==n||!tail.every(x=>x.difficulty===difficulty&&x.placement==='Champion'))return null;
+ return {current:difficulty,recommended:LEVELS[index+1],consecutiveChampionships:n,optional:true,reason:'You won '+n+' consecutive tournaments at this difficulty.'};
 }
