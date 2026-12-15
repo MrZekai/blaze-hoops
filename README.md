@@ -1,21 +1,14 @@
 # Blaze Hoops: 1v1 Basketball
 
-Depo: https://github.com/MrZekai/blaze-hoops.git
+## Current playable version: 2.5D arcade v0.1
+The owner approved a lightweight, zero-cost production direction on 2026-12-15. The previous 3D preparation and MPFB experiment are retained as historical work; the current playable game uses original Canvas/WebAudio and a native Android WebView wrapper.
 
-VARSAYIM — Blaze Hoops: 1v1 Basketball Android için çevrimdışı, yatay ekranda özgün 1v1 arcade basketbol projesidir. Bu çalışma hazırlık onayındadır. Henüz çalışır oyun yoktur.
+- [Android test APK](Arcade/Builds/Blaze_Hoops_v0.1_debug.apk)
+- [Game source](Arcade/index.html)
+- [Controls and build instructions](Arcade/README.md)
+- [Validation evidence](Evidence/Arcade-v0.1-validation.md)
 
-| Konum | İçerik | Durum | Sonraki adım |
-| --- | --- | --- | --- |
-| Docs 01–07 | Tasarım | Hazırlık | G0 onayı |
-| Docs 08–11 | Teknik | Hazırlık | G0 onayı |
-| Docs 12–14 | Blender | Hazırlık | G1 tek stil renderı |
-| Docs 15–16 | Denetim | Hazırlık | Kapılarda inceleme |
-| Docs 17-Temas | Temas | Hazırlık | Kuralları incele |
-| Docs 18-Magaza | Mağaza taslağı | Hazırlık | Metni incele |
-| Tasks 01–03 | Dilim, üretim ve takip işleri | Hazırlık | Bağımlılık sırasını izle |
-| Game/Assets/BlazeHoops | Core, Runtime, Presentation, Content, Tests | Boş iskelet | G2 uygulaması |
-| Art/Blender | Kaynak modeller ve animasyonlar | Boş iskelet | P01 stil denemesi |
-| Evidence ve Licenses | Kanıtlar ve lisans kayıtları | Boş iskelet | Her teslimde kayıt |
-| Tools/Blender | Blender araçları | Boş iskelet | Gerektikçe ekle |
+This is a functioning small offline game, not a Play Store-ready release. The Android debug APK was successfully compiled and signature-verified in public-repository GitHub Actions. Physical device tests and release signing remain pending. No third-party game assets, paid services or runtime backend.
 
-VARSAYIM — İşçilik GPT-6.1 Terra yüksek tarafından yürütülür. Baş mimar denetler. Her model ve klip için görsel kanıt ve açık onay gerekir. G0 hazırlığı, G1 yalnız P01 tek stil renderını, G2 dikey dilimi, G3 tam içeriği ve G4 sürümü onaylar.
+## Historical 3D plan
+The initial PDF, Docs, Tasks and original project skeleton are preserved for reference. Its 3D visual pipeline and full-content scope are superseded for the arcade version.
