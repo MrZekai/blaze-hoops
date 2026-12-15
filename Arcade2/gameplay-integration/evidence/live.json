@@ -1,0 +1,226 @@
+{
+  "source": "Blaze_Hoops_Brooklyn.html",
+  "sha256": "7417614c2be89006c90bd7cf7f58ac31a92a790e985bc3b05f938dab829d4c0a",
+  "renderer": "Chromium / SwiftShader / fixed-step input",
+  "matches": [
+    {
+      "difficulty": "Easy",
+      "physicalScores": 11,
+      "scoreChanges": 11,
+      "pairedScores": 11,
+      "releases": 24,
+      "misses": 13,
+      "renderedFrames": 7,
+      "actorMovedFrames": 4,
+      "pending": 0,
+      "errors": [],
+      "drawCalls": 115,
+      "triangles": 187362,
+      "camera": [
+        2.663271961719414,
+        2.1479598441487173,
+        -0.773284232902806
+      ],
+      "scoreboard": [
+        11,
+        1
+      ],
+      "actorPosesMatch": true,
+      "actions": {
+        "SpaceDown": 248,
+        "SpaceUp": 248,
+        "KeyCDown": 1130,
+        "KeyCUp": 1130,
+        "KeyXDown": 14,
+        "KeyXUp": 14
+      },
+      "matchEnd": {
+        "winner": "you",
+        "reason": "TargetScore",
+        "elapsedMs": 71191,
+        "scores": [
+          11,
+          1
+        ]
+      },
+      "shots": [
+        {
+          "id": "you",
+          "hits": 10,
+          "attempts": 19
+        },
+        {
+          "id": "cpu1",
+          "hits": 1,
+          "attempts": 5
+        }
+      ],
+      "nets": [
+        {
+          "contacts": 4,
+          "peakDisplacement": 0.6353251304691312
+        },
+        {
+          "contacts": 1,
+          "peakDisplacement": 0.46833251099161677
+        }
+      ],
+      "resultMode": "result",
+      "summary": "QUICK PLAY / EASY\nVICTORY\n11 ÔÇô 1\nYOU / CPU\n10 / 19\nSHOTS MADE\n+20\nBLAZE COINS\n\nFirst to 11\n\nPlay again\nÔÇ║\nMain menu\nÔÇ║",
+      "persisted": true,
+      "persistedResultMatches": true,
+      "profile": {
+        "wins": 1,
+        "losses": 0,
+        "coins": 25
+      },
+      "webglLost": false
+    },
+    {
+      "difficulty": "Medium",
+      "physicalScores": 11,
+      "scoreChanges": 11,
+      "pairedScores": 11,
+      "releases": 20,
+      "misses": 9,
+      "renderedFrames": 6,
+      "actorMovedFrames": 3,
+      "pending": 0,
+      "errors": [],
+      "drawCalls": 108,
+      "triangles": 180802,
+      "camera": [
+        6.163709623040745,
+        2.2305361563335326,
+        3.8764555480263767
+      ],
+      "scoreboard": [
+        11,
+        5
+      ],
+      "actorPosesMatch": true,
+      "actions": {
+        "SpaceDown": 111,
+        "SpaceUp": 111,
+        "KeyXDown": 6,
+        "KeyXUp": 6,
+        "KeyCDown": 939,
+        "KeyCUp": 939
+      },
+      "matchEnd": {
+        "winner": "you",
+        "reason": "TargetScore",
+        "elapsedMs": 68941,
+        "scores": [
+          11,
+          5
+        ]
+      },
+      "shots": [
+        {
+          "id": "you",
+          "hits": 8,
+          "attempts": 14
+        },
+        {
+          "id": "cpu1",
+          "hits": 3,
+          "attempts": 6
+        }
+      ],
+      "nets": [
+        {
+          "contacts": 10,
+          "peakDisplacement": 0.6454894437637697
+        },
+        {
+          "contacts": 4,
+          "peakDisplacement": 0.7482529466907099
+        }
+      ],
+      "resultMode": "result",
+      "summary": "QUICK PLAY / MEDIUM\nVICTORY\n11 ÔÇô 5\nYOU / CPU\n8 / 14\nSHOTS MADE\n+40\nBLAZE COINS\n\nFirst to 11\n\nPlay again\nÔÇ║\nMain menu\nÔÇ║",
+      "persisted": true,
+      "persistedResultMatches": true,
+      "profile": {
+        "wins": 2,
+        "losses": 0,
+        "coins": 65
+      },
+      "webglLost": false
+    },
+    {
+      "difficulty": "Hard",
+      "physicalScores": 15,
+      "scoreChanges": 15,
+      "pairedScores": 15,
+      "releases": 21,
+      "misses": 6,
+      "renderedFrames": 7,
+      "actorMovedFrames": 4,
+      "pending": 0,
+      "errors": [],
+      "drawCalls": 119,
+      "triangles": 188262,
+      "camera": [
+        -2.684352792132593,
+        1.75,
+        -1.457723153018925
+      ],
+      "scoreboard": [
+        12,
+        8
+      ],
+      "actorPosesMatch": true,
+      "actions": {
+        "SpaceDown": 143,
+        "SpaceUp": 143,
+        "KeyCDown": 1213,
+        "KeyCUp": 1213
+      },
+      "matchEnd": {
+        "winner": "you",
+        "reason": "TargetScore",
+        "elapsedMs": 78325,
+        "scores": [
+          12,
+          8
+        ]
+      },
+      "shots": [
+        {
+          "id": "you",
+          "hits": 7,
+          "attempts": 11
+        },
+        {
+          "id": "cpu1",
+          "hits": 8,
+          "attempts": 10
+        }
+      ],
+      "nets": [
+        {
+          "contacts": 17,
+          "peakDisplacement": 0.6645591104083308
+        },
+        {
+          "contacts": 18,
+          "peakDisplacement": 0.7482529466907099
+        }
+      ],
+      "resultMode": "result",
+      "summary": "QUICK PLAY / HARD\nVICTORY\n12 ÔÇô 8\nYOU / CPU\n7 / 11\nSHOTS MADE\n+20\nBLAZE COINS\n\nFirst to 11\n\nPlay again\nÔÇ║\nMain menu\nÔÇ║",
+      "persisted": true,
+      "persistedResultMatches": true,
+      "profile": {
+        "wins": 3,
+        "losses": 0,
+        "coins": 85
+      },
+      "webglLost": false
+    }
+  ],
+  "errors": [],
+  "ok": true
+}

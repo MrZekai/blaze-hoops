@@ -1,0 +1,92 @@
+TAP version 13
+# (node:53696) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Hard quarterfinal loss settles CPUs, receipts and ranking exactly once
+ok 1 - Hard quarterfinal loss settles CPUs, receipts and ranking exactly once
+  ---
+  duration_ms: 71.1437
+  type: 'test'
+  ...
+# Subtest: Hard championship resumes completed rounds and rebuilds personal ranking
+ok 2 - Hard championship resumes completed rounds and rebuilds personal ranking
+  ---
+  duration_ms: 78.6476
+  type: 'test'
+  ...
+# Subtest: Medium loss auto-declines continue without ad receipts
+ok 3 - Medium loss auto-declines continue without ad receipts
+  ---
+  duration_ms: 21.7256
+  type: 'test'
+  ...
+# Subtest: reload recovers run-first save after a profile write failure
+ok 4 - reload recovers run-first save after a profile write failure
+  ---
+  duration_ms: 28.45
+  type: 'test'
+  ...
+# Subtest: invalid local results cannot create receipts or advance the bracket
+ok 5 - invalid local results cannot create receipts or advance the bracket
+  ---
+  duration_ms: 4.5383
+  type: 'test'
+  ...
+# (node:57656) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: released shot crosses real hoop sensor before scoring; physical game replays
+ok 6 - released shot crosses real hoop sensor before scoring; physical game replays
+  ---
+  duration_ms: 387.2611
+  type: 'test'
+  ...
+# Subtest: early release physically misses and goes out before possession turns over
+ok 7 - early release physically misses and goes out before possession turns over
+  ---
+  duration_ms: 4.8377
+  type: 'test'
+  ...
+# Subtest: idle ball repeatedly strikes floor and stays above the physical floor
+ok 8 - idle ball repeatedly strikes floor and stays above the physical floor
+  ---
+  duration_ms: 11.9924
+  type: 'test'
+  ...
+# Subtest: idle human loses possession at exactly 12 active seconds
+ok 9 - idle human loses possession at exactly 12 active seconds
+  ---
+  duration_ms: 21.4249
+  type: 'test'
+  ...
+# Subtest: Easy CPU fixture finishes through physical play and validates
+ok 10 - Easy CPU fixture finishes through physical play and validates
+  ---
+  duration_ms: 317.7167
+  type: 'test'
+  ...
+# Subtest: Medium CPU fixture finishes through physical play and validates
+ok 11 - Medium CPU fixture finishes through physical play and validates
+  ---
+  duration_ms: 226.4958
+  type: 'test'
+  ...
+# Subtest: Hard CPU fixture finishes through physical play and validates
+ok 12 - Hard CPU fixture finishes through physical play and validates
+  ---
+  duration_ms: 351.8152
+  type: 'test'
+  ...
+# Subtest: career completes all seven bracket fixtures using only physical CPU play
+ok 13 - career completes all seven bracket fixtures using only physical CPU play
+  ---
+  duration_ms: 2175.3366
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3653.9927

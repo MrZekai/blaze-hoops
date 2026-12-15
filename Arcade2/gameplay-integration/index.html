@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#14131a"><title>Blaze Hoops • Brooklyn Underground</title>
+<!-- @@LICENSE@@ -->
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+:root{color-scheme:dark;--hot:#ff6b2b;--sand:#fff5df;--ink:#13121b;--edge:clamp(16px,3.8vw,72px);font-size:clamp(12px,2.25vmin,19px)}
+body{margin:0;overscroll-behavior:none;overflow:hidden;font-family:Arial,Helvetica,sans-serif;background:#14131a;color:var(--sand);font-weight:700;touch-action:none}
+body>canvas,.layer{position:fixed;inset:0;width:100%;height:100%}
+body>canvas{z-index:-1;display:block}
+[hidden]{display:none!important}
+button{color:inherit;background:#211e28de;cursor:pointer;border:none;font:inherit;padding:.86em 1.16em;border-radius:.56rem;touch-action:manipulation;transition:background .12s,transform .12s}
+button:active{transform:scale(.958)}
+button:focus-visible{outline:2px solid #fff3bb;outline-offset:3px}
+button:disabled{opacity:.52}
+@media (hover:hover){button:hover:not(:disabled){filter:brightness(1.25)}}
+b,h1,h2,.heavy,.act,.number{font-family:"Arial Black",Arial,Helvetica,sans-serif;font-style:italic;letter-spacing:-.055em;font-weight:1000}
+h1,h2,p{margin:0}
+svg{display:block;width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.row{display:flex;align-items:center;gap:.65rem}
+.spread{justify-content:space-between}
+.small{font-size:.77rem;letter-spacing:.13em;font-weight:800;text-transform:uppercase}
+.muted{color:#c3bec6}
+.hot{color:var(--hot)}
+.brand{width:3.3rem;height:3.3rem;color:var(--hot)}
+#home{background:linear-gradient(90deg,rgba(13,11,20,.96),rgba(17,12,23,.78) 22%,rgba(24,18,22,.24) 44%,transparent 66%),linear-gradient(0deg,#09081182,transparent 34%)}
+#nav{position:absolute;inset:max(env(safe-area-inset-top),4.3vh) max(env(safe-area-inset-right),var(--edge)) auto max(env(safe-area-inset-left),var(--edge))}
+#nav .badge{font-size:.86rem;letter-spacing:.17em}
+.pill{display:flex;align-items:center;gap:.56rem;padding:.76rem 1rem;border-radius:2rem;background:#111119d9;border:1px solid #ffffff27;font-size:.86rem}
+.coin{display:inline-grid;place-items:center;flex:none;border-radius:100%;border:2px solid #ffbd51;background:#ff9232;color:#3b2013;font-size:.88rem;width:1.35rem;height:1.35rem;font-family:Arial;font-style:italic;font-weight:1000;letter-spacing:0}
+#menu{position:absolute;top:21%;bottom:8%;left:max(env(safe-area-inset-left),calc(var(--edge) + .45rem));width:min(36vw,22.7rem);display:flex;flex-direction:column;justify-content:space-between}
+h1{font-size:min(10.3vw,15vh,7.3rem);line-height:.787;letter-spacing:-.085em;transform:skewX(-4deg) scaleX(.9);transform-origin:0 50%;filter:drop-shadow(0 .06em .02em #110c164d)}
+h1 span{display:block;color:var(--hot)}
+#location{border-left:.21rem solid var(--hot);margin-top:2.9vh;padding-left:.64rem;letter-spacing:.21em;line-height:1.2}
+#choices{display:grid;gap:1.4vh}
+#difficulty{display:flex;background:#13121cce;border:1px solid #ffffff35;border-radius:.72rem;padding:.25rem}
+#difficulty button{flex:1;background:none;color:#b8b4bc;font-size:.91rem;padding:.67em 0}
+#difficulty .selected{background:#fff0d9;color:#241922}
+.primary{background:var(--hot);color:#1b1111}
+.main-btn{font-size:1.18rem;min-height:3.35rem;border-radius:.68rem;display:flex;align-items:center;justify-content:space-between;gap:.6rem;letter-spacing:-.015em;padding:.91rem 1.23rem}
+#crown{background:#14131bee;border:1px solid #fff3d858}
+#crown svg,.reward{color:#ffc469}
+#help{position:absolute;bottom:8%;right:var(--edge)}
+#portrait{display:none}
+#hud{pointer-events:none}
+#hud button,#stick{pointer-events:auto}
+#pause{position:absolute;left:max(1.32rem,env(safe-area-inset-left));top:max(1rem,env(safe-area-inset-top));padding:.75rem}
+#score{position:absolute;top:max(.72rem,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;text-align:center;align-items:stretch;filter:drop-shadow(0 .16rem .38rem #100d1555)}
+.team{display:flex;background:#191721ef;align-items:center;gap:.85rem;padding:.42rem 1rem .42rem 1.25rem;border-bottom:3px solid transparent;position:relative}
+.team:first-child{border-radius:.7rem 0 0 .7rem}
+.team:last-child{border-radius:0 .7rem .7rem 0;padding:.42rem 1.25rem .42rem 1rem}
+.team.active{border-color:var(--hot)}
+.team .small{letter-spacing:.09em}
+.team b{font-size:1.93rem;line-height:1.17}
+#clocks{background:#100f18;padding:.43rem 1.05rem;display:grid;place-items:center;gap:.12rem}
+#time{font-variant-numeric:tabular-nums;font-weight:900;letter-spacing:.02em;line-height:1}
+#clock{font-size:.82rem;color:#ffc288;font-variant-numeric:tabular-nums}
+#clock.warn{color:#ff624f}
+.streak{display:flex;gap:.16rem;padding-top:.29rem}
+.streak i{height:.18rem;width:.79rem;transform:skewX(-24deg);background:#ffffff33}
+.streak .lit{background:var(--hot)}
+.team.fire{background:linear-gradient(#ac2e10,#ed621a)}
+.team.fire i{background:#fff}
+#toast,#hint,#pace{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;filter:drop-shadow(0 .08rem .36rem #0008)}
+#toast{top:3.98rem;left:max(1.45rem,env(safe-area-inset-left));transform:none;font-size:1.18rem;background:#11101ae3;padding:.43em .96em;border-left:.23rem solid var(--hot);border-radius:.24rem;text-transform:uppercase}
+#hint{bottom:3.7vh;background:#17151fd9;font-size:.82rem;padding:.52rem .9rem;border-radius:.5rem}
+#pace{right:max(1.2rem,env(safe-area-inset-right));left:auto;top:1rem;transform:none;text-align:right;font-size:.76rem;line-height:1.5;text-shadow:0 1px 5px #000}
+#pad{position:absolute;inset:29% 56% 0 0;pointer-events:auto;touch-action:none}
+#stick{position:absolute;width:clamp(83px,25vmin,162px);aspect-ratio:1;border:1.5px solid #fff9;border-radius:100%;background:#15121b49;left:max(env(safe-area-inset-left),7.6vw);bottom:9vh;box-shadow:0 0 0 5px #12101b33,inset 0 0 1.6rem #16121b55}
+#stick:before,#stick:after{content:"";position:absolute;background:#fff3;left:10%;width:80%;height:1px;top:50%}
+#stick:after{transform:rotate(90deg)}
+#knob{position:absolute;height:45%;width:45%;top:27.5%;left:27.5%;border-radius:50%;z-index:1;background:#fff2dfbd;border:2px solid white;box-shadow:0 4px 12px #08080b66}
+#actions{position:absolute;bottom:7.5vh;right:max(4.5vw,env(safe-area-inset-right));width:42vmin;height:37vmin;min-width:145px;min-height:132px}
+.act{position:absolute;display:grid;place-content:center;justify-items:center;gap:.12rem;height:auto;aspect-ratio:1;border-radius:100%;background:#171520c9;border:.12rem solid #fff9;box-shadow:0 0 0 4px #0e0a1638,0 .22rem .52rem #10091b55;color:#fff4e3;font-size:clamp(10px,2.4vmin,18px);width:38%;padding:0;text-transform:uppercase;touch-action:none;letter-spacing:-.025em}
+.act svg{font-size:1.36em}
+#shot{bottom:0;right:0;width:52%;background:#f45b20ed;border-color:#ffc891;font-size:clamp(14px,3.16vmin,25px)}
+#cross{bottom:0;left:0}
+#finish{top:0;right:27%}
+.act.pressed{transform:scale(.9);background:#fff4dc;color:#211821}
+#meter{position:absolute;right:8%;top:-19%;background:#16141eeb;border-radius:.8rem;height:1rem;width:88%;box-shadow:0 0 0 2px #12101980}
+#meter:after{content:"";position:absolute;left:58.75%;width:12.5%;background:#83fb99;height:100%;top:0}
+#power{background:#ff803c;position:absolute;inset:0;border-radius:.6rem}
+#pin{position:absolute;top:-.26rem;width:.32rem;height:1.52rem;z-index:2;background:white;box-shadow:0 0 .2rem #100e14;border-radius:.24rem}
+#overlay,#loading{display:grid;place-items:center;background:#0d0b16a3;pointer-events:auto}
+#panel{background:linear-gradient(130deg,#23212b,#100f18 75%);box-shadow:0 1.4rem 5rem #0006;width:min(92vw,37rem);border:1px solid #ffffff20;border-radius:1.2rem;padding:1.65rem;overflow:auto;max-height:92dvh;touch-action:pan-y}
+h2{font-size:2.35rem;line-height:1.1;margin:.3rem 0 .86rem;text-transform:uppercase}
+#panel p{line-height:1.48;font-size:.94rem;color:#d4ced2;margin:.54rem 0;font-weight:500}
+#panel .main-btn{width:100%;margin-top:.7rem}
+.list{display:grid;gap:.44rem;margin:.75rem 0}
+.item,.tile{padding:.75rem .9rem;border-radius:.5rem;background:#ffffff0b}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem;margin:.9rem 0}
+.tile b{display:block;font-size:1.76rem}
+#loading{z-index:8;background:radial-gradient(at 50% 140%,#802313,#110f17 66%);text-align:center}
+#loading svg{margin:0 auto 1rem;width:5rem;height:5rem}
+#loading span{display:block;margin:1.1rem;max-width:29rem;line-height:1.5}
+#panel .closer{font-size:1.2rem;padding:.35rem .7rem}
+@media(max-height:440px){#menu{top:20%;bottom:5%;width:32vw}#location{margin-top:2vh;font-size:.69rem}#nav{top:3.4vh}.main-btn{min-height:2.86rem;padding:.61rem 1rem}#difficulty button{padding:.48rem 0}#choices{gap:1.15vh}#score{font-size:11px}.team b{font-size:1.65rem}.brand{height:2.8rem;width:2.8rem}#panel{padding:1rem 1.3rem}#hint{bottom:2vh}#toast{top:4.15rem;font-size:.88rem}}
+@media(max-aspect-ratio:1/1){#menu{top:13%;width:87%;bottom:6%;left:6.5%}#home{background:linear-gradient(#100d19b0,transparent 38%,#100c18eb 79%)}#nav .badge{display:none}h1{font-size:16vw}#help{bottom:30%;right:6%}#choices{gap:.62rem}.main-btn{min-height:3.6rem}#portrait{display:block;font-size:.82rem;color:#ffdfb6}#pace{display:none}#hint{bottom:3vh}#actions{bottom:9vh}#stick{bottom:10vh}#panel{max-height:86dvh}#pause{left:.55rem}}
+</style>
+<script type="importmap">@@MAP@@</script>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol id="flame" viewBox="0 0 64 72"><path stroke="none" fill="currentColor" d="M56 3 35 25 61 11 54 28C70 59 33 82 12 60Q1 47 10 31L5 35 24 11 21 24Z"/><circle cx="32" cy="45" r="18" stroke-width="3" stroke="#181522"/><path stroke-width="3" stroke="#181522" d="M17 55 47 35M22 30 42 60M15 42Q28 45 34 27M30 63Q35 46 49 48"/></symbol>
+<symbol id="trophy" viewBox="0 0 24 24"><path d="M6 4h12v4q0 7-6 7T6 8Zm0 2H2q0 7 6 6M18 6h4q0 7-6 6m-4 3v5m-4 0h8"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7"/></symbol>
+</defs></svg>
+<div class="layer" id="loading"><div><svg class="brand"><use href="#flame"/></svg><h2>BLAZE HOOPS</h2><span id="loadText" class="small">Lighting up Brooklyn…</span></div></div>
+<main id="home" class="layer" hidden>
+ <div id="nav" class="row spread">
+  <div class="row"><svg class="brand"><use href="#flame"/></svg><span class="badge">1V1 &nbsp; / &nbsp; STREETBALL</span></div>
+  <div class="row"><button id="profile" class="pill"><span class="coin">B</span><strong id="bank">0</strong><span>Locker</span></button><button id="records" class="pill"><svg><use href="#trophy"/></svg>Records</button><button id="mute" class="pill">Sound on</button></div>
+ </div>
+ <div id="menu"><div><h1>BLAZE<span>HOOPS</span></h1><p id="location" class="small">Brooklyn Underground</p></div>
+ <div id="choices">
+  <div id="difficulty"><button>Easy</button><button class="selected">Medium</button><button>Hard</button></div>
+  <button class="main-btn primary" id="quick">Quick play <svg><use href="#arrow"/></svg></button>
+  <button class="main-btn" id="crown"><span id="crownText">Brooklyn Crown</span> <svg><use href="#trophy"/></svg></button>
+  <div id="portrait">Turn your phone sideways for a wider court.</div>
+ </div></div><button id="help" class="pill">How to play &nbsp; ?</button>
+</main>
+<section id="hud" class="layer" hidden>
+<button id="pause" class="pill" aria-label="Pause"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></svg></button>
+<div id="score">
+<div id="local" class="team"><div><span class="small">You</span><div class="streak"><i></i><i></i><i></i></div></div><b id="homePts">0</b></div>
+<div id="clocks"><div id="time">3:00</div><div id="clock">12.0</div></div>
+<div id="away" class="team"><b id="cpuPts">0</b><div><span class="small" id="cpuName">CPU</span><div class="streak"><i></i><i></i><i></i></div></div></div>
+</div>
+<div id="pace"></div>
+<div id="toast" class="heavy" hidden></div><div id="hint"></div>
+<div id="pad"><div id="stick"><div id="knob"></div></div></div>
+<div id="actions">
+<div id="meter" hidden><div id="power"></div><div id="pin"></div></div>
+<button class="act" id="finish"><svg viewBox="0 0 24 24"><path d="M2 14h20M6 15l2 7h8l2-7M12 2v9m-4-4 4 4 4-4"/></svg><span>Finish</span></button>
+<button class="act" id="cross"><svg viewBox="0 0 24 24"><path d="M3 16c7 0 9-9 17-9m-4-4 4 4-4 4M3 7l4 1m5 5 2 2 6 1-4-4m4 4-4 4"/></svg><span>Cross</span></button>
+<button class="act" id="shot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M4 18 20 6M6 4l12 16M2 11Q10 10 12 2M12 22q3-8 10-9"/></svg><span>Shoot</span></button>
+</div>
+</section>
+<div id="overlay" class="layer" hidden><article id="panel" role="dialog" aria-modal="true"></article></div>
+<script>addEventListener('error',function(e){if(!document.getElementById('loading').hidden)document.getElementById('loadText').textContent='Could not load the court. Open the downloaded file in an up-to-date WebGL 2 browser. '+e.message})</script>
+<script type="module">import 'game/main.mjs'</script>
+</body></html>
