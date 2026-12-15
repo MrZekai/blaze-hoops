@@ -1,10 +1,10 @@
 {
   "triangles": 8500,
-  "bones": 23,
+  "bones": 38,
   "materials": 6,
-  "glb_bytes": 396592,
+  "glb_bytes": 423016,
   "source_height_m": 1.8788141676341183,
   "source": "MPFB CC0 macro body",
-  "style": "second candidate, stronger athletic body and extended kit",
+  "style": "same approved body and kit; articulated right hand for rim grip",
   "visual_acceptance": false
 }
