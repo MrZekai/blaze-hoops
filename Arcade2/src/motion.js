@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import {Ball,hoop as physicalHoop,shotVelocity,DT} from './core/ball.mjs';
+import {CourtAudio} from './court-audio.mjs';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x162b46);scene.fog=new THREE.FogExp2(0x304966,.025);
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(1);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;document.body.prepend(renderer.domElement);
@@ -101,7 +103,7 @@ function ballHand(){
  return handpos.clone().add(new THREE.Vector3(0,.15,0).applyQuaternion(q));
 }
 const releaseTimes={Jumpshot:.48,OneHandDunk:.67};
-const Y=new THREE.Vector3(0,1,0),Z=new THREE.Vector3(0,0,1);
+const Y=new THREE.Vector3(0,1,0),AXIS_Z=new THREE.Vector3(0,0,1);
 function aimWorld(b,dir){
  if(!b)return;const q=b.getWorldQuaternion(new THREE.Quaternion()),from=Y.clone().applyQuaternion(q);
  const next=new THREE.Quaternion().setFromUnitVectors(from.normalize(),dir.clone().normalize()).multiply(q);
@@ -156,30 +158,31 @@ function actorAt(name,t){
  }
  return ballHand();
 }
-function shotFlight(start,t,dunk){
- const d=Math.hypot(hoop.x-start.x,hoop.z-start.z),dy=hoop.y-start.y,angle=Math.atan(Math.tan(56*Math.PI/180)+2*dy/d),c=Math.cos(angle);
- const speed=Math.sqrt(9.81*d*d/(2*c*c*(d*Math.tan(angle)-dy)));
- const vel=dunk?new THREE.Vector3(0,-5.7,0):new THREE.Vector3((hoop.x-start.x)/d*speed*c,speed*Math.sin(angle),(hoop.z-start.z)/d*speed*c);
- const p=start.clone(),step=1/120;
- for(let a=0;a<t-1e-8;){const dt=Math.min(step,t-a);p.addScaledVector(vel,dt);p.y-=.5*9.81*dt*dt;vel.y-=9.81*dt;
- if(p.y<.12&&vel.y<0){p.y=.12;vel.y*=-.66;vel.x*=.75;vel.z*=.75;}
- if(p.x>6.8){p.x=6.8;vel.x*=-.65}a+=dt;}return p;
+// Single ball solver shared with the match lab. Cache all contact events for seeking.
+const physicalBasket=physicalHoop(5,0,1,'R');
+function trajectory(start,dunk){
+ const p=start.toArray(),v=dunk?[0,-5.7,0]:shotVelocity(p,physicalBasket,{rng:()=>.5});
+ const sim=new Ball(p,v,[physicalBasket]);const states=[{p:start.clone(),events:[],v:v.slice()}];
+ let seen=0;for(let i=1;i<=360;i++){sim.step(DT);states.push({p:new THREE.Vector3(...sim.p),v:sim.v.slice(),events:sim.events.slice(seen)});seen=sim.events.length;}
+ return states;
 }
 // Cache deterministic net simulations: independently seeking a frame must give the same result.
 const netCache={};
 function prepareNet(name){
  const dunk=name==='OneHandDunk',release=releaseTimes[name],start=actorAt(name,release).clone(),frames=[];
  resetNet();
+ const flight=trajectory(start,dunk);
  let totalHits=0;
- for(let i=0;i<=360;i++){const t=i/120,bp=t<release?new THREE.Vector3(-100,0,0):shotFlight(start,t-release,dunk);
+ for(let i=0;i<=360;i++){const t=i/120,bp=t<release?new THREE.Vector3(-100,0,0):flight[Math.max(0,Math.round((t-release)*120))].p;
   const hits=netStep(t,dunk,bp,1/120);totalHits+=hits;frames.push({nodes:netP.map(p=>p.clone()),hits,totalHits});}
- return {frames,start};
+ return {frames,start,flight};
 }
 function setFrame(name,t){
  mode=name;const dunk=name==='OneHandDunk',release=releaseTimes[name];
  const cache=netCache[name]||(netCache[name]=prepareNet(name)),hp=actorAt(name,t);
- ball.position.copy(t<=release?hp:shotFlight(cache.start,t-release,dunk));
- const ang=rimAngle(t,dunk);rim.position.copy(rimPoint(hoop,ang));rim.quaternion.setFromAxisAngle(Z,ang).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),Math.PI/2));
+ const fi=Math.max(0,Math.min(360,Math.round((t-release)*120))),flight=cache.flight[fi];
+ ball.position.copy(t<=release?hp:flight.p);ball.rotation.set(t>release?(t-release)*(dunk?4:12):0,0,t>release?(t-release)*1.1:0);
+ const ang=rimAngle(t,dunk);rim.position.copy(rimPoint(hoop,ang));rim.quaternion.setFromAxisAngle(AXIS_Z,ang).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),Math.PI/2));
  const ni=Math.min(360,Math.round(t*120)),nf=cache.frames[ni];for(let i=0;i<netP.length;i++)netP[i].copy(nf.nodes[i]);drawNet();
  const zoom=dunk?Math.exp(-Math.pow((t-.86)/.48,2)):0;
  const target=new THREE.Vector3(dunk?lerp(3.45,4.65,zoom):2.9,dunk?lerp(1.65,2.13,zoom):1.95,0);
@@ -187,10 +190,10 @@ function setFrame(name,t){
  const holding=dunk&&t>=HANG_START&&t<=HANG_END;
  document.getElementById('phase').textContent=dunk?(t<.34?'DRIVE / GATHER':t<.67?'TAKEOFF':t<HANG_START?'SLAM':holding?'RIM GRIP':t<1.67?'RELEASE / LAND':'RECOVER'):(t<.2?'GATHER':t<release?'RISE':nf.hits?'NET CONTACT':'FOLLOW THROUGH');
  const displacement=Math.max(...netP.slice(N).map((p,i)=>p.distanceTo(rimPoint(netRest[i+N],ang))));
- return {time:t,mode,ball:ball.position.toArray(),handSocket:hp.toArray(),wrist:handpos.toArray(),gap:ball.position.distanceTo(hp),root:avatar.position.toArray(),gripActive:holding,gripError:holding?palm().distanceTo(gripPoint(t)):null,rimAngle:ang,netHits:nf.hits,netTotalHits:nf.totalHits,netDisplacement:displacement,fingerBones:Object.keys(bones).filter(n=>/^(index|middle|ring|pinky|thumb)_.*_r$/.test(n)).length,clips:Object.keys(actions),triangles:renderer.info.render.triangles};
+ return {time:t,mode,ball:ball.position.toArray(),handSocket:hp.toArray(),wrist:handpos.toArray(),gap:ball.position.distanceTo(hp),root:avatar.position.toArray(),gripActive:holding,gripError:holding?palm().distanceTo(gripPoint(t)):null,rimAngle:ang,netHits:nf.hits,netTotalHits:nf.totalHits,netDisplacement:displacement,ballEvents:t>=release?flight.events.map(e=>e.type):[],fingerBones:Object.keys(bones).filter(n=>/^(index|middle|ring|pinky|thumb)_.*_r$/.test(n)).length,clips:Object.keys(actions),triangles:renderer.info.render.triangles};
 }
 window.motionReady=true;window.motionFrame=setFrame;window.motionModel={height,bones:0,clips:Object.keys(actions)};avatar.traverse(o=>{if(o.isBone)window.motionModel.bones++});ready=true;
-function play(n){mode=n;time=0;playing=true;last=performance.now()}
+const audio=new CourtAudio();let audioFrame=-1,netHeard=false;function play(n){audio.unlock();mode=n;time=0;playing=true;audioFrame=-1;netHeard=false;last=performance.now()}
 document.getElementById('shot').onclick=()=>play('Jumpshot');document.getElementById('dunk').onclick=()=>play('OneHandDunk');setFrame(mode,0);
-function tick(now){if(playing){time+=(now-last)/1000;if(time>=maxTime[mode])playing=false;else setFrame(mode,time);}last=now;requestAnimationFrame(tick)}requestAnimationFrame(tick);
+function tick(now){if(playing){time+=(now-last)/1000;if(time>=maxTime[mode])playing=false;else {const result=setFrame(mode,time);const cache=netCache[mode],release=releaseTimes[mode],frame=Math.max(0,Math.floor((time-release)*120));if(time>=release){for(let i=audioFrame+1;i<=frame;i++){for(const e of cache.flight[i]?.events||[]){if(e.type==='Floor'||e.type==='Rim'||e.type==='Board')audio.play(e.type);} }audioFrame=frame;if(!netHeard&&result.netTotalHits>0){netHeard=true;audio.play(mode==='OneHandDunk'?'Dunk':'Net');if(navigator.vibrate&&mode==='OneHandDunk')navigator.vibrate(32);}}}}last=now;requestAnimationFrame(tick)}requestAnimationFrame(tick);
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();setFrame(mode,time)});
