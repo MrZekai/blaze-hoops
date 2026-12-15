@@ -1,12 +1,13 @@
 import {G,DT,BALL_RADIUS,BALL_MASS,RIM_RADIUS,RIM_TUBE,INNER_RADIUS,add,sub,mul,dot,cross,len,unit,mix,clamp,frame,boardBox} from './world.mjs';
 const R=BALL_RADIUS,M=BALL_MASS,I=.4*M*R*R,EPS=.00002;
 export class Passage {
- constructor(hoops){this.hoops=hoops;this.entry=new Set();this.scored=false;this.events=[]}
+ constructor(hoops){this.hoops=hoops;this.entry=new Set();this.scored=false;this.invalid=false;this.events=[]}
  segment(a,b,anglesA,anglesB,shotId){
-  if(this.scored)return;
+  if(this.scored||this.invalid)return;
   for(let i=0;i<this.hoops.length;i++){
    const h=this.hoops[i],fa=frame(h,anglesA[i]),fb=frame(h,anglesB[i]),p=fa.toLocal(a),q=fb.toLocal(b);
    const movingDown=dot(sub(b,a),fb.n)<-1e-8;
+   if(p[1]<0&&q[1]>=0&&dot(sub(b,a),fb.n)>1e-8){const k=-p[1]/(q[1]-p[1]),f=frame(h,anglesA[i]+(anglesB[i]-anglesA[i])*k),c=f.toLocal(mix(a,b,k));if(Math.hypot(c[0],c[2])<=INNER_RADIUS-R+1e-6){this.invalid=true;this.entry.clear();this.events.push({type:'UnderRim',shotId,hoop:h.id,position:mix(a,b,k)});return;}}
    if(q[1]>R+RIM_TUBE||q[1]>0&&q[1]>p[1]+1e-8)this.entry.delete(h.id);
    if(p[1]>0&&q[1]<=0){
     const t=p[1]/(p[1]-q[1]),f=frame(h,anglesA[i]+(anglesB[i]-anglesA[i])*t),c=f.toLocal(mix(a,b,t));
@@ -69,7 +70,7 @@ export class PhysicalBall{
   if(this.p[1]<R){this.p[1]=R;if(this.v[1]<0)this.v[1]=0}
   const [x,y,z,w]=this.q,[a,b,c]=this.spin,k=dt/2;this.q=unit([x+k*(a*w+b*z-c*y),y+k*(b*w+c*x-a*z),z+k*(c*w+a*y-b*x),w-k*(a*x+b*y+c*z)]);
   this.time=oldTime+dt;for(let i=0;i<this.hoops.length;i++)this.hoops[i].angle=ends[i];
-  if(this.sensor.events.length&&!this.events.some(e=>e.type==='Score')){const {type,...data}=this.sensor.events[0];this.event(type,data)}
+  for(const e of this.sensor.events)if(!this.events.some(x=>x.type===e.type)){const {type,...data}=e;this.event(type,data)}
  }
 }
 export function releaseVelocity(p,h,angle=56,rangeError=0,sideError=0){

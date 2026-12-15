@@ -12,6 +12,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: Independent physics regression
+        run: node Arcade2/g1r/run-checks.mjs > /tmp/g1r-checks.json
       - run: |
           npm install --no-audit --no-fund three@0.187.0 esbuild playwright
           npx playwright install chromium --with-deps

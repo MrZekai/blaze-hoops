@@ -5,7 +5,7 @@ import {ClothNet} from './net.mjs';
 const $=id=>document.getElementById(id);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x182b48);scene.fog=new THREE.Fog(0x243751,22,55);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(1.5,devicePixelRatio));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;document.querySelector('main').append(renderer.domElement);
-const camera=new THREE.PerspectiveCamera(51,1,.1,80);camera.position.set(-5.4,3.8,2.1);camera.lookAt(2.9,1.9,0);
+const camera=new THREE.PerspectiveCamera(51,1,.1,80);camera.position.set(-1.6,3.1,.75);camera.lookAt(6.7,2.25,0);
 scene.add(new THREE.HemisphereLight(0xffe6d3,0x405e71,2.3));const sun=new THREE.DirectionalLight(0xffd0a1,3.1);sun.position.set(-6,10,6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-10,right:10,top:9,bottom:-9});sun.shadow.normalBias=.025;scene.add(sun);
 const material=(color,roughness=.65,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 function mesh(g,m,p,shadow=true){const x=new THREE.Mesh(g,m);x.position.fromArray(p);x.castShadow=shadow;x.receiveShadow=true;scene.add(x);return x}
@@ -35,7 +35,10 @@ for(let i=0;i<3;i++){const m=new THREE.Mesh(new THREE.TorusGeometry(BALL_RADIUS,
 // One dynamic instanced mesh makes the actual solver's rope segments visible at a phone-sized scale.
 const netMesh=new THREE.InstancedMesh(new THREE.CylinderGeometry(.0025,.0025,1,5),material(0xffecd4,.94),120);netMesh.frustumCulled=false;scene.add(netMesh);
 const tmp=new THREE.Object3D(),up=new THREE.Vector3(0,1,0),delta=new THREE.Vector3(),aVec=new THREE.Vector3(),bVec=new THREE.Vector3();
-for(let i=0;i<28;i++){const z=-5.4-i*.42;const height=2.7+rnd()*6,xx=8.5+rnd()*11;mesh(new THREE.BoxGeometry(1.4,height,1.15),material(i%2?0x25394f:0x31475b),[xx,height/2,z],false)}
+// Skyline beyond the baseline, a simple original dusk panorama.
+const sky=document.createElement('canvas');sky.width=1024;sky.height=512;const sk=sky.getContext('2d'),grad=sk.createLinearGradient(0,0,0,512);grad.addColorStop(0,'#14223e');grad.addColorStop(.55,'#566382');grad.addColorStop(1,'#e0a374');sk.fillStyle=grad;sk.fillRect(0,0,1024,512);
+for(let layer=0;layer<3;layer++){let x=0;while(x<1024){const bw=20+rnd()*53,bh=55+rnd()*(95+layer*54);sk.fillStyle=['#687489','#354960','#203244'][layer];sk.fillRect(x,512-bh,bw,bh);for(let y=520-bh;y<500;y+=14)for(let k=x+5;k<x+bw-5;k+=11)if(rnd()>.58){sk.fillStyle=layer===2?'#e7c68b':'#9aaab0';sk.fillRect(k,y,4,6)}x+=bw+3;}}
+const panorama=new THREE.CanvasTexture(sky);panorama.colorSpace=THREE.SRGBColorSpace;const backdrop=new THREE.Mesh(new THREE.PlaneGeometry(34,17),new THREE.MeshBasicMaterial({map:panorama}));backdrop.position.set(17,5,0);backdrop.rotation.y=-Math.PI/2;scene.add(backdrop);
 for(let i=0;i<=30;i++)mesh(new THREE.BoxGeometry(.024,2.2,.024),steel,[-9.5+i*19/30,1.1,-5.15],false);
 for(let i=0;i<=7;i++)mesh(new THREE.BoxGeometry(19,.018,.018),steel,[0,i*.3,-5.15],false);
 let sim,net,score=0,mode='Clean shot',eventCursor=0,scoredAt=null,swish=false,netAt=null,paused=false,acc=0,last=0;
@@ -54,7 +57,7 @@ function launch(kind){
  sim=new PhysicalBall(p,v,[hoop],Date.now(),[0,0,spin]);net=new ClothNet(hoop);$('event').textContent='LIVE • '+kind;
 }
 function draw(){ball.position.fromArray(sim.p);ball.quaternion.fromArray(sim.q);let i=0;for(const l of net.links){aVec.fromArray(net.nodes[l.a].p);bVec.fromArray(net.nodes[l.b].p);delta.subVectors(bVec,aVec);tmp.position.copy(aVec).add(bVec).multiplyScalar(.5);tmp.quaternion.setFromUnitVectors(up,delta.clone().normalize());tmp.scale.set(1,delta.length(),1);tmp.updateMatrix();netMesh.setMatrixAt(i++,tmp.matrix)}netMesh.count=i;netMesh.instanceMatrix.needsUpdate=true;renderer.render(scene,camera)}
-function tick(t){const dt=last?Math.min(.045,(t-last)/1000):0;last=t;if(!paused){acc+=dt;while(acc>=DT){sim.step(DT);net.step(sim,DT);acc-=DT;for(;eventCursor<sim.events.length;eventCursor++){const e=sim.events[eventCursor];$('event').textContent=e.type+' • '+e.time.toFixed(2)+' s';if(e.type==='Score'){score++;scoredAt=e.time;$('score').textContent=score}else if(e.type==='NetContact'){audio.play(e.type);if(e.downward)netAt=e.time}else if(['Floor','Rim','Board'].includes(e.type)){audio.play(e.type,Math.min(1,(e.normalImpulse||1)/4))}}
+function tick(t){const dt=last?Math.min(.045,(t-last)/1000):0;last=t;if(!paused){acc+=dt;while(acc>=DT){sim.step(DT);net.step(sim,DT);acc-=DT;for(;eventCursor<sim.events.length;eventCursor++){const e=sim.events[eventCursor];$('event').textContent=e.type+' • '+e.time.toFixed(2)+' s';if(e.type==='Score'){score++;scoredAt=e.time;$('score').textContent=score}else if(e.type==='UnderRim'){$('event').textContent='UNDER-RIM VIOLATION';}else if(e.type==='NetContact'){audio.play(e.type);if(e.downward)netAt=e.time}else if(['Floor','Rim','Board'].includes(e.type)){audio.play(e.type,Math.min(1,(e.normalImpulse||1)/4))}}
  if(!swish&&scoredAt!==null&&netAt!==null&&Math.abs(netAt-scoredAt)<.35){audio.play('Swish');swish=true;$('event').textContent='SWISH • legal downward passage'}
  }if(sim.time>4.5)paused=true;}draw();$('detail').textContent='t '+sim.time.toFixed(2)+' s  |  '+Math.hypot(...sim.v).toFixed(2)+' m/s  |  rope displacement '+(net.peakDisplacement*100).toFixed(1)+' cm';requestAnimationFrame(tick)}
 document.querySelectorAll('[data-test]').forEach(x=>x.onclick=()=>launch(x.dataset.test));$('camera').onclick=()=>{if(camera.position.z>3){camera.position.set(-1.6,3.2,1.15);camera.lookAt(6.6,2.25,0)}else{camera.position.set(6.5,2.85,5.6);camera.lookAt(7.5,2.5,0)}};
