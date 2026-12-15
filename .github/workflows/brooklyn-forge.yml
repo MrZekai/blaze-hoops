@@ -1,0 +1,33 @@
+name: Brooklyn street fittings
+on:
+  push:
+    branches: ['v0.2/brooklyn-underground']
+    paths: ['Arcade2/brooklyn/forge.py', '.github/workflows/brooklyn-forge.yml']
+permissions:
+  contents: write
+jobs:
+  assets:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build original fittings in Blender
+        run: |
+          set -eu
+          base=https://download.blender.org/release/Blender4.5
+          file=blender-4.5.3-linux-x64.tar.xz
+          curl -fsSL --retry 2 --max-time 180 "$base/$file" -o "/tmp/$file"
+          curl -fsSL --retry 2 "$base/blender-4.5.3.sha256" -o /tmp/blender.sha256
+          (cd /tmp && grep "$file" blender.sha256 | sha256sum -c - && tar -xJf "$file")
+          /tmp/blender-4.5.3-linux-x64/blender -b --factory-startup --python-exit-code 1 -P Arcade2/brooklyn/forge.py
+      - name: Store derived meshes on the environment branch
+        run: |
+          git config user.name "blaze-hoops-validation[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f Arcade2/brooklyn/art/forge.glb
+          if ! git diff --cached --quiet; then
+            git commit -m "Export Brooklyn fire escape, lamp, cornice and cistern from Blender"
+            git push origin HEAD:refs/heads/v0.2/brooklyn-underground
+          fi
+
