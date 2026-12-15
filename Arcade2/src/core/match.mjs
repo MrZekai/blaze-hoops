@@ -166,10 +166,11 @@ export function brain(m,id,style='adaptive'){
   const oh=m.target(o.id),s=oh.sign,d=Math.hypot(oh.x-o.x,oh.z-o.z);
   let tx=o.x+s*(d>6?2.3:d>3.6?2.0:1.2),tz=o.z*.65;
   if(d<4.2){tx=oh.x-s*.48;tz=oh.z*.25}
+  if(o.action==='charge'){tx=o.x+s*.55;tz=o.z;}
   [out.x,out.z]=direction(tx-a.x,tz-a.z);
   if(Math.hypot(tx-a.x,tz-a.z)<.24){out.x=0;out.z=0}
   if(style==='sticky'){[out.x,out.z]=direction(o.x-a.x,o.z-a.z);out.skill=!a.prevSkill;return out}
-  if((o.action==='charge'&&o.charge>.28&&distance(a,o)<1.08||o.action==='dunk'&&o.age>.17&&o.age<.35&&Math.hypot(oh.x-a.x,oh.z-a.z)<1.5)&&!a.prevShoot&&a.lock<=0)out.shoot=true;
+  if((o.action==='charge'&&o.charge>.23&&distance(a,o)<1.25||o.action==='dunk'&&o.age>.17&&o.age<.35&&Math.hypot(oh.x-a.x,oh.z-a.z)<1.5)&&!a.prevShoot&&a.lock<=0)out.shoot=true;
   else if(o.action!=='dunk'&&distance(a,o)<.78&&p[1]<.65&&!a.prevSkill&&a.lock<=0)out.skill=true;
  }
  return out;
