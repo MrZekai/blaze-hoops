@@ -1,5 +1,11 @@
 import {CONFIG,seededRandom} from '../gameplay-systems/index.mjs';
 import {V3} from '../gameplay-systems/v3-config.mjs';
+import {V4} from '../gameplay-systems/v4-config.mjs';
+// V4 rival profiles change decision parameters only: no speed, accuracy, reach or physics edge.
+export function profilePolicy(level,profile='All-Rounder'){
+ const base=V3.tactics[level],m=V4.profiles[profile];if(!base)throw Error('Invalid difficulty');if(!m)throw Error('Unknown rival profile');
+ return Object.freeze({...base,profile,drive:Math.min(.98,base.drive*(m.drive??1)),mid:Math.min(.6,base.mid*(m.mid??1)),outside:Math.min(.9,base.outside*(m.outside??1)),finishRange:Math.min(3.1,base.finishRange+(m.finishRange??0)),guardGap:base.guardGap*(m.guardGap??1),stealBias:m.stealBias??1,contestBias:m.contestBias??1});
+}
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export function canCpuShoot({distance,outside,backcourt,shotClockMs,remainingMs}){
  const last=Math.min(shotClockMs,remainingMs??Infinity)<=V3.lateShotMs;
@@ -14,7 +20,8 @@ export class DefenseMemory{
 }
 export class CourtBrain{
  #rng;#cfg;#policy;#pending=null;#last=-1;
- constructor(level,{seed=1}={}){if(!CONFIG.opponent[level])throw Error('Invalid difficulty');this.level=level;this.#rng=seededRandom(seed);this.#cfg=CONFIG.opponent[level];this.#policy=V3.tactics[level];this.memory=new DefenseMemory(level)}
+ constructor(level,{seed=1,profile='All-Rounder'}={}){if(!CONFIG.opponent[level])throw Error('Invalid difficulty');this.level=level;this.profile=profile;this.#rng=seededRandom(seed);this.#cfg=CONFIG.opponent[level];this.#policy=profilePolicy(level,profile);this.memory=new DefenseMemory(level)}
+ get policy(){return this.#policy}
  reset(){this.#pending=null;this.#last=-1}
  learn(p){this.memory.completed(p)}
  get defenseHint(){return this.memory.hint}
@@ -39,16 +46,16 @@ export class CourtBrain{
    else if(o.openLane<.58||mistaken||r()>p.drive)action='Crossover';
    else action='Drive';
   }else if(o.opponentHasBall){
-   if((o.opponentShot>(o.opponentOnFire?.45:.60)||o.opponentDistanceToHoop<Math.max(p.anticipate??0,this.defenseHint==='Drive'?2.8:0)&&o.opponentSpeed>1.3)&&o.distanceToOpponent<(this.defenseHint==='Shooter'?2.15:1.75))action=mistaken?'Recover':'Contest';
-   else if(o.distanceToOpponent<.75&&o.opponentShot<.2)action=mistaken?'Guard':'Steal';
+   if((o.opponentShot>(o.opponentOnFire?.45:.60)||o.opponentDistanceToHoop<Math.max(p.anticipate??0,this.defenseHint==='Drive'?2.8:0)&&o.opponentSpeed>1.3)&&o.distanceToOpponent<(this.defenseHint==='Shooter'?2.15:1.75)*p.contestBias)action=mistaken?'Recover':'Contest';
+   else if(o.distanceToOpponent<.75*p.stealBias&&o.opponentShot<.2)action=mistaken?'Guard':'Steal';
    else action=mistaken?'Recover':'Guard';
   }else action='ChaseLooseBall';
   this.#pending={action,ownership,mistaken,reactionMs,observedAtMs:now,executeAtMs:now+reactionMs};return null;
  }
 }
 // Based on visible current location/velocity and only previously completed possessions.
-export function guardTarget({level,attacker,defender,plan,onFire,learned}){
- const p=V3.tactics[level],dx=attacker.dir*8-attacker.x,dz=-attacker.z,l=Math.hypot(dx,dz)||1,u=dx/l,v=dz/l;
+export function guardTarget({level,attacker,defender,plan,onFire,learned,policy=null}){
+ const p=policy??V3.tactics[level],dx=attacker.dir*8-attacker.x,dz=-attacker.z,l=Math.hypot(dx,dz)||1,u=dx/l,v=dz/l;
  const cutting=attacker.vx*u+attacker.vz*v>1.3;
  let gap=plan.action==='Recover'?p.recoverGap:plan.action==='Steal'?.45:p.guardGap;
  let lead=plan.mistaken?0:p.lead;

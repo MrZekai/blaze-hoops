@@ -31,7 +31,7 @@ export class MatchManager{
   const s=this.#s;this.#out=[];let input;
   if(e.type==='tick'){input={type:'tick',dt:int(e.dt,0,MATCH_MS)};if(s.phase==='finished'||input.dt===0)return {state:this.state,events:[]}}
   else{
-   check(s.players.includes(e.player),'Unknown player');input={type:e.type,player:e.player};if(e.type==='shotMade'){check([1,2].includes(e.points),'Base points must be 1 or 2');input.points=e.points}
+   check(s.players.includes(e.player),'Unknown player');input={type:e.type,player:e.player};if(e.type==='turnover'&&e.clear!==undefined){check(s.streetRules&&e.clear===true,'Invalid clear flag');input.clear=true}if(e.type==='shotMade'){check([1,2].includes(e.points),'Base points must be 1 or 2');input.points=e.points}
    if(e.eventId!==undefined){input.eventId=id(e.eventId);if(this.#seen.has(input.eventId)){check(same(this.#seen.get(input.eventId),input),'Conflicting event ID');return {state:this.state,events:[]}}}
    check(s.phase!=='finished','Invalid active possession');
    if(input.type==='defensiveRebound')check(s.streetRules&&s.possession!==e.player&&s.reboundPending===s.possession,'Invalid defensive rebound');
@@ -59,7 +59,7 @@ export class MatchManager{
    else if(input.type==='offensiveRebound'){s.reboundPending=null;s.shotClockMs=V3.offensiveReboundMs;this.#emit('offensiveRebound',{player:input.player,shotClockMs:V3.offensiveReboundMs})}
    else if(input.type==='defensiveRebound'){this.#endStreak(j,'Turnover');this.#switch('Turnover');s.clearRequired=input.player;this.#emit('clearRequired',{player:input.player})}
    else if(input.type==='ballCleared'){s.clearRequired=null;this.#emit('ballCleared',{player:input.player})}
-   else{this.#endStreak(i,'Turnover');this.#switch('Turnover')}
+   else{this.#endStreak(i,'Turnover');this.#switch('Turnover');if(input.clear){s.clearRequired=s.possession;this.#emit('clearRequired',{player:s.possession})}}
   }
   return {state:this.state,events:clone(this.#out)};
  }

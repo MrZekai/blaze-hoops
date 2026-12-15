@@ -4,7 +4,8 @@ import {PhysicalBall,releaseVelocity} from '../g1r/physics.mjs'
 import {DT,G,BALL_RADIUS,COURT,basket,shotPoints,frame,clamp,mix} from '../g1r/world.mjs'
 
 import {V3} from '../gameplay-systems/v3-config.mjs'
-import {CourtBrain,canCpuShoot,guardTarget} from './tactics.mjs'
+import {V4,rivalOf} from '../gameplay-systems/v4-config.mjs'
+import {CourtBrain,canCpuShoot,guardTarget,profilePolicy} from './tactics.mjs'
 
 const sat=x=>clamp(x,0,1), length=Math.hypot
 const gap=(a,b)=>length(a.x-b.x,a.z-b.z)
@@ -16,16 +17,12 @@ export function at(a,side,height,forward){
  return [a.x+a.fz*side+a.fx*forward,height,a.z-a.fx*side+a.fz*forward]
 }
 function player(id,i){
- return {id,i,dir:i?-1:1,fx:i?-1:1,fz:0,x:0,z:0,vx:0,vz:0,walk:0,side:1,cool:0,cross:0,jump:0,act:null}
+ return {id,i,dir:i?-1:1,fx:i?-1:1,fz:0,x:0,z:0,vx:0,vz:0,walk:0,side:1,cool:0,cross:0,jump:0,slow:0,act:null}
 }
 function move(a,x,z,speed,dt){
  const k=1-Math.exp(-dt*16),m=speed/Math.max(1,length(x,z))
  a.vx+=(m*x-a.vx)*k;a.vz+=(m*z-a.vz)*k
  a.x+=a.vx*dt;a.z+=a.vz*dt
-}
-function bound(a){
- a.x=clamp(a.x,-COURT.length*.5+.32,COURT.length*.5-.32)
- a.z=clamp(a.z,-COURT.width*.5+.32,COURT.width*.5-.32)
 }
 function face(a,x,z){
  if(length(x,z)<.06)return
@@ -39,27 +36,61 @@ function challenge(a,d){
  const across=Math.abs((d.z-a.z)*u-(d.x-a.x)*v)
  return sat((2.3-front)/1.7)*sat((front+.32)/.72)*sat(1-across/1.22)
 }
+// V4: pressure is distance based and visible before release. A defender who is not
+// close (0.8 m) and not airborne within 1.2 m applies no pressure at all.
+export function pressure(a,d){
+ const S=V4.shot,sep=gap(a,d),air=d.act?.kind==='block'&&d.jump>.04
+ let value=0
+ if(sep<=S.pressureRadius)value=.55+.45*sat((S.pressureRadius-sep)/.5)
+ if(air&&sep<=S.jumpPressureRadius)value=Math.max(value,.6+.4*sat((S.jumpPressureRadius-sep)/.6))
+ const x=a.dir*8-a.x,z=-a.z,[u,v]=vec(x,z),front=(d.x-a.x)*u+(d.z-a.z)*v
+ if(front<-.3)value*=.5
+ return {value,state:value>0?'contested':'open',sep,airborne:air,contestJump:air&&sep<=S.contestJumpRadius}
+}
+export function greenHalf(dist,p){
+ const S=V4.shot
+ return Math.max(S.minGreenHalfS,S.greenHalfS*(1-S.pressureShrink*p)*(1-S.distanceShrinkPerM*Math.max(0,dist-S.distanceShrinkFromM)))
+}
 function begin(a,kind,t=0){a.act={kind,t,from:[a.x,a.z],side:a.side}}
 const empty={x:0,z:0}
 export class Duel{
  constructor(spec,court,{seed=Math.random()*4294967296>>>0,emit=()=>{},human='you'}={}){
   this.match=new MatchManager({...spec,streetRules:true});this.difficulty=spec.difficulty;this.state=this.match.state
-  this.court=court;this.emit=emit;this.rand=seededRandom(seed)
+  this.format=spec.format==='half'?'half':'full';this.half=this.format==='half'
+  // Half court: both sides attack the east basket. Physics keeps both live baskets.
+  this.court=this.half?Object.create(court,{h:{value:[court.h[0],court.h[0]]}}):court
+  this.emit=emit;this.rand=seededRandom(seed)
   this.players=spec.players.map(player)
-  this.human=human
-  for(const a of this.players)if(a.id!==human)a.brain=new CourtBrain(spec.difficulty,{seed:seededRandom(seed+a.i>>>0)()*4294967296>>>0})
+  if(this.half)for(const p of this.players){p.dir=1;p.fx=1}
+  this.human=human;this.buffer=null;this.hitstop=0
+  for(const a of this.players)if(a.id!==human){
+   const profile=spec.profiles?.[a.id]??rivalOf(a.id)?.profile??'All-Rounder'
+   a.profile=profile
+   a.brain=new CourtBrain(spec.difficulty,{seed:seededRandom(seed+a.i>>>0)()*4294967296>>>0,profile})
+  }
   this.stepCount=0;this.nextId=0;this.dead=0;this.shot=null;this.ball=null;this.time=0
   this.check(true)
   this.trace={player:this.owner.id,start:hoopDistance(this.owner),min:hoopDistance(this.owner),move:null,made:false}
  }
  get owner(){return this.players[this.state.players.indexOf(this.state.possession)]}
  get done(){return this.state.phase==='finished'}
+ bound(a){
+  a.x=clamp(a.x,this.half?V4.half.minX:-COURT.length*.5+.32,COURT.length*.5-.32)
+  a.z=clamp(a.z,-COURT.width*.5+.32,COURT.width*.5-.32)
+ }
+ hint(mode){if(this.half)this.emit({type:'HalfCourtCameraHint',mode,hoop:[COURT.hoopX,3.05,0],attacker:this.owner.id,defender:this.players[1-this.owner.i].id,checkSpot:[V4.half.checkX,0,0]})}
  check(first=false){
   const a=this.owner,d=this.players[1-a.i],s=a.dir
-  Object.assign(a,{x:s*(first?1.32:-5.52),z:-1.23*s,fx:s,fz:0})
-  Object.assign(d,{x:a.x+2.42*s,z:-.24*s,fx:-s,fz:0})
-  for(const p of this.players)Object.assign(p,{vx:0,vz:0,jump:0,act:null,cross:0,cool:0})
+  if(this.half){
+   Object.assign(a,{x:V4.half.checkX,z:0,fx:1,fz:0})
+   Object.assign(d,{x:V4.half.defenderX,z:0,fx:-1,fz:0})
+  }else{
+   Object.assign(a,{x:s*(first?1.32:-5.52),z:-1.23*s,fx:s,fz:0})
+   Object.assign(d,{x:a.x+2.42*s,z:-.24*s,fx:-s,fz:0})
+  }
+  for(const p of this.players)Object.assign(p,{vx:0,vz:0,jump:0,act:null,cross:0,cool:0,slow:0})
   this.take(a)
+  this.hint('check')
   if(this.trace?.player===a.id){this.trace.start=hoopDistance(a);this.trace.min=this.trace.start}
  }
  take(a){
@@ -84,28 +115,38 @@ export class Duel{
     this.dead=e.reason==='MadeBasket'?.91:.58
     if(e.reason==='ShotClockExpired')this.shot=null
    }
+   if(e.type==='clearRequired')this.hint('clear')
+   if(e.type==='ballCleared')this.hint('live')
    if(e.type==='matchEnded')this.dead=1
   }
  }
  turnover(to,reason){
-  this.send({type:reason==='Rebound'?'defensiveRebound':'turnover',player:reason==='Rebound'?to.id:this.owner.id,eventId:'loss'+ ++this.nextId})
+  const rebound=reason==='Rebound'
+  // Half court: a steal must also be taken back beyond the arc, like a defensive board.
+  this.send({type:rebound?'defensiveRebound':'turnover',player:rebound?to.id:this.owner.id,eventId:'loss'+ ++this.nextId,...(!rebound&&this.half?{clear:true}:{})})
   this.emit({type:reason,player:to.id})
   this.take(to)
  }
- cpu(a,d){
-  const now=this.state.elapsedMs,p=this.ball.p,has=a===this.owner&&!this.shot,other=!has&&!this.shot
+ observe(a,d){
+  const p=this.ball.p,has=a===this.owner&&!this.shot,other=!has&&!this.shot
   const dist=hoopDistance(a),sep=gap(a,d),lane=1-challenge(a,d),outside=shotPoints([a.x,0,a.z],this.court.h[a.i])===3
-  const clearing=this.state.clearRequired===a.id
   const exposed=has&&sep<1.46&&((d.x-a.x)*a.fz-(d.z-a.z)*a.fx)*a.side>-.1
-  const observation={hasBall:has,opponentHasBall:other,distanceToHoop:dist,distanceToOpponent:sep,
+  const shooting=d.act?.kind==='shot'||d.act?.kind==='pump'
+  return {has,other,dist,sep,lane,outside,exposed,o:{hasBall:has,opponentHasBall:other,distanceToHoop:dist,distanceToOpponent:sep,
    openLane:exposed?lane*.49:lane,shotQuality:sat((8.5-dist)/5)*(.16+.84*lane),
-   opponentShot:d.act?.kind==='shot'?sat(d.act.t*5+.42):d.act?.gather?1:0,
+   // A pump fake looks exactly like the start of a shot. CPU sees only that visible motion.
+   opponentShot:shooting?sat(d.act.t*5+.42):d.act?.gather?1:0,
    looseBallDistance:length(a.x-p[0],a.z-p[2]),shotClockMs:this.state.shotClockMs,
-   remainingMs:this.state.phase==='regulation'?this.state.remainingMs:null,backcourt:a.x*a.dir<=0,outside,clearRequired:clearing,opponentOnFire:this.state.onFire[d.i],opponentDistanceToHoop:hoopDistance(d),opponentSpeed:length(d.vx,d.vz)}
-  const decision=a.brain.update(now,observation),policy=V3.tactics[this.difficulty]??V3.tactics.Medium
+   remainingMs:this.state.phase==='regulation'?this.state.remainingMs:null,backcourt:a.x*a.dir<=0,outside,clearRequired:this.state.clearRequired===a.id,opponentOnFire:this.state.onFire[d.i],opponentDistanceToHoop:hoopDistance(d),opponentSpeed:length(d.vx,d.vz)}}
+ }
+ cpu(a,d){
+  const now=this.state.elapsedMs,p=this.ball.p
+  const {has,other,dist,sep,lane,outside,exposed,o:observation}=this.observe(a,d)
+  const clearing=observation.clearRequired
+  const decision=a.brain.update(now,observation),policy=a.brain.policy??profilePolicy(this.difficulty,a.profile??'All-Rounder')
   if(decision){
    const {action,mistaken}=decision
-   this.emit({type:'Decision',player:a.id,action,ownership:decision.ownership,mistaken,reactionMs:decision.actualReactionMs??decision.reactionMs,learned:a.brain.defenseHint??null})
+   this.emit({type:'Decision',player:a.id,action,ownership:decision.ownership,mistaken,reactionMs:decision.actualReactionMs??decision.reactionMs,learned:a.brain.defenseHint??null,profile:a.profile})
    a.plan={action,mistaken,side:Math.abs(a.z)>3?-Math.sign(a.z):a.plan?.side??(Math.abs(d.z-a.z)>.15?-Math.sign(d.z-a.z):this.rand()<.5?1:-1)}
    if(has&&!clearing&&!a.act&&['Shoot','Finish'].includes(action)){
     // Revalidate at execution, not just at observation. Both players share physical release.
@@ -125,9 +166,12 @@ export class Duel{
   let tx,tz
   if(this.shot){
    tx=p[0];tz=p[2]
-   if(this.shot.loose&&gap(a,{x:tx,z:tz})<.97&&p[1]>1.45&&p[1]<2.52)this.defend(a,'board')
+   const target=this.shot.target
+   // Chase the predicted drop point (same ReboundTarget the human sees), then the ball.
+   if(this.shot.loose&&target&&length(a.x-p[0],a.z-p[2])>1.5){tx=target.x;tz=target.z}
+   if(this.shot.loose&&gap(a,{x:p[0],z:p[2]})<V4.rebound.boardRadius-.05&&p[1]>1.45&&p[1]<2.52)this.defend(a,'board')
   }else if(has){
-   if(clearing){tx=a.dir*8;tz=0}
+   if(clearing){tx=this.half?V4.half.clearX:a.dir*8;tz=this.half?a.z*.6:0}
    else if(plan.action==='Hold')return empty
    else{
     tx=a.dir*6.9;tz=0
@@ -136,92 +180,155 @@ export class Duel{
     }
    }
   }else{
-   const target=guardTarget({level:this.difficulty,attacker:d,defender:a,plan,onFire:this.state.onFire[d.i],learned:a.brain.defenseHint??null})
+   const target=guardTarget({level:this.difficulty,attacker:d,defender:a,plan,onFire:this.state.onFire[d.i],learned:a.brain.defenseHint??null,policy})
    tx=target.x;tz=target.z
   }
   return {x:(tx-a.x)*1.5,z:(tz-a.z)*1.5}
  }
  cross(a){
-  if(a.act||a.cross>0||a.cool>0)return
-  a.side*=-1;a.cross=.33;a.cool=.47
+  if(a.act||a.cross>0||a.cool>0)return false
+  a.side*=-1;a.cross=.33;a.cool=V4.locks.crossCool;return true
  }
  defend(a,kind){
-  if(a.act||a.cool>0)return
-  begin(a,kind);a.cool=kind==='steal'?1.04:.82
-  if(kind==='steal')a.act.swipe=vec(this.ball.p[0]-a.x,this.ball.p[2]-a.z)
+  if(a.act||a.cool>0)return false
+  const L=V4.locks
+  begin(a,kind);a.cool=kind==='steal'?L.stealCool:kind==='board'?L.boardCool:L.blockCool
+  if(kind==='steal'){
+   a.act.swipe=vec(this.ball.p[0]-a.x,this.ball.p[2]-a.z)
+   const victim=this.players[1-a.i]
+   this.emit({type:'StealWindup',player:a.id,target:victim.id,windupMs:Math.round(V4.steal.windupS*1000),activeMs:Math.round(V4.steal.activeS*1000)})
+  }
+  return true
+ }
+ shotContext(a,d=this.players[1-a.i]){
+  const p=pressure(a,d),dist=hoopDistance(a),half=greenHalf(dist,p.value)
+  return {player:a.id,state:p.state,pressure:p.value,distance:dist,greenWidth:half*2,greenStart:meter-half,greenEnd:meter+half,contestJump:p.contestJump}
+ }
+ publishContext(a,force=false){
+  const c=this.shotContext(a),last=a.act?.context
+  if(force||!last||last.state!==c.state||Math.abs(last.greenWidth-c.greenWidth)>.008){
+   if(a.act)a.act.context=c
+   this.emit({type:'ShotContext',...c})
+  }
+  return c
  }
  charge(a,auto=null){
-  if(a.act||a.cool>.48||this.state.clearRequired===a.id)return
+  if(a.act||a.cool>.48||this.state.clearRequired===a.id)return false
   begin(a,'shot');Object.assign(a.act,{gather:true,start:this.ball.p.slice(),auto})
+  this.publishContext(a,true)
+  return true
+ }
+ pump(a){
+  const act=a.act
+  act.kind='pump';act.gather=false;act.pumpAt=act.t
+  this.emit({type:'PumpFake',player:a.id,heldMs:Math.round(act.t*1000),recoverMs:Math.round(V4.input.pumpFakeRecoverS*1000)})
  }
  finish(a){
-  if(a.act||a.cool>.48||this.state.clearRequired===a.id)return
+  if(a.act||a.cool>.48||this.state.clearRequired===a.id)return false
   const dist=hoopDistance(a)
-  if(dist>3.1){this.charge(a,meter-.09);return}
+  if(dist>3.1)return this.charge(a,meter-.09)
   const speed=length(a.vx,a.vz),kind=dist<2.02&&dist>.35&&(speed>1.65||dist<1.24)?'dunk':'lay'
   begin(a,kind)
   const [u,v]=vec(a.dir*8-a.x,-a.z)
   const offset=kind==='dunk'?.41:Math.min(.85,Math.max(.58,dist*.55))
   Object.assign(a.act,{gather:true,twoHands:kind==='dunk'&&speed<1.7,start:this.ball.p.slice(),end:[a.dir*8-u*offset,-v*offset],u,v})
+  return true
+ }
+ attempt(a,button){
+  if(this.shot){if(button==='cross')return true;return this.defend(a,this.shot.loose?'board':'block')}
+  if(a!==this.owner)return this.defend(a,button==='cross'?'steal':'block')
+  if(button==='cross')return this.cross(a)
+  if(button==='shot')return this.charge(a)
+  if(button==='finish')return this.finish(a)
+  return false
  }
  press(button){
-  if(this.done||this.dead>0)return
+  if(this.done)return false
   const a=this.players.find(p=>p.id===this.human)
-  if(!a)return
+  if(!a)return false
   if(button==='release'){
-   if(a.act?.kind==='shot'&&!a.act.released)a.act.auto=a.act.t
-   return
+   if(a.act?.kind==='shot'&&!a.act.released&&a.act.auto===null){
+    if(a.act.t<V4.input.pumpFakeWindowS)this.pump(a);else a.act.auto=a.act.t
+   }else if(this.buffer?.button==='shot')this.buffer.release=true
+   return true
   }
-  if(this.shot){if(button!=='cross')this.defend(a,this.shot.loose?'board':'block');return}
-  if(a!==this.owner){this.defend(a,button==='cross'?'steal':'block');return}
-  if(button==='cross')this.cross(a)
-  if(button==='shot')this.charge(a)
-  if(button==='finish')this.finish(a)
+  // V4: a command pressed during a lock, cooldown or dead ball is held for 150 ms
+  // and applied on the first eligible fixed step, instead of being dropped.
+  if(this.dead>0||!this.attempt(a,button)){this.buffer={button,at:this.time,release:false};return false}
+  this.buffer=null;return true
+ }
+ flush(){
+  const b=this.buffer
+  if(!b)return
+  if(this.time-b.at>V4.input.bufferS+1e-9){this.buffer=null;this.emit({type:'BufferExpired',button:b.button});return}
+  const a=this.players.find(p=>p.id===this.human)
+  if(!a||!this.attempt(a,b.button))return
+  this.buffer=null
+  this.emit({type:'BufferedInput',player:a.id,button:b.button,delayMs:Math.round((this.time-b.at)*1000)})
+  if(b.release&&a.act?.kind==='shot')this.pump(a)
  }
  locomotion(a,d,cmd){
-  a.cool=Math.max(0,a.cool-DT);a.cross=Math.max(0,a.cross-DT)
-  const old=a.walk,act=a.act,own=a===this.owner
+  a.cool=Math.max(0,a.cool-DT);a.cross=Math.max(0,a.cross-DT);a.slow=Math.max(0,a.slow-DT)
+  const old=a.walk,act=a.act,own=a===this.owner,L=V4.locks
   if(act)act.t+=DT
   const kind=act?.kind,t=act?.t||0
   if(kind==='dunk'||kind==='lay'){
+   // V4: the finishing lock is 0.85 s and control returns on landing.
    let k=sat((t-.05)/.49);k=k*k*(3-2*k)
    a.x=act.from[0]*(1-k)+act.end[0]*k;a.z=act.from[1]*(1-k)+act.end[1]*k
    a.vx=a.vz=0;a.fx=act.u;a.fz=act.v
-   a.jump=(kind==='dunk'?1.075:.66)*Math.max(0,1-((t-.54)/.425)**2)
-   if(t>1.12)a.act=null
+   a.jump=(kind==='dunk'?1.075:.66)*Math.max(0,1-((t-.50)/.35)**2)
+   if(t>L.finish)a.act=null
   }else{
-   const speed=kind==='shot'?.28:kind==='steal'?2.8:kind==='block'||kind==='board'?2.35:a.cross>0?6.6:5.1
-   if(kind==='steal')move(a,act.swipe[0],act.swipe[1],t<.22?2.45:.26,DT)
+   let speed=kind==='shot'||kind==='pump'?.28:kind==='steal'?2.8:kind==='block'||kind==='board'?2.35:a.cross>0?6.6:5.1
+   if(a.slow>0)speed*=L.stealMissSpeed
+   if(kind==='steal'){const S=V4.steal;move(a,act.swipe[0],act.swipe[1],t<S.windupS?.7:t<S.windupS+S.activeS?2.45:.26,DT)}
    else move(a,cmd.x||0,cmd.z||0,speed,DT)
    a.walk+=length(a.vx,a.vz)*DT/2.63
    if(Math.floor(old*2)!==Math.floor(a.walk*2))this.emit({type:'Step',speed:length(a.vx,a.vz)})
+   const F=V4.facing,sp=length(a.vx,a.vz)
    if(this.shot&&!act)face(a,this.ball.p[0]-a.x,this.ball.p[2]-a.z)
-   else if(own)face(a,a.dir*8-a.x,-a.z)
+   else if(own){
+    if(!act&&sp>F.carrierSpeed&&hoopDistance(a)>F.carrierHoopDistance)face(a,a.vx,a.vz)
+    else face(a,a.dir*8-a.x,-a.z)
+   }
+   else if(!act&&sp>F.defenderSpeed&&gap(a,d)>F.defenderGap)face(a,a.vx,a.vz)
    else face(a,d.x-a.x,d.z-a.z)
    if(kind==='shot'){
     const center=.52
     a.jump=.414*Math.max(0,1-((t-center)/.36)**2)
     if(act.released&&t>Math.max(center+.53,act.apex+.29))a.act=null
+   }else if(kind==='pump'){
+    a.jump=0
+    if(t-act.pumpAt>=V4.input.pumpFakeRecoverS)a.act=null
    }else if(kind==='block'||kind==='board'){
-    a.jump=.65*Math.max(0,1-((t-.34)/.30)**2)
-    if(t>.75)a.act=null
-   }else{a.jump=0;if(kind==='steal'&&t>.39)a.act=null}
+    const dur=kind==='block'?L.block:L.board,c=dur*.47
+    a.jump=.65*Math.max(0,1-((t-c)/(dur*.53))**2)
+    if(t>dur)a.act=null
+   }else{
+    a.jump=0
+    if(kind==='steal'&&t>V4.steal.endS){if(!act.hit)a.slow=L.stealMissSlowS;a.act=null}
+   }
   }
-  bound(a)
+  this.bound(a)
  }
  release(a,d,blocked=false){
   const act=a.act,kind=act.kind,h=this.court.h[a.i]
-  const p=this.ball.p.slice(),q=challenge(a,d),dist=hoopDistance(a)
-  let velocity,feedback,err=act.auto-meter
+  const p=this.ball.p.slice(),pr=pressure(a,d),dist=hoopDistance(a)
+  let velocity,feedback,err=act.auto-meter,ctx=null
   const noise=()=>this.rand()+this.rand()-1
   if(kind==='dunk'){
    const c=frame(h).center
    velocity=[(c[0]-p[0])*9,-3.3,(c[2]-p[2])*9]
    feedback=act.twoHands?'TWO HANDS':'POWER FINISH'
   }else{
-   const lay=kind==='lay',tight=lay?.05:.034+Math.max(0,dist-4)*.008
-   const spread=tight+q*.17+Math.max(0,dist-7.7)*.066
-   const timingError=lay?0:clamp(err,-.38,.38)*(.84+dist*.064)
+   const lay=kind==='lay',tight=lay?.05:.034+Math.max(0,dist-4)*.008,S=V4.shot
+   const spread=tight+pr.value*S.pressureSpread+(pr.contestJump?S.contestJumpSpread:0)+Math.max(0,dist-7.7)*.066
+   ctx=lay?null:this.shotContext(a,d)
+   const half=ctx?(ctx.greenWidth/2):0,green=!lay&&Math.abs(err)<=half+1e-9
+   // Every release inside the green is the same accuracy class; both edges are symmetric.
+   const off=green?0:Math.sign(err)*(Math.abs(err)-half)
+   const timingError=lay?0:clamp(off,-.38,.38)*(.84+dist*.064)
    const longitudinal=timingError+noise()*spread*1.8
    const lateral=noise()*spread+timingError*.23
    if(lay||length(h.x-p[0],p[2])<.31){
@@ -230,17 +337,22 @@ export class Duel{
     const apex=Math.max(c[1],p[1])+.48,vy=Math.sqrt(2*G*(apex-p[1])),flight=vy/G+Math.sqrt(2*(apex-c[1])/G);
     velocity=[(c[0]-p[0]+longitudinal*ux-lateral*uz)/flight,vy,(c[2]-p[2]+longitudinal*uz+lateral*ux)/flight]
    }else velocity=releaseVelocity(p,h,52,longitudinal,lateral)
-   feedback=lay?'LAYUP':Math.abs(err)<.05?'PERFECT':err<0?'EARLY':'LATE'
+   feedback=lay?'LAYUP':green?'PERFECT':err<0?'EARLY':'LATE'
   }
   if(blocked){velocity=[-a.fx*2.4,-2.91,-a.fz*2.4];feedback='BLOCKED'}
   const shotId=++this.nextId
   const shotDist=length(a.dir*8-act.from[0],act.from[1]),basePoints=shotPoints([act.from[0],0,act.from[1]],h)-1
   if(this.trace?.player===a.id)this.trace.move=basePoints===2?'Shooter':kind==='dunk'||kind==='lay'||shotDist<=3.1||this.trace.start-this.trace.min>=1.8?'Drive':'Other'
-  this.shot={id:shotId,a,points:basePoints,loose:false,kind,blocked}
+  this.shot={id:shotId,a,points:basePoints,loose:false,kind,blocked,target:null}
   this.ball=this.court.release(p,velocity,shotId,[-a.fz*13,0,a.fx*13])
-  this.emit({type:'Release',player:a.id,kind,feedback,quality:q,shotId,position:p,distance:shotDist,basePoints,backcourt:act.from[0]*a.dir<=0,shotClockMs:this.state.shotClockMs,remainingMs:this.state.phase==='regulation'?this.state.remainingMs:null})
-  if(blocked)this.emit({type:'Block',player:d.id})
+  this.emit({type:'Release',player:a.id,kind,feedback,quality:pr.value,contested:pr.state==='contested',contestJump:pr.contestJump,green:ctx?ctx.greenWidth:null,timingErrorMs:Math.round(err*1000)||0,shotId,position:p,distance:shotDist,basePoints,backcourt:act.from[0]*a.dir<=0,shotClockMs:this.state.shotClockMs,remainingMs:this.state.phase==='regulation'?this.state.remainingMs:null})
+  if(blocked)this.impact(d,a,p)
   act.released=true;act.apex=act.t;act.blocked=blocked
+ }
+ impact(d,a,p){
+  this.emit({type:'Block',player:d.id})
+  this.emit({type:'BlockImpact',player:d.id,shooter:a.id,position:p.slice(),hitstopMs:V4.block.hitstopMs})
+  this.hitstop=V4.block.hitstopMs/1000
  }
  gather(a,d){
   const act=a.act,t=act.t,k=act.kind
@@ -253,9 +365,16 @@ export class Duel{
   else end=at(a,-.092,2.025+a.jump,.321)
   let center=at(a,a.side*.16,1.08+Math.min(t,.17)*.72,.44)
   this.ball.p=mix(mix(act.start,center,sat(t/.15)),end,rise)
+  if(k==='shot')this.publishContext(a)
   if(d.act?.kind==='block'&&t>.18&&this.ball.p[1]>1.45&&length(...this.ball.p.map((x,i)=>x-this.reach(d)[i]))<.252){this.release(a,d,true);return}
   if(k==='shot'&&act.auto===null&&t>=.82)act.auto=.82
   if(k==='shot'?act.auto!==null&&t>=Math.max(.36,act.auto):t>=.54)this.release(a,d)
+ }
+ hold(a){
+  // Pump fake: the ball stays in both hands at chest height.
+  const b=this.ball
+  b.p=at(a,a.side*.12,1.18,.36);b.v=[0,0,0];b.events.length=0
+  this.court.advance(null)
  }
  dribble(a){
   const b=this.ball
@@ -275,6 +394,34 @@ export class Duel{
   if(a.act?.kind==='steal')return [a.x+a.act.swipe[0]*.63,clamp(p[1],.68,1.45),a.z+a.act.swipe[1]*.63]
   return [a.x+x*.42,2.04+a.jump,a.z+z*.42]
  }
+ // Physics look-ahead on a copy of the live ball: where it comes down to a catchable height.
+ predict(){
+  const b=this.ball,R=V4.rebound
+  const c=new PhysicalBall(b.p,b.v,b.hoops,-1,b.spin)
+  for(let t=0;t<R.predictMaxS;t+=DT){
+   c.step(DT)
+   if(c.v[1]<0&&c.p[1]<=R.catchHeight&&c.time>.12)break
+  }
+  return {x:+c.p[0].toFixed(3),z:+c.p[2].toFixed(3),timeMs:Math.round(c.time*1000)}
+ }
+ retarget(reason){
+  const s=this.shot
+  s.target=this.predict()
+  this.emit({type:'ReboundTarget',shotId:s.id,reason,...s.target})
+ }
+ boxOut(){
+  const s=this.shot,T=s?.target,B=V4.boxOut
+  if(!T)return
+  for(const P of this.players){
+   const R=this.players[1-P.i]
+   if(P.act&&P.act.kind!=='board'||gap(P,R)>B.contact||gap(P,T)>=gap(R,T))continue
+   const dx=T.x-R.x,dz=T.z-R.z,l2=dx*dx+dz*dz||1,k=clamp(((P.x-R.x)*dx+(P.z-R.z)*dz)/l2,0,1)
+   if(length(R.x+dx*k-P.x,R.z+dz*k-P.z)>B.radius)continue
+   const [u,v]=vec(dx,dz)
+   R.x-=u*B.push*DT;R.z-=v*B.push*DT;R.vx*=.9;R.vz*=.9;this.bound(R)
+   if(!s.boxed?.includes(P.id)){(s.boxed??=[]).push(P.id);this.emit({type:'BoxOut',player:P.id,opponent:R.id,shotId:s.id})}
+  }
+ }
  fly(){
   const b=this.ball,s=this.shot,n=b.events.length
   const d=this.players[1-s.a.i]
@@ -282,29 +429,34 @@ export class Duel{
    const hand=this.reach(d)
    if(length(...b.p.map((x,i)=>x-hand[i]))<.252){
     b.v=[-s.a.fx*2.4,-2.91,-s.a.fz*2.4]
-    s.blocked=true;this.emit({type:'Block',player:d.id})
+    s.blocked=true;this.impact(d,s.a,b.p)
    }
   }
   this.court.advance(b,this.loads())
+  let bounced=false
   for(const e of b.events.slice(n)){
    this.emit(e)
    if(e.type==='Score'&&!s.loose&&e.hoop===this.court.h[s.a.i].id&&e.shotId===s.id){
     this.send({type:'shotMade',points:s.points,player:s.a.id,eventId:'shot'+s.id})
     this.shot=null;return
    }
+   if(e.type==='Rim'||e.type==='Board')bounced=true
   }
-  const [x,y,z]=b.p,out=Math.abs(x)>9.5||Math.abs(z)>5
+  const [x,y,z]=b.p,out=Math.abs(x)>9.5||Math.abs(z)>5||this.half&&x<V4.half.halfLine
   if(!s.loose&&(s.blocked||out||b.time>3.5||(y<2.74&&b.v[1]<0&&b.time>.16))){
    this.send({type:'shotMissed',player:s.a.id,eventId:'shot'+s.id})
    s.loose=true;this.emit({type:'Miss',player:s.a.id})
-  }
+   if(!out)this.retarget('miss')
+  }else if(s.loose&&bounced&&!out)this.retarget('bounce')
   if(out){
    this.send({type:'turnover',player:this.owner.id,eventId:'out'+s.id})
    this.shot=null;this.dead=.72;this.emit({type:'Out'});return
   }
   if(!s.loose)return
+  this.boxOut()
+  const R=V4.rebound
   const nearest=this.players.map(a=>[a,length(a.x-x,a.z-z)])
-    .filter(([a,r])=>r<(a.act?.kind==='board'?1.02:.78)&&y<1.75+a.jump&&a.jump<y+.15)
+    .filter(([a,r])=>r<(a.act?.kind==='board'?R.boardRadius:R.groundRadius)&&y<1.75+a.jump&&a.jump<y+.15)
     .sort((a,b)=>a[1]-b[1])[0]
   if(nearest){
    const a=nearest[0]
@@ -313,7 +465,7 @@ export class Duel{
   }
  }
  loads(){
-  return this.players.map(a=>{
+  const torque=this.players.map(a=>{
    const t=a.act?.t
    if(a.act?.kind!=='dunk'||!a.act.released||a.act.blocked||t<.551||t>.711)return 0
    const c=frame(this.court.h[a.i]).center
@@ -323,6 +475,8 @@ export class Duel{
    if(!a.act.grip){a.act.grip=true;this.emit({type:'Dunk',player:a.id})}
    return lever*175*Math.sin(Math.PI*(t-.551)/.16)
   })
+  // Torques are per live basket. In half court both players hang on the east rim.
+  return this.half?[torque[0]+torque[1],0]:torque
  }
  step(input=empty){
   if(this.done&&this.dead<=0)return
@@ -341,6 +495,7 @@ export class Duel{
   }
   this.send({type:'tick',dt})
   if(this.done||this.dead)return
+  this.flush()
   const a=this.owner,d=this.players[1-a.i]
   const cmds=this.players.map(p=>p.brain?this.cpu(p,this.players[1-p.i]):input)
   for(const p of this.players)this.locomotion(p,this.players[1-p.i],cmds[p.i])
@@ -348,22 +503,27 @@ export class Duel{
   if(sep<.65){
    let [x,z]=sep>.001?vec(a.x-d.x,a.z-d.z):[a.dir,0]
    let f=(.65-sep)*.5
-   a.x+=x*f;a.z+=z*f;d.x-=x*f;d.z-=z*f;bound(a);bound(d)
+   a.x+=x*f;a.z+=z*f;d.x-=x*f;d.z-=z*f;this.bound(a);this.bound(d)
   }
   if(this.trace?.player===a.id)this.trace.min=Math.min(this.trace.min,hoopDistance(a))
   if(this.shot){this.fly();return}
-  if(a.act?.gather&&!a.act.released){
+  if(a.act?.kind==='pump')this.hold(a)
+  else if(a.act?.gather&&!a.act.released){
    this.gather(a,d)
    if(this.shot)this.fly()
    else this.court.advance(null)
   }else{
    this.dribble(a)
    if(this.state.clearRequired===a.id&&shotPoints([a.x,0,a.z],this.court.h[d.i])===3&&shotPoints(this.ball.p,this.court.h[d.i],BALL_RADIUS)===3)this.send({type:'ballCleared',player:a.id,eventId:'clear'+ ++this.nextId})
-   if(Math.abs(this.ball.p[0])>COURT.length*.5||Math.abs(this.ball.p[2])>COURT.width*.5){this.send({type:'turnover',player:a.id,eventId:'out'+ ++this.nextId});this.shot=null;this.dead=.72;this.emit({type:'Out'});return}
-   if(d.act?.kind==='steal'&&d.act.t>.138&&d.act.t<.228&&a.cross<=0&&this.time-a.securedAt>.42){
+   if(Math.abs(this.ball.p[0])>COURT.length*.5||Math.abs(this.ball.p[2])>COURT.width*.5||this.half&&this.ball.p[0]<V4.half.halfLine){this.send({type:'turnover',player:a.id,eventId:'out'+ ++this.nextId});this.shot=null;this.dead=.72;this.emit({type:'Out'});return}
+   const S=V4.steal
+   if(d.act?.kind==='steal'&&!d.act.hit&&d.act.t>S.windupS&&d.act.t<S.windupS+S.activeS&&a.cross<=0&&this.time-a.securedAt>.42){
     const hand=this.reach(d)
     const forward=d.fx*d.act.swipe[0]+d.fz*d.act.swipe[1]
-    if(forward>.47&&length(...this.ball.p.map((v,i)=>v-hand[i]))<.202)this.turnover(d,'Steal')
+    // Shielding: the ball is on the far side of the carrier's body from the reaching defender.
+    const lateral=(d.x-a.x)*a.fz-(d.z-a.z)*a.fx
+    const shielded=Math.abs(lateral)>S.shieldLateral&&Math.sign(lateral)!==Math.sign(a.side)
+    if(forward>.47&&!shielded&&length(...this.ball.p.map((v,i)=>v-hand[i]))<S.reach){d.act.hit=true;this.turnover(d,'Steal')}
    }
   }
  }
@@ -381,4 +541,3 @@ export function cpuFixture(spec){
  for(let i=0;i<120*600&&!duel.done;i++)duel.step()
  return duel.match.result()
 }
-
