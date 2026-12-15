@@ -1,0 +1,1217 @@
+{
+  "runs": [
+    {
+      "kind": "down",
+      "i": 0,
+      "score": 1,
+      "contacts": 0,
+      "peak": 0.029264899089485003,
+      "exit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "bareExit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "paired": {
+        "netEnergy": 9.861959999999971,
+        "bareEnergy": 9.861959999999971
+      },
+      "solverLimits": 0,
+      "final": [
+        4.981,
+        1.5278277257703032,
+        0
+      ]
+    },
+    {
+      "kind": "down",
+      "i": 1,
+      "score": 1,
+      "contacts": 0,
+      "peak": 0.029264899089485003,
+      "exit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "bareExit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "paired": {
+        "netEnergy": 9.861959999999971,
+        "bareEnergy": 9.861959999999971
+      },
+      "solverLimits": 0,
+      "final": [
+        4.983,
+        1.5278277257703032,
+        0
+      ]
+    },
+    {
+      "kind": "down",
+      "i": 2,
+      "score": 1,
+      "contacts": 0,
+      "peak": 0.029264899089485003,
+      "exit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "bareExit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "paired": {
+        "netEnergy": 9.861959999999971,
+        "bareEnergy": 9.861959999999971
+      },
+      "solverLimits": 0,
+      "final": [
+        4.985,
+        1.5278277257703032,
+        0
+      ]
+    },
+    {
+      "kind": "down",
+      "i": 3,
+      "score": 1,
+      "contacts": 0,
+      "peak": 0.029264899089485003,
+      "exit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "bareExit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "paired": {
+        "netEnergy": 9.861959999999971,
+        "bareEnergy": 9.861959999999971
+      },
+      "solverLimits": 0,
+      "final": [
+        4.987,
+        1.5278277257703032,
+        0
+      ]
+    },
+    {
+      "kind": "down",
+      "i": 4,
+      "score": 1,
+      "contacts": 0,
+      "peak": 0.029264899089485003,
+      "exit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "bareExit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "paired": {
+        "netEnergy": 9.861959999999971,
+        "bareEnergy": 9.861959999999971
+      },
+      "solverLimits": 0,
+      "final": [
+        4.989,
+        1.5278277257703032,
+        0
+      ]
+    },
+    {
+      "kind": "down",
+      "i": 5,
+      "score": 1,
+      "contacts": 0,
+      "peak": 0.029264899089485003,
+      "exit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "bareExit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "paired": {
+        "netEnergy": 9.861959999999971,
+        "bareEnergy": 9.861959999999971
+      },
+      "solverLimits": 0,
+      "final": [
+        4.991,
+        1.5278277257703032,
+        0
+      ]
+    },
+    {
+      "kind": "down",
+      "i": 6,
+      "score": 1,
+      "contacts": 0,
+      "peak": 0.029264899089485003,
+      "exit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "bareExit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "paired": {
+        "netEnergy": 9.861959999999971,
+        "bareEnergy": 9.861959999999971
+      },
+      "solverLimits": 0,
+      "final": [
+        4.993,
+        1.5278277257703032,
+        0
+      ]
+    },
+    {
+      "kind": "down",
+      "i": 7,
+      "score": 1,
+      "contacts": 0,
+      "peak": 0.029264899089485003,
+      "exit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "bareExit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "paired": {
+        "netEnergy": 9.861959999999971,
+        "bareEnergy": 9.861959999999971
+      },
+      "solverLimits": 0,
+      "final": [
+        4.995,
+        1.5278277257703032,
+        0
+      ]
+    },
+    {
+      "kind": "down",
+      "i": 8,
+      "score": 1,
+      "contacts": 0,
+      "peak": 0.029264899089485003,
+      "exit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "bareExit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "paired": {
+        "netEnergy": 9.861959999999971,
+        "bareEnergy": 9.861959999999971
+      },
+      "solverLimits": 0,
+      "final": [
+        4.997,
+        1.5278277257703032,
+        0
+      ]
+    },
+    {
+      "kind": "down",
+      "i": 9,
+      "score": 1,
+      "contacts": 0,
+      "peak": 0.029264899089485003,
+      "exit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "bareExit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "paired": {
+        "netEnergy": 9.861959999999971,
+        "bareEnergy": 9.861959999999971
+      },
+      "solverLimits": 0,
+      "final": [
+        4.999,
+        1.5278277257703032,
+        0
+      ]
+    },
+    {
+      "kind": "down",
+      "i": 10,
+      "score": 1,
+      "contacts": 0,
+      "peak": 0.029264899089485003,
+      "exit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "bareExit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "paired": {
+        "netEnergy": 9.861959999999971,
+        "bareEnergy": 9.861959999999971
+      },
+      "solverLimits": 0,
+      "final": [
+        5.001,
+        1.5278277257703032,
+        0
+      ]
+    },
+    {
+      "kind": "down",
+      "i": 11,
+      "score": 1,
+      "contacts": 0,
+      "peak": 0.029264899089485003,
+      "exit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "bareExit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "paired": {
+        "netEnergy": 9.861959999999971,
+        "bareEnergy": 9.861959999999971
+      },
+      "solverLimits": 0,
+      "final": [
+        5.003,
+        1.5278277257703032,
+        0
+      ]
+    },
+    {
+      "kind": "down",
+      "i": 12,
+      "score": 1,
+      "contacts": 0,
+      "peak": 0.029264899089485003,
+      "exit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "bareExit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "paired": {
+        "netEnergy": 9.861959999999971,
+        "bareEnergy": 9.861959999999971
+      },
+      "solverLimits": 0,
+      "final": [
+        5.005,
+        1.5278277257703032,
+        0
+      ]
+    },
+    {
+      "kind": "down",
+      "i": 13,
+      "score": 1,
+      "contacts": 0,
+      "peak": 0.029264899089485003,
+      "exit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "bareExit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "paired": {
+        "netEnergy": 9.861959999999971,
+        "bareEnergy": 9.861959999999971
+      },
+      "solverLimits": 0,
+      "final": [
+        5.007,
+        1.5278277257703032,
+        0
+      ]
+    },
+    {
+      "kind": "down",
+      "i": 14,
+      "score": 1,
+      "contacts": 0,
+      "peak": 0.029264899089485003,
+      "exit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "bareExit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "paired": {
+        "netEnergy": 9.861959999999971,
+        "bareEnergy": 9.861959999999971
+      },
+      "solverLimits": 0,
+      "final": [
+        5.009,
+        1.5278277257703032,
+        0
+      ]
+    },
+    {
+      "kind": "down",
+      "i": 15,
+      "score": 1,
+      "contacts": 0,
+      "peak": 0.029264899089485003,
+      "exit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "bareExit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "paired": {
+        "netEnergy": 9.861959999999971,
+        "bareEnergy": 9.861959999999971
+      },
+      "solverLimits": 0,
+      "final": [
+        5.011,
+        1.5278277257703032,
+        0
+      ]
+    },
+    {
+      "kind": "down",
+      "i": 16,
+      "score": 1,
+      "contacts": 0,
+      "peak": 0.029264899089485003,
+      "exit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "bareExit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "paired": {
+        "netEnergy": 9.861959999999971,
+        "bareEnergy": 9.861959999999971
+      },
+      "solverLimits": 0,
+      "final": [
+        5.013,
+        1.5278277257703032,
+        0
+      ]
+    },
+    {
+      "kind": "down",
+      "i": 17,
+      "score": 1,
+      "contacts": 0,
+      "peak": 0.029264899089485003,
+      "exit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "bareExit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "paired": {
+        "netEnergy": 9.861959999999971,
+        "bareEnergy": 9.861959999999971
+      },
+      "solverLimits": 0,
+      "final": [
+        5.015,
+        1.5278277257703032,
+        0
+      ]
+    },
+    {
+      "kind": "down",
+      "i": 18,
+      "score": 1,
+      "contacts": 0,
+      "peak": 0.029264899089485003,
+      "exit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "bareExit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "paired": {
+        "netEnergy": 9.861959999999971,
+        "bareEnergy": 9.861959999999971
+      },
+      "solverLimits": 0,
+      "final": [
+        5.017,
+        1.5278277257703032,
+        0
+      ]
+    },
+    {
+      "kind": "down",
+      "i": 19,
+      "score": 1,
+      "contacts": 0,
+      "peak": 0.029264899089485003,
+      "exit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "bareExit": {
+        "time": 0.18333333333333332,
+        "kinetic": 10.086780674999966,
+        "y": 2.4628041666666673
+      },
+      "paired": {
+        "netEnergy": 9.861959999999971,
+        "bareEnergy": 9.861959999999971
+      },
+      "solverLimits": 0,
+      "final": [
+        5.019,
+        1.5278277257703032,
+        0
+      ]
+    },
+    {
+      "kind": "up",
+      "i": 0,
+      "score": 0,
+      "contacts": 1,
+      "peak": 0.12775130967006085,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        5.0025027132133415,
+        3.376995036895013,
+        -0.00007353912707127897
+      ]
+    },
+    {
+      "kind": "up",
+      "i": 1,
+      "score": 0,
+      "contacts": 1,
+      "peak": 0.11830657459788525,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        5.0021521701287,
+        3.3779740748483897,
+        -0.00007230486845383607
+      ]
+    },
+    {
+      "kind": "up",
+      "i": 2,
+      "score": 0,
+      "contacts": 1,
+      "peak": 0.10334961125412154,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        5.0010070818827215,
+        3.378700699935286,
+        -0.000054481014881591065
+      ]
+    },
+    {
+      "kind": "up",
+      "i": 3,
+      "score": 0,
+      "contacts": 1,
+      "peak": 0.08812596356588269,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        4.999800387520951,
+        3.379410928941592,
+        -0.000035597150225457926
+      ]
+    },
+    {
+      "kind": "up",
+      "i": 4,
+      "score": 0,
+      "contacts": 1,
+      "peak": 0.07301292245238704,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        4.998531582927755,
+        3.3801056721594716,
+        -0.00001656551765456282
+      ]
+    },
+    {
+      "kind": "up",
+      "i": 5,
+      "score": 0,
+      "contacts": 1,
+      "peak": 0.05799258815530042,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        4.997206159795711,
+        3.380784763394808,
+        6.845696658146842e-7
+      ]
+    },
+    {
+      "kind": "up",
+      "i": 6,
+      "score": 0,
+      "contacts": 1,
+      "peak": 0.043347277563610016,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        4.9958097434756965,
+        3.3814525554644046,
+        -0.000003765311099959855
+      ]
+    },
+    {
+      "kind": "up",
+      "i": 7,
+      "score": 0,
+      "contacts": 1,
+      "peak": 0.03044620593756237,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        4.995266995275311,
+        3.3818934603897954,
+        1.634349380176695e-7
+      ]
+    },
+    {
+      "kind": "up",
+      "i": 8,
+      "score": 0,
+      "contacts": 0,
+      "peak": 0.029264899089485003,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        4.997,
+        3.3819374999999976,
+        0
+      ]
+    },
+    {
+      "kind": "up",
+      "i": 9,
+      "score": 0,
+      "contacts": 0,
+      "peak": 0.029264899089485003,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        4.999,
+        3.3819374999999976,
+        0
+      ]
+    },
+    {
+      "kind": "up",
+      "i": 10,
+      "score": 0,
+      "contacts": 0,
+      "peak": 0.029264899089485003,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        5.001,
+        3.3819374999999976,
+        0
+      ]
+    },
+    {
+      "kind": "up",
+      "i": 11,
+      "score": 0,
+      "contacts": 0,
+      "peak": 0.029264899089485003,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        5.003,
+        3.3819374999999976,
+        0
+      ]
+    },
+    {
+      "kind": "up",
+      "i": 12,
+      "score": 0,
+      "contacts": 1,
+      "peak": 0.03063865149002862,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        5.004718227504482,
+        3.381891113198071,
+        -0.0000062956389234985765
+      ]
+    },
+    {
+      "kind": "up",
+      "i": 13,
+      "score": 0,
+      "contacts": 1,
+      "peak": 0.043582744793290544,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        5.004178235036033,
+        3.3814517718779635,
+        -0.00003177051764948026
+      ]
+    },
+    {
+      "kind": "up",
+      "i": 14,
+      "score": 0,
+      "contacts": 1,
+      "peak": 0.05824453123754887,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        5.00277155019876,
+        3.3807824233860204,
+        -0.00002982371648091801
+      ]
+    },
+    {
+      "kind": "up",
+      "i": 15,
+      "score": 0,
+      "contacts": 1,
+      "peak": 0.07344947924907128,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        5.001441105854139,
+        3.3801036317030153,
+        -0.00002868697519427583
+      ]
+    },
+    {
+      "kind": "up",
+      "i": 16,
+      "score": 0,
+      "contacts": 1,
+      "peak": 0.08872344269750854,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        5.00017408487237,
+        3.379410595780933,
+        -0.000030894515611695686
+      ]
+    },
+    {
+      "kind": "up",
+      "i": 17,
+      "score": 0,
+      "contacts": 1,
+      "peak": 0.10400806478609066,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        4.998961835283196,
+        3.37870082770014,
+        -0.00003090868490647872
+      ]
+    },
+    {
+      "kind": "up",
+      "i": 18,
+      "score": 0,
+      "contacts": 1,
+      "peak": 0.11900567937191239,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        4.99781518944189,
+        3.377975411748137,
+        -0.000031261237531624454
+      ]
+    },
+    {
+      "kind": "up",
+      "i": 19,
+      "score": 0,
+      "contacts": 1,
+      "peak": 0.12822618594762186,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        4.997471032842697,
+        3.3769909625270236,
+        -0.000022087970218673225
+      ]
+    },
+    {
+      "kind": "side",
+      "i": 0,
+      "score": 0,
+      "contacts": 2,
+      "peak": 0.5627288427136017,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        7.72958476642658,
+        0.19224212570587068,
+        -0.010762361352105244
+      ]
+    },
+    {
+      "kind": "side",
+      "i": 1,
+      "score": 0,
+      "contacts": 2,
+      "peak": 0.5616021740018886,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        7.730104329160519,
+        0.19210776680603037,
+        -0.009966966949984526
+      ]
+    },
+    {
+      "kind": "side",
+      "i": 2,
+      "score": 0,
+      "contacts": 2,
+      "peak": 0.5602102312127668,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        7.730241851826349,
+        0.19178405992393083,
+        -0.008822932826987514
+      ]
+    },
+    {
+      "kind": "side",
+      "i": 3,
+      "score": 0,
+      "contacts": 2,
+      "peak": 0.5589673390641011,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        7.730831743685816,
+        0.19131610242612557,
+        -0.007153445225118094
+      ]
+    },
+    {
+      "kind": "side",
+      "i": 4,
+      "score": 0,
+      "contacts": 2,
+      "peak": 0.5571768876165302,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        7.731594984003398,
+        0.19089175021811317,
+        -0.005217179935770214
+      ]
+    },
+    {
+      "kind": "side",
+      "i": 5,
+      "score": 0,
+      "contacts": 2,
+      "peak": 0.555564553658697,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        7.732485754901706,
+        0.1904747577674295,
+        -0.003084724112852377
+      ]
+    },
+    {
+      "kind": "side",
+      "i": 6,
+      "score": 0,
+      "contacts": 2,
+      "peak": 0.5535911429743277,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        7.733171183254794,
+        0.18998911327648096,
+        -0.000658831752761994
+      ]
+    },
+    {
+      "kind": "side",
+      "i": 7,
+      "score": 0,
+      "contacts": 2,
+      "peak": 0.5519643943825742,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        7.73373372508195,
+        0.189534003492004,
+        0.00225613608235939
+      ]
+    },
+    {
+      "kind": "side",
+      "i": 8,
+      "score": 0,
+      "contacts": 2,
+      "peak": 0.5505483521441237,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        7.734248360799111,
+        0.18929593260770827,
+        0.004773652023755377
+      ]
+    },
+    {
+      "kind": "side",
+      "i": 9,
+      "score": 0,
+      "contacts": 2,
+      "peak": 0.5481993478361871,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        7.73479339906154,
+        0.18919879484936408,
+        0.004831148077775674
+      ]
+    },
+    {
+      "kind": "side",
+      "i": 10,
+      "score": 0,
+      "contacts": 2,
+      "peak": 0.5473240019299341,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        7.734429667855525,
+        0.18868066648053125,
+        0.0017157890954630451
+      ]
+    },
+    {
+      "kind": "side",
+      "i": 11,
+      "score": 0,
+      "contacts": 2,
+      "peak": 0.5487001900604428,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        7.734194339319032,
+        0.1878474363588152,
+        -0.0012159717570365343
+      ]
+    },
+    {
+      "kind": "side",
+      "i": 12,
+      "score": 0,
+      "contacts": 2,
+      "peak": 0.5507950535594444,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        7.733314315005877,
+        0.1878461938780379,
+        -0.003142690607614243
+      ]
+    },
+    {
+      "kind": "side",
+      "i": 13,
+      "score": 0,
+      "contacts": 2,
+      "peak": 0.5527054555610883,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        7.73254904732449,
+        0.1880775712787696,
+        -0.0031065870882997786
+      ]
+    },
+    {
+      "kind": "side",
+      "i": 14,
+      "score": 0,
+      "contacts": 2,
+      "peak": 0.5547910662699312,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        7.731588831323444,
+        0.18853227813193588,
+        -0.00043196201552244594
+      ]
+    },
+    {
+      "kind": "side",
+      "i": 15,
+      "score": 0,
+      "contacts": 2,
+      "peak": 0.5573304504880948,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        7.730519691191293,
+        0.18884556210256542,
+        0.0016397595920969667
+      ]
+    },
+    {
+      "kind": "side",
+      "i": 16,
+      "score": 0,
+      "contacts": 2,
+      "peak": 0.5593784012869071,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        7.729586415671375,
+        0.18924048909448085,
+        0.003607895610303508
+      ]
+    },
+    {
+      "kind": "side",
+      "i": 17,
+      "score": 0,
+      "contacts": 2,
+      "peak": 0.5615431814771811,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        7.728533485386899,
+        0.1894703363226869,
+        0.005628124445541939
+      ]
+    },
+    {
+      "kind": "side",
+      "i": 18,
+      "score": 0,
+      "contacts": 2,
+      "peak": 0.5631302330924012,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        7.727765684986239,
+        0.18975515878140234,
+        0.007457169562015553
+      ]
+    },
+    {
+      "kind": "side",
+      "i": 19,
+      "score": 0,
+      "contacts": 2,
+      "peak": 0.5647286057468776,
+      "exit": null,
+      "bareExit": null,
+      "paired": null,
+      "solverLimits": 0,
+      "final": [
+        7.727431875722108,
+        0.18996198442172751,
+        0.009038485298289475
+      ]
+    }
+  ],
+  "summary": [
+    {
+      "kind": "down",
+      "n": 20,
+      "scores": 20,
+      "withContact": 0,
+      "through": 20,
+      "energyLoss": 0,
+      "maxDisplacement": 0.029264899089485003,
+      "limits": 0
+    },
+    {
+      "kind": "up",
+      "n": 20,
+      "scores": 0,
+      "withContact": 16,
+      "through": 0,
+      "energyLoss": 0,
+      "maxDisplacement": 0.12822618594762186,
+      "limits": 0
+    },
+    {
+      "kind": "side",
+      "n": 20,
+      "scores": 0,
+      "withContact": 20,
+      "through": 0,
+      "energyLoss": 0,
+      "maxDisplacement": 0.5647286057468776,
+      "limits": 0
+    }
+  ],
+  "limitations": "Post-rigid-step iterative rope/ball coupling, not fully simultaneous CCD. Controlled trajectories only; upward paths can physically fall back in after genuine top entry."
+}
