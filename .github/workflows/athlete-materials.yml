@@ -1,0 +1,38 @@
+name: Prepare MPFB skin atlases
+on:
+  push:
+    branches: ['v0.2/athletes-v5']
+    paths: ['.github/workflows/athlete-materials.yml']
+permissions:
+  contents: write
+jobs:
+  textures:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select two certified CC0 core skin maps
+        shell: bash
+        run: |
+          set -euo pipefail
+          for host in files.makehumancommunity.org files2.makehumancommunity.org; do
+            curl -fsSL --max-time 100 "https://$host/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip" -o /tmp/system.zip && unzip -tq /tmp/system.zip && break
+          done
+          out=Arcade2/athletes-v5
+          sha256sum /tmp/system.zip
+          unzip -Z1 /tmp/system.zip | grep -Ei 'young_(african|caucasian)_male|male_(african|caucasian)_young|/skins/' | head -90 || true
+          if ! command -v convert >/dev/null; then sudo apt-get -qq update; sudo apt-get -qq install imagemagick; fi
+          for style in african caucasian; do
+            file=$(unzip -Z1 /tmp/system.zip | grep -Ei "young_${style}_male([^a-z0-9]|$).*\.(png|jpg|jpeg)$" | grep -Eiv 'thumb|preview|spec|norm|bump|roughness' | head -1)
+            echo "$file"
+            unzip -p /tmp/system.zip "$file" >/tmp/map.png
+            identify /tmp/map.png
+            test "$(identify -format %w /tmp/map.png)" -ge 1024
+            convert /tmp/map.png -resize '2048x2048>' -strip -quality 91 "$out/$style.webp"
+          done
+          git config user.name "blaze-hoops-build[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f "$out/african.webp" "$out/caucasian.webp"
+          git commit -m "Add game-resolution MPFB CC0 core skin maps"
+          git push origin HEAD:"$GITHUB_REF_NAME"
