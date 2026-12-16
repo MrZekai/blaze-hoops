@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.bangiapps.blazehoops.athletes.production53" android:versionCode="13" android:versionName="0.5.7">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.bangiapps.blazehoops.athletes.production53" android:versionCode="14" android:versionName="0.5.9">
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <application android:label="Blaze Hoops 5.3" android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" android:hardwareAccelerated="true" android:largeHeap="true">

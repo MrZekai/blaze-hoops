@@ -52,7 +52,7 @@ jobs:
           "$BT/apksigner" verify --verbose "$APK"
           "$BT/aapt2" dump badging "$APK" | head -5
           "$BT/aapt2" dump badging "$APK" > /tmp/badging.txt
-          grep -q "package: name='com.bangiapps.blazehoops.athletes.production53' versionCode='13' versionName='0.5.7'" /tmp/badging.txt
+          grep -q "package: name='com.bangiapps.blazehoops.athletes.production53' versionCode='14' versionName='0.5.9'" /tmp/badging.txt
           grep -q "uses-permission: name='android.permission.INTERNET'" /tmp/badging.txt
           grep -q "uses-permission: name='android.permission.ACCESS_NETWORK_STATE'" /tmp/badging.txt
           "$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK" | grep -o 'ca-app-pub-[0-9]*' | sort -u | tee /tmp/appids.txt
