@@ -84,6 +84,7 @@ export class AdController{
   try{const reward=this.#sink({attemptId:p.attemptId,...p.context,offer,completedAt:now,providerEvent:e});this.#emit({type:'adRewarded',attemptId:p.attemptId,reward});return true}
   catch(err){this.#emit({type:'adFailed',attemptId:p.attemptId,reason:String(err)});return false}
  }
+ busy(){return this.#pending!==null}
  dispose(){for(const f of this.#unsub)if(typeof f==='function')f();this.#pending=null}
 }
 // V4 hub: one daily limit (V4.ads.dailyLimit, default 6) across all five placements.
@@ -93,7 +94,7 @@ export class AdController{
 import {V4} from '../gameplay-systems/v4-config.mjs';
 import {COSMETICS} from '../gameplay-systems/index.mjs';
 export class AdHub{
- #provider;#profile;#progress;#now;#emit;#legacy;#pending=null;#closed=new Set();#unsub=[];#verified;
+ #provider;#profile;#progress;#now;#emit;#legacy;#pending=null;#closed=new Set();#seen=new Set();#unsub=[];#verified;
  constructor({profile,progress,provider=new NoAds(),rewardSink=null,now=Date.now,emit=()=>{},requireVerified=true}){
   this.#provider=provider;this.#profile=profile;this.#progress=progress;this.#now=now;this.#emit=emit;this.#verified=requireVerified;
   this.#legacy=new AdController({profile,provider,rewardSink,now,emit});
@@ -111,17 +112,20 @@ export class AdHub{
     if(!Object.hasOwn(COSMETICS,item))return no('InvalidTarget');
     if(p.inventory.includes(item)||s.trials[item])return no('AlreadyAvailable');
    }else if(s.extraQuest?.day===day)return no('AlreadyClaimed');
-   if(this.#pending)return no('AdInProgress');
+   if(this.#pending||this.#legacy.busy())return no('AdInProgress');
    if(!this.#provider.isAvailable(placement))return no('NoProvider');
    return {eligible:true,reason:'Eligible',placement,item:context.item??null,coins:0};
   }
+  if(this.#pending)return no('AdInProgress');
   return this.#legacy.offer(context);
  }
  request({attemptId,...context}){
   id(attemptId);
+  // V5.3: one ad at a time across all placements (V2 controller and V4 hub), one id per request.
+  if(this.#seen.has(attemptId)||this.#closed.has(attemptId))return {accepted:false,reason:'DuplicateAttempt'};
   const offer=this.offer(context);if(!offer.eligible)return {accepted:false,reason:offer.reason};
-  if(context.placement!=='CosmeticTrial'&&context.placement!=='ExtraQuest')return this.#legacy.request({attemptId,...context});
-  if(this.#closed.has(attemptId))return {accepted:false,reason:'DuplicateAttempt'};
+  if(context.placement!=='CosmeticTrial'&&context.placement!=='ExtraQuest'){const r=this.#legacy.request({attemptId,...context});if(r.accepted)this.#seen.add(attemptId);return r}
+  this.#seen.add(attemptId);
   this.#pending={attemptId,context};
   try{
    const shown=this.#provider.show({attemptId,placement:context.placement,matchId:null,tournamentId:null});
