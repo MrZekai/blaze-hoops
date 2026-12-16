@@ -1,0 +1,64 @@
+{
+  "bones": 53,
+  "triangles": 26756,
+  "sha256": "8d223c4dc6e92ca8fd3b18629184c5489a6261df3d4e4bc78b680e9694797c7a",
+  "clips": [
+    {
+      "name": "CMU_06_02",
+      "label": "dribble",
+      "sourceFrames": 722,
+      "outputFrames": 150,
+      "scale": 0.061735087914050905,
+      "groundOffset": 0.003924758639186621
+    },
+    {
+      "name": "CMU_06_14",
+      "label": "crossover + shot",
+      "sourceFrames": 480,
+      "outputFrames": 150,
+      "scale": 0.061735087914050905,
+      "groundOffset": -0.04420742392539978
+    },
+    {
+      "name": "CMU_102_28",
+      "label": "defensive lateral movement",
+      "sourceFrames": 704,
+      "outputFrames": 150,
+      "scale": 0.06923554056298387,
+      "groundOffset": -0.1566731035709381
+    },
+    {
+      "name": "CMU_16_08",
+      "label": "braking candidate",
+      "sourceFrames": 240,
+      "outputFrames": 120,
+      "scale": 0.06358584582289678,
+      "groundOffset": -0.11448702216148376
+    },
+    {
+      "name": "CMU_124_05",
+      "label": "jump shot",
+      "sourceFrames": 790,
+      "outputFrames": 125,
+      "scale": 0.06321986959532734,
+      "groundOffset": -0.01704309694468975
+    },
+    {
+      "name": "CMU_124_06",
+      "label": "layup",
+      "sourceFrames": 695,
+      "outputFrames": 125,
+      "scale": 0.06321986963068225,
+      "groundOffset": -0.04575461149215698
+    },
+    {
+      "name": "CMU_127_21",
+      "label": "run jump stop; NOT a dunk recording",
+      "sourceFrames": 356,
+      "outputFrames": 114,
+      "scale": 0.061640853141396154,
+      "groundOffset": -0.17983083426952362
+    }
+  ],
+  "credit": "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+}
