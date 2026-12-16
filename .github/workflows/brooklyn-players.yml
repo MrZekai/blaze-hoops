@@ -12,14 +12,19 @@ jobs:
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/checkout@v4
+        with:
+          repository: makehumancommunity/mpfb2
+          ref: v2.0.17
+          path: .mpfb
+          persist-credentials: false
       - name: Fetch pinned free sources and tools
         run: |
           set -euo pipefail
-          curl -fL --retry 1 --max-time 180 https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz -o /tmp/blender.tar.xz
-          tar -xJf /tmp/blender.tar.xz -C /tmp
-          curl -fL --retry 1 --max-time 90 https://extensions.blender.org/download/sha256:4f0a879d64a39bf646fbf5f53601ac678855da329d650617dca5737548239a87/add-on-mpfb-v2.0.17.zip -o /tmp/mpfb.zip
-          echo '4f0a879d64a39bf646fbf5f53601ac678855da329d650617dca5737548239a87  /tmp/mpfb.zip' | sha256sum -c -
-          /tmp/blender-4.5.3-linux-x64/blender --background --command extension install-file -r user_default --enable /tmp/mpfb.zip
+          python -m pip install -q bpy==4.5.3 "numpy<2"
           python3 - <<'PY'
           import json, pathlib, urllib.request, hashlib
           m=json.load(open('Arcade2/g1r/mocap-manifest.json'))
@@ -30,11 +35,10 @@ jobs:
               path.write_bytes(raw)
           PY
       - name: Bake the rig with calibrated motions
-        run: /tmp/blender-4.5.3-linux-x64/blender --background --python-exit-code 1 --python Arcade2/athletes-v5/bake.py
+        run: python Arcade2/athletes-v5/bake.py
       - name: Store only the game character and its build measurements
         run: |
           git config user.name "blaze-hoops-validation[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f Arcade2/athletes-v5/Brooklyn.glb Arcade2/athletes-v5/bake.json
           if ! git diff --cached --quiet; then git commit -m "Bake Brooklyn athlete with CMU motion on the two-hand rig"; git push origin HEAD:refs/heads/v0.2/athletes-v5; fi
-
