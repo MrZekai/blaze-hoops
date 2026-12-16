@@ -115,6 +115,38 @@ h2{font-size:2.35rem;line-height:1.1;margin:.3rem 0 .86rem;text-transform:upperc
 @media(max-aspect-ratio:1/1){#menu{top:13%;width:87%;bottom:6%;left:6.5%}#home{background:linear-gradient(#100d19b0,transparent 38%,#100c18eb 79%)}#nav .badge{display:none}h1{font-size:16vw}#help{bottom:30%;right:6%}#choices{gap:.62rem}.main-btn{min-height:3.6rem}#portrait{display:block;font-size:.82rem;color:#ffdfb6}#pace{display:none}#hint{bottom:3vh}#actions{bottom:9vh}#stick{bottom:10vh}#panel{max-height:86dvh}#pause{left:.55rem}}
 
 
+/* V5.5 phone legibility: ~20% larger menu/HUD text and 44px tap targets on landscape touch / short screens. Scoreboard, stick and #shot/#finish/#cross are untouched. */
+@media (min-aspect-ratio:1/1) and (pointer:coarse),(min-aspect-ratio:1/1) and (max-height:480px){
+button:not(.act){min-height:44px}
+.pill{font-size:1.04rem;padding:.7rem .95rem;min-height:44px;white-space:nowrap}
+#nav{gap:.5rem}#nav .row{gap:.5rem}#nav .badge{font-size:1rem;letter-spacing:.1em}
+#difficulty button{font-size:1.1rem;min-height:44px;padding:.4rem 0}
+.main-btn{font-size:1.4rem;min-height:44px;padding:.5rem 1.1rem}
+#choices{gap:.7rem}
+#rival{font-size:.96rem;padding:.5rem .75rem}#rival b{font-size:1.2rem}
+#menu{top:calc(max(env(safe-area-inset-top),3.4vh) + 44px + .6rem);bottom:3%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+#menu::-webkit-scrollbar{display:none}
+h1{font-size:min(9vh,4.2rem)}h1 span{display:inline;margin-left:.18em}
+#location{font-size:.82rem;margin-top:1.2vh}
+#help{min-height:44px}
+#pause{min-width:44px;justify-content:center;padding:.6rem}
+#panel{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#panel p{font-size:1.12rem}
+#panel .item,#panel .tile,#panel .list,#panel .goal{font-size:1.2rem}
+#panel .small{font-size:.92rem}
+#panel .main-btn{font-size:1.4rem}
+#panel button{font-size:1.2rem}
+#panel .closer{font-size:1.5rem;min-width:44px;min-height:44px}
+.setrow{min-height:44px}
+.setrow input[type=checkbox]{appearance:none;-webkit-appearance:none;width:44px;height:44px;margin:0;border-radius:.5rem;background:#211e28 center/26px no-repeat;border:1px solid #ffffff35}.setrow input[type=checkbox]:checked{background-color:#ff6b2b;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7' fill='none' stroke='%231b1111' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}.setrow label{display:flex;align-items:center;min-height:44px}
+.setrow input[type=range]{height:44px;margin-top:.2rem}
+.setrow select{font-size:1.2rem;min-height:44px}
+#toast{top:calc(max(1rem,env(safe-area-inset-top)) + 44px + .5rem);font-size:1.4rem;max-width:calc(100vw - 3rem);overflow:hidden;text-overflow:ellipsis}
+#hint{font-size:.98rem;padding:.6rem 1rem}
+#pace{font-size:.92rem}
+}
+@media (min-aspect-ratio:1/1) and (max-height:440px){#toast{font-size:1.06rem}}
+@media (min-aspect-ratio:1/1) and (max-width:900px) and (pointer:coarse),(min-aspect-ratio:1/1) and (max-width:900px) and (max-height:480px){#nav .badge{display:none}}
 </style>
 <script type="importmap">@@MAP@@</script>
 </head>
