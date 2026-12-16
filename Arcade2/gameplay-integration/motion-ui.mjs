@@ -1,3 +1,4 @@
+// Parked: not shipped in V5.3 (excluded from build.py).
 const ACTIONS = [
  ['01_Dripling_Kosu_AI','Dribble run'],['02_Crossover_AI','Crossover'],['03_Sicrayarak_Sut_AI','Jump shot'],['04_Gogus_Pasi_AI','Chest pass'],['05_Savunma_Kayma_AI','Defensive slide'],['06_Ribaund_AI','Rebound'],['07_Turnike_AI','Layup'],['08_Smac_Cift_El_AI','Two-hand dunk'],['09_Smac_Tek_El_AI','One-hand dunk'],['10_Smac_360_AI','360 dunk'],['11_Smac_Alley_Oop_AI','Alley-oop'],['12_Step_Back_Sut_AI','Step-back shot'],['13_Spin_Move_AI','Spin move'],['14_Sert_Blok_AI','Power block'],['15_Fadeaway_Sut_AI','Fadeaway'],['16_Windmill_Smac_AI','Windmill dunk'],['17_Cengel_Sut_AI','Hook shot'],['18_Ankle_Breaker_Dusus_AI','Ankle breaker'],['19_Sevinme_Celebration_AI','Celebration']
 ];

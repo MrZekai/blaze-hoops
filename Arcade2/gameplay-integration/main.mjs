@@ -2,8 +2,6 @@ import {Three as T,createVenue,DT} from 'runtime/binding.mjs'
 import {Duel,cpuFixture,timing,hoopDistance,dunkStyle} from './duel.mjs'
 import {createCareer} from './career.mjs'
 import {athletes} from './athletes.mjs'
-import {motion52} from './motion52.mjs'
-import {initMotionUI} from './motion-ui.mjs'
 import {broadcast} from './camera.mjs'
 import {matchLog,lastReport} from './match-log.mjs'
 import {makeSound} from './audio.mjs'
@@ -26,7 +24,6 @@ const button=(id,label,primary=false)=>'<button class="main-btn '+(primary?'prim
 const tile=(n,t)=>'<div class="tile"><b>'+n+'</b><span class="muted small">'+t+'</span></div>'
 const line=(name,value)=>'<div class="item row spread"><span>'+name+'</span><strong class="reward">'+value+'</strong></div>'
 let store,career,mode='loading',level='Medium',game,spec,cup=false,coinsAtStart=0,mute=false,gear=[],temporary=false
-let motion, motionUI, motionSettings={blend:.15,movement:1,dribble:1,shot:1,dunk:1,camera:1}
 let scene,actors,camera,renderer,previous=0,carry=0,stick=null,joy={x:0,z:0},elapsed=0,until=0
 const mobile=/Android/i.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches
 let lastDraw=0,nextDraw=0,slowFrames=0,pixelBudget=640000
@@ -405,13 +402,12 @@ function frame(now){
   const menu=mode==='home'
   if(mode==='play'||menu){
    carry+=delta
-   game.motionSettings=motionSettings
    const cmd=input()
    // V4 block hit-stop: freeze the simulation for 80 ms of real time.
    if(!menu&&game.hitstop>0){game.hitstop=Math.max(0,game.hitstop-delta);carry=0}
    while(carry>=DT){
     if(menu){game.time+=DT;game.dribble(game.owner)}
-    else if(!motion?.previewing()) game.step(cmd)
+    else game.step(cmd)
     carry-=DT
     if(!menu&&game.hitstop>0){carry=0;break}
    }
@@ -427,9 +423,7 @@ function frame(now){
   }
   if(mode==='play'){log?.frame(now);hud()}
   actors.update(game)
-  motion?.update(game,delta)
   const cam=camera.track(game,Math.min(.1,gap/1000),menu)
-  if(motionSettings.camera!==1){cam.fov=Math.max(35,Math.min(110,cam.fov/motionSettings.camera));cam.updateProjectionMatrix()}
   scene.draw(renderer,cam,elapsed,firstFrame)
   firstFrame=false
   if(mode==='play'&&game.done&&game.dead===0)finish()
@@ -453,13 +447,6 @@ async function boot(){
   renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true
  }
  actors=await athletes(moving,mobile)
- try { motion=await motion52(moving,actors.players) } catch(e) { console.warn('Motion rigs unavailable',e) }
- motionUI=initMotionUI({
-  onAction(who,action){motionUI.setStatus(motion?.preview(who,action) ?? 'AI rigs unavailable.')},
-  onSource(source){motion?.setSource(source);if(!motion&&source==='ai')motionUI.setStatus('AI rigs unavailable.')},
-  onSettings(settings){motionSettings=settings;motion?.setSettings(settings)}
- })
- motionSettings=motionUI.getSettings();motion?.setSettings(motionSettings);motion?.setSource(motionUI.getSource())
  // Rebound landing marker: a flat HUD ring on the floor, not court art.
  marker=new T.Mesh(new T.RingGeometry(.26,.36,40),new T.MeshBasicMaterial({color:0xffb347,transparent:true,opacity:.85,depthWrite:false}))
  marker.rotation.x=-Math.PI/2;marker.visible=false;marker.renderOrder=5;moving.add(marker)

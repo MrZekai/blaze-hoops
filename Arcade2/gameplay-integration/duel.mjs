@@ -262,7 +262,7 @@ export class Duel{
   return true
  }
  shotContext(a,d=this.players[1-a.i]){
-  const p=pressure(a,d),dist=hoopDistance(a),half=greenHalf(dist,p.value)*(this.motionSettings?.shot??1)
+  const p=pressure(a,d),dist=hoopDistance(a),half=greenHalf(dist,p.value)
   return {player:a.id,state:p.state,pressure:p.value,distance:dist,greenWidth:half*2,greenStart:meter-half,greenEnd:meter+half,contestJump:p.contestJump}
  }
  publishContext(a,force=false){
@@ -340,7 +340,7 @@ export class Duel{
  flush(){
   const b=this.buffer
   if(!b)return
-  if(this.time-b.at>V4.input.bufferS*(b.button==='finish'?(this.motionSettings?.dunk??1):1)+1e-9){this.buffer=null;this.emit({type:'BufferExpired',button:b.button});return}
+  if(this.time-b.at>V4.input.bufferS+1e-9){this.buffer=null;this.emit({type:'BufferExpired',button:b.button});return}
   const a=this.players.find(p=>p.id===this.human)
   if(!a||!this.attempt(a,b.button))return
   this.buffer=null
@@ -371,7 +371,7 @@ export class Duel{
    let speed=kind==='shot'||kind==='pump'?.28:kind==='steal'?2.8:kind==='block'||kind==='board'?2.35:a.cross>0?6.6:5.1
    if(a.slow>0)speed*=L.stealMissSpeed
    if(kind==='steal'){const S=V4.steal;if(t>=S.windupS&&t<S.windupS+S.activeS)act.swipe=vec(this.ball.p[0]-a.x,this.ball.p[2]-a.z);move(a,act.swipe[0],act.swipe[1],t<S.windupS?1.6:t<S.windupS+S.activeS?3.2:.26,DT)}
-   else move(a,cmd.x||0,cmd.z||0,speed*(this.motionSettings?.movement??1),DT)
+   else move(a,cmd.x||0,cmd.z||0,speed,DT)
    a.walk+=length(a.vx,a.vz)*DT/2.63
    if(Math.floor(old*2)!==Math.floor(a.walk*2))this.emit({type:'Step',speed:length(a.vx,a.vz)})
    const F=V4.facing,sp=length(a.vx,a.vz)

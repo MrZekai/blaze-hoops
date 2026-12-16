@@ -67,10 +67,7 @@ def build(output: Path, motion_assets: Path | None = None, temp_dir: Path | None
             assets[style] = 'data:image/webp;base64,' + base64.b64encode((ROOT / 'athletes-v5' / (style + '.webp')).read_bytes()).decode('ascii')
         asset_keys = set(ASSET_KEYS)
         archive = ROOT / 'athletes-v5' / 'AI.glb.xz'
-        if motion_assets is None and archive.is_file():
-            import lzma
-            assets['aiMotions'] = base64.b64encode(lzma.decompress(archive.read_bytes())).decode('ascii')
-            asset_keys.add('aiMotions')
+        # V5.3: AI motion rigs are not shipped by default; only embedded on explicit --motion-assets.
         if motion_assets is not None:
             assets['aiMotions'] = base64.b64encode((motion_assets / 'AI.glb').read_bytes()).decode('ascii')
             asset_keys.add('aiMotions')
@@ -84,7 +81,7 @@ def build(output: Path, motion_assets: Path | None = None, temp_dir: Path | None
             if p.stem not in {'tests', 'simulation', 'run-tests'} and not p.name.endswith('.test.mjs'):
                 modules['v2/' + p.name] = p.read_text(encoding='utf-8')
         for p in sorted(HERE.glob('*.mjs')):
-            if not p.name.endswith('.test.mjs') and not p.name.startswith('qa') and p.stem not in {'v3-bots','v3-benchmark','v3-adaptation','v3-economy-report','v4-bots','v4-benchmark'}:
+            if not p.name.endswith('.test.mjs') and not p.name.startswith('qa') and p.stem not in {'motion52','motion-ui','v3-bots','v3-benchmark','v3-adaptation','v3-economy-report','v4-bots','v4-benchmark'}:
                 modules['game/' + p.name] = p.read_text(encoding='utf-8')
         if 'game/main.mjs' not in modules:
             raise ValueError('Missing integration main.mjs')
