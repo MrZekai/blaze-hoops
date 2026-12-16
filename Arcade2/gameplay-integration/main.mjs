@@ -13,6 +13,7 @@ import {glb} from 'runtime/kit.mjs'
 import {AdHub,NoAds} from './ads-adapter.mjs'
 import {createProgress,rematchBonus} from './progress-v4.mjs'
 import {V4,rivalOf} from '../gameplay-systems/v4-config.mjs'
+import {STORY,storyState,afterMatch,beatenFromSignatures,chapterView} from './story55.mjs'
 import {CONFIG,COSMETICS,memoryStorage,difficultyRecommendation} from '../gameplay-systems/index.mjs'
 
 const $=id=>document.getElementById(id)
@@ -27,6 +28,10 @@ const coin='<span class="coin">B</span> '
 const button=(id,label,primary=false)=>'<button class="main-btn '+(primary?'primary':'')+'" id="'+id+'">'+label+'<span>›</span></button>'
 const tile=(n,t)=>'<div class="tile"><b>'+n+'</b><span class="muted small">'+t+'</span></div>'
 const line=(name,value)=>'<div class="item row spread"><span>'+name+'</span><strong class="reward">'+value+'</strong></div>'
+const INTRO_KEY='blaze.story.intro.v1',CARD_MS=1800
+// Story layer: "beaten" is derived from the signature items progress-v4 already persists.
+const storyInput=()=>{const c=progress.state.crown;return {beaten:beatenFromSignatures(progress.state.signatures),crownWon:!!c,crownDefended:!!c&&c.defenses>0}}
+const story=()=>storyState(storyInput())
 let store,career,mode='loading',level='Medium',game,spec,cup=false,coinsAtStart=0,mute=false,gear=[],temporary=false
 let scene,actors,camera,renderer,previous=0,carry=0,stick=null,joy={x:0,z:0},elapsed=0,until=0
 const mobile=/Android/i.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches
@@ -153,9 +158,41 @@ function clearButtons(){
  for(const n of document.querySelectorAll('.act'))n.classList.remove('pressed')
  stick=null;joy={x:0,z:0};$('knob').style.transform=''
 }
+function continueLabel(st){
+ if(st.crownWon)return progress.defenseDue()?['Defend the Crown','Weekly defense · +'+V4.rep.crownDefense+' Rep']:['Career complete · replay rivals',st.rank+' · '+st.beatenCount+'/'+st.total+' rivals']
+ if(st.crownUnlocked)return ['Take the Crown','All '+st.total+' rivals beaten · Brooklyn Crown']
+ return ['Continue career','Chapter '+st.chapterIndex+' — '+st.chapterTitle+' · '+st.beatenCount+'/'+st.total+' rivals']
+}
+function continueCareer(){
+ const st=story()
+ if(st.crownWon){start(false,progress.defenseDue()?'defense':'quick');return}
+ if(st.crownUnlocked){bracket();return}
+ start(false,'career')
+}
+function careerScreen(){
+ const inp=storyInput(),st=storyState(inp),view=chapterView(inp)
+ const word={beaten:'Beaten',next:'Next',locked:'Locked'}
+ const keys=V4.rivals.map((x,i)=>'<div class="key'+(st.keys[i]?' on':'')+'"><b>'+x.tag+'</b><span class="small">'+(st.keys[i]?x.item:'Locked')+'</span></div>').join('')
+ const chapters=view.map(c=>'<div class="item chap '+c.state+'"><div class="row spread"><span class="small hot">Chapter '+c.n+'</span><span class="small">'+word[c.state]+'</span></div><div><b>'+c.title+'</b></div>'+
+  (c.crown?'<div class="muted small">Brooklyn Crown · '+(st.crownWon?'Champion':st.crownUnlocked?'Open now':'Beat all '+st.total+' rivals')+'</div>'
+  :c.rivals.map(v=>{const r=rivalOf(v.id);return '<div class="row spread rv '+v.state+'"><span><b>'+r.tag+'</b> · '+STORY.cards[v.id].nickname+' <span class="muted small">'+r.profile+'</span></span><span class="small">'+word[v.state]+'</span></div>'}).join(''))+'</div>').join('')
+ dialog(STORY.title,'<div class="grid"><div class="tile"><b>'+st.rank+'</b><span class="muted small">Rank</span></div><div class="tile"><b>'+st.beatenCount+'/'+st.total+'</b><span class="muted small">Rivals beaten</span></div><div class="tile"><b>'+st.percent+'%</b><span class="muted small">Career</span></div></div>'+
+  '<div class="small">Crown Keys  /  Signature gear</div><div class="keys">'+keys+'</div><div class="list">'+chapters+'</div>'+
+  button('careerBack','Back',true),home,'Career')
+ $('careerBack').onclick=home
+}
+function maybeIntro(){
+ let seen=true
+ try{seen=store.getItem(INTRO_KEY)==='1'}catch{}
+ if(seen||story().beatenCount>0||location.hash.includes('qa'))return
+ dialog(STORY.title,'<p>'+STORY.intro[0]+'</p><p>'+STORY.intro[1]+'</p><button class="main-btn primary" id="storyStart">Start career</button>',null,'Brooklyn Underground')
+ $('storyStart').onclick=()=>{try{store.setItem(INTRO_KEY,'1')}catch{};start(false,'career')}
+}
 function homeCards(){
- const t=progress.title,s=progress.state
- $('repPts').textContent=s.rep;$('repTitle').textContent=t.title
+ const s=progress.state
+ const st=story()
+ $('repPts').textContent=s.rep;$('repTitle').textContent=st.rank
+ const cc=continueLabel(st);$('continueText').textContent=cc[0];$('continueSub').textContent=cc[1]
  const rival=progress.quickRival(),r=rivalOf(rival)
  $('rival').hidden=false
  $('rival').innerHTML=s.rematch?'<span class="small hot">Rematch waiting</span><br><b>'+r.tag+'</b> · '+r.profile+' beat you last time. Win on '+level+' for +'+rematchBonus(level)+' bonus Rep.'
@@ -238,15 +275,22 @@ function onSaveError(err){
  dialog('Save unavailable','<p>The device could not save this result. Existing records were kept. Check available storage before starting another game.</p>'+button('back','Back to court'),null,'Local storage')
  $('back').onclick=home
 }
-function start(isCup,how=isCup?'cup':'quick'){
+function rivalCard(id){
+ const r=rivalOf(id),c=STORY.cards[id]
+ return '<div class="item rcard"><div class="row spread"><b>'+r.tag+'</b><span class="small hot">'+c.nickname+'</span></div><div class="muted small">'+r.profile+'</div><p>'+c.pre+'</p></div>'
+}
+function start(isCup,how=isCup?'cup':'quick',rivalId=null){
  mode='preparing';cup=isCup;kind=how;resetVfx()
- dialog('Brooklyn','<p>Setting up the court…</p>',null,isCup?'Brooklyn Crown':'Quick play')
- requestAnimationFrame(()=>requestAnimationFrame(()=>{
+ const careerRival=!isCup&&how==='career'?(rivalId??story().nextRivalId??progress.quickRival()):null
+ dialog('Brooklyn',(careerRival?rivalCard(careerRival):'')+'<p>Setting up the court…</p>',null,isCup?'Brooklyn Crown':careerRival?'Career  /  '+STORY.title:'Quick play')
+ const go=f=>careerRival?setTimeout(f,CARD_MS):f()
+ go(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
   try{
    if(cup){
     career.start(level);spec=career.next()
     if(!spec){home();records();return}
    }else if(kind==='defense')spec=progress.defenseSpec()
+   else if(careerRival)spec={matchId:'career-'+Date.now(),players:['you',careerRival],firstPossession:'you',difficulty:level,stage:'Career',format:'half'}
    else spec={matchId:'quick-'+Date.now(),players:['you',progress.quickRival()],firstPossession:'you',difficulty:level,stage:'Quick play',format:'half'}
    coinsAtStart=career.profile.state.blazeCoins;repAtStart=progress.state.rep
    log=null
@@ -258,7 +302,7 @@ function start(isCup,how=isCup?'cup':'quick'){
    $('toast').hidden=true;until=0
    carry=0;previous=performance.now();firstFrame=true;clearButtons();toggleHUD(true);mode='play';hud()
   }catch(e){onSaveError(e)}
- }))
+ })))
 }
 let last=null
 function finish(){
@@ -269,11 +313,13 @@ function finish(){
   const result=cup?career.finish(r):null
   if(!cup)career.profile.recordMatch(r,Date.now())
   const run=career.run?.state,continued=cup&&!!run?.adContinued
+  const rival=r.players[1-r.players.indexOf('you')],before=!cup&&kind==='career'?storyInput():null
   const gained=progress.recordMatch({result:r,difficulty:spec.difficulty,mode:cup?'cup':kind,adContinued:continued})
   let crownRep=null
   if(result?.placement==='Champion')crownRep=progress.recordChampion({tournamentId:result.tournamentId,difficulty:result.difficulty,adContinued:result.adContinued,completedAt:result.completedAt})
   const extra=progress.progressExtraQuest(r,career.profile)
-  last={r,win,result,gained,crownRep,extra}
+  const storyRes=before?afterMatch(before,{winner:r.winner,rival}):null
+  last={r,win,result,gained,crownRep,extra,story:storyRes,rival}
   resultScreen()
  }catch(e){onSaveError(e)}
 }
@@ -288,9 +334,19 @@ function adButtons(){
  add({placement:'ExtraQuest'},'Extra daily goal  +'+V4.ads.extraQuestCoins+' B')
  return offers
 }
+function nextLabel(){
+ const st=story()
+ return !last.win?'Run it back →':st.crownUnlocked?'Take the Crown →':st.nextRivalId?'Challenge '+tag(st.nextRivalId)+' →':'Continue career →'
+}
+function storyRows(){
+ if(!last.story)return ''
+ const st=last.story.state,fresh=last.story.newlyBeaten,r=rivalOf(last.rival)
+ return '<div class="list">'+line('Rank',st.rank)+line('Rivals beaten',st.beatenCount+'/'+st.total)+line('Career',st.percent+'%')+'</div>'+
+  (fresh?'<p class="hot">'+r.tag+': '+STORY.cards[last.rival].post+'</p><div class="goal small hot">KEY EARNED · '+r.item+'</div>':'')
+}
 function resultScreen(){
  const {r,win,result,gained,crownRep,extra}=last
- const p=career.profile.state,earned=p.blazeCoins-coinsAtStart,t=progress.title
+ const p=career.profile.state,earned=p.blazeCoins-coinsAtStart,t={title:story().rank}
  const rec=cup&&result&&difficultyRecommendation(spec.difficulty,p.tournamentHistory)
  const text=kind==='defense'?(win?'Crown defended':'Crown lost this week'):result?result.placement==='Champion'?'Brooklyn champion':result.placement:win?'Victory':'Defeat'
  const unlocked=gained.unlocked?V4.rivals.find(x=>x.signature===gained.unlocked):null
@@ -299,13 +355,16 @@ function resultScreen(){
   '<p>'+(r.finishReason==='SuddenDeath'?'Sudden death':r.finishReason==='TimeExpired'?'Final buzzer':'First to 11')+(result?'  ·  '+result.competitionPoints+' weekly points  ·  Winner: '+tag(result.champion):'')+
   (gained.bonus==='rematch'?'  ·  Rematch won':'')+(crownRep?.rep?'  ·  Crown +'+crownRep.rep+' Rep':'')+(extra?'  ·  Extra goal +'+extra+' B':'')+'</p>'+
   (unlocked?'<p class="hot">Unlocked: '+unlocked.item+' (signature of '+unlocked.tag+')</p>':'')+
+  storyRows()+
   (rec?'<p>Two titles in a row. Try '+rec.recommended+' next.</p>':'')+
   '<div class="goal small">Next goal  ·  '+progress.nextGoal(p)+'</div>'+
-  button('again',cup&&!result?'Next round':cup?'New tournament':kind==='defense'?'Main menu':'Play again',true)+
+  (last.story?'<button class="main-btn primary" id="storyNext">'+nextLabel()+'</button>':button('again',cup&&!result?'Next round':cup?'New tournament':kind==='defense'?'Main menu':'Play again',true))+
   offers.map((o,i)=>'<button class="main-btn adbtn" id="ad'+i+'">'+o.text+'<span>▶ ad</span></button>').join('')+
   button('testLog','Test report')+button('return','Main menu'),null,spec.stage+'  /  '+spec.difficulty)
  $('testLog').onclick=()=>testReport(resultScreen)
- $('again').onclick=()=>cup?bracket():kind==='defense'?home():start(false);$('return').onclick=home
+ if(last.story)$('storyNext').onclick=()=>{if(!win)start(false,'career',last.rival);else if(story().crownUnlocked)bracket();else start(false,'career')}
+ else $('again').onclick=()=>cup?bracket():kind==='defense'?home():start(false)
+ $('return').onclick=home
  offers.forEach((o,i)=>{$('ad'+i).onclick=()=>{const q=adHub.request({attemptId:'ad:'+o.context.placement+':'+Date.now(),...o.context});if(!q.accepted)message2('Ad unavailable')}})
 }
 function resume(){
@@ -371,7 +430,7 @@ function hud(){
  if(target){marker.position.set(target.x,.025,target.z);const k=1+.12*Math.sin(game.time*14);marker.scale.set(k,k,k)}
 }
 function controls(){
- $('quick').onclick=()=>start(false);$('crown').onclick=bracket
+ $('quick').onclick=()=>start(false);$('crown').onclick=bracket;$('continueCareer').onclick=continueCareer;$('career').onclick=careerScreen
  $('help').onclick=()=>instructions(home);$('defense').onclick=()=>start(false,'defense');$('records').onclick=records;$('profile').onclick=locker
  $('pause').onclick=pause;$('mute').onclick=toggleMute;$('settings').onclick=()=>settingsMenu(home)
  for(const b of $('difficulty').children)b.onclick=()=>{selectDifficulty(b.textContent);store.setItem('bh.level',level);if(mode==='home')homeCards()}
@@ -548,6 +607,6 @@ async function boot(){
  vfx=createRimBurst(T,moving)
  camera=broadcast(scene);size();controls();selectDifficulty(level);sound()
  if(location.hash.includes('qa'))installQA()
- home();debugControls();frame(performance.now());$('loading').hidden=true
+ home();debugControls();frame(performance.now());$('loading').hidden=true;maybeIntro()
 }
 boot().catch(err=>{$('loadText').textContent='Court unavailable. Open in a WebGL 2 browser. '+err.message;console.error(err)})
