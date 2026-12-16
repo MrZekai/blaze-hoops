@@ -456,15 +456,25 @@ export class Duel{
   if(a.act?.kind==='block'&&a.act.t<BLOCK55.repressIgnoreS&&button!=='cross'&&(this.shot?!this.shot.loose&&this.shot.a!==a:a!==this.owner))return false
   // V4: a command pressed during a lock, cooldown or dead ball is held for 150 ms
   // and applied on the first eligible fixed step, instead of being dropped.
-  if(this.dead>0||!this.attempt(a,button,dir)){this.buffer={button,dir,at:this.time,release:false};return false}
+  if(this.dead>0||!this.attempt(a,button,dir)){const why=this.denial(a,button);this.buffer={button,dir,at:this.time,release:false,reason:why.reason,lockMs:why.lockMs};return false}
   this.buffer=null;return true
+ }
+ // V5.9 diagnostics only: why a press could not be applied right now (reported with BufferExpired). Never changes behaviour.
+ denial(a,button){
+  if(this.dead>0)return {reason:'dead-ball',lockMs:Math.round(this.dead*1000)}
+  if(!a)return {reason:'no-player',lockMs:0}
+  if(a.act)return {reason:'busy:'+a.act.kind,lockMs:0}
+  if(this.state.clearRequired===a.id&&(button==='shot'||button==='finish'))return {reason:'clear-required',lockMs:0}
+  const own=this.shot?!this.shot.loose&&this.shot.a===a:a===this.owner
+  if(a.cool>0||a.cross>0)return {reason:own?'cooldown:ball-handler':'cooldown:defense',lockMs:Math.round(Math.max(a.cool,a.cross)*1000)}
+  return {reason:'other',lockMs:0}
  }
  flush(){
   const b=this.buffer
   if(!b)return
-  if(this.time-b.at>V4.input.bufferS+1e-9){this.buffer=null;this.emit({type:'BufferExpired',button:b.button});return}
+  if(this.time-b.at>V4.input.bufferS+1e-9){this.buffer=null;this.emit({type:'BufferExpired',button:b.button,reason:b.reason,lockMs:b.lockMs});return}
   const a=this.players.find(p=>p.id===this.human)
-  if(!a||!this.attempt(a,b.button,b.dir))return
+  if(!a||!this.attempt(a,b.button,b.dir)){if(a&&this.dead<=0)b.reason=this.denial(a,b.button).reason;return}
   this.buffer=null
   this.emit({type:'BufferedInput',player:a.id,button:b.button,delayMs:Math.round((this.time-b.at)*1000)})
   if(b.release&&a.act?.kind==='shot')this.pump(a)
@@ -490,7 +500,9 @@ export class Duel{
    }
    if(t>L.finish)a.act=null
   }else{
-   let speed=kind==='shot'||kind==='pump'?.28:kind==='steal'?2.8:kind==='block'||kind==='board'?2.35:a.cross>0?6.6:5.1
+   let speed=kind==='shot'||kind==='pump'?.28:kind==='steal'?2.8:kind==='block'?2.35:a.cross>0?6.6:5.1
+   // V5.9: no slowdown while boarding, and one shared loose-ball chase speed (V4.rebound.chaseSpeed) for both players while the ball is loose.
+   if(this.shot?.loose&&(!act||kind==='board'))speed=Math.max(speed,V4.rebound.chaseSpeed)
    let cx=cmd.x||0,cz=cmd.z||0
    if(a.mv){a.mv.t-=DT;if(a.mv.t>1e-9&&!act){cx=a.mv.x;cz=a.mv.z;speed=a.mv.speed}else a.mv=null}
    if(a.slow>0)speed*=L.stealMissSpeed

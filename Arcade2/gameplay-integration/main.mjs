@@ -6,7 +6,7 @@ import {broadcast} from './camera.mjs'
 import {matchLog,lastReport} from './match-log.mjs'
 import {COURT,RIM_Y,frame as rimFrame} from '../g1r/world.mjs'
 import {createRimBurst} from './vfx53.mjs'
-import {createHitStop,createRimSpring,extraAngle,glowAllowed} from './feel59.mjs'
+import {createHitStop,createRimSpring,extraAngle,glowAllowed,ringScale} from './feel59.mjs'
 import {swipe,gestureMode,holdDue,holdAction,HOLD_MS} from './gestures.mjs'
 import {createTutorial,tutorialSeen,markTutorialSeen,idleBrain,TUTORIAL_TEXT} from './tutorial59.mjs'
 import {makeSound} from './audio.mjs'
@@ -164,6 +164,7 @@ function glow(){
 }
 function dunkImpact(){hit.trigger();spring.trigger();audio.play({type:'DunkImpact'});glow()}
 const vfxTest=location.hash.includes('vfxtest'),dunkAt={}
+let ringAt=null
 // Burst at the rim the given player attacks; cosmetic only.
 function resetVfx(){vfx?.stop();hit.clear();spring.stop();rig?.set(0);for(const k in dunkAt)delete dunkAt[k]}
 // V5.9: the burst is anchored at the live rim centre (not a fixed point above it) and lives in the rim group, so it follows the spring.
@@ -215,6 +216,7 @@ function event(e){
   case 'AnkleBreaker':if(e.by==='you'){message('ANKLE BREAKER!',1.1);audio.play({type:'BlockImpact'})}else if(e.on==='you'){message('ANKLES BROKEN',1.1);audio.play({type:'BlockImpact'})}break
   case 'Dunk':dunkAt[e.player]=game.time;if(!e.missed)dunkImpact();break
   case 'Miss':delete dunkAt[e.player];break
+  case 'ReboundTarget':ringAt={t:game.time,total:e.timeMs/1000};break
   case 'possessionChanged':clearButtons();break
  }
 }
@@ -365,7 +367,7 @@ function instructions(back){
  '<p><strong>Dribble moves.</strong> Swipe Dribble sideways to cross over, back to step back, forward to spin.<br>Catch the defender leaning the wrong way to break his ankles.<br>Swipe Dunk to pick the finish: forward power, sideways one-hand, back reverse.</p>'+
  '<p><strong>Hold Shoot</strong> or Space and let go in the green zone. The green is wide when you are open and narrows when a defender is within reach. A quick tap is a <strong>pump fake</strong>. Outside the arc is 2, inside is 1.</p>'+
  '<p><strong>Half court.</strong> After a basket the ball is checked at the top of the arc. After a defensive rebound or a steal, take it back beyond the arc before you shoot.</p>'+
- '<p><strong>Finish (X)</strong> inside the lane for a layup. Drive for a dunk, finish strong standing close or go under the rim for a reverse. On defense, block with Space or reach with C. Chase a loose ball and tap Space for the rebound. The orange ring shows where a miss comes down; stand between it and your rival to box out. When a defender winds up a steal, Cross or keep the ball on your far hand.</p>'+
+ '<p><strong>Finish (X)</strong> inside the lane for a layup. Drive for a dunk, finish strong standing close or go under the rim for a reverse. On defense, block with Space or reach with C. Chase a loose ball and tap Space for the rebound. The orange ring shows where a miss comes down and shrinks as the ball does; stand between it and your rival to box out. When a defender winds up a steal, Cross or keep the ball on your far hand.</p>'+
  '<p>First to 11 or ahead after 3 minutes wins. Beat the 12-second clock at the rim. Ties go to sudden death.</p>'+
  '<p>Hit three in a row to catch fire. The next makes count double until you miss, lose the ball or concede a basket.</p>',
  back,'Controls  /  1v1',button('ok','Got it',true))
@@ -654,7 +656,8 @@ function hud(){
  setHudText($('hint'),hint);$('hint').hidden=!hint
  const target=game.shot?.loose?game.shot.target:null
  marker.visible=!!target
- if(target){marker.position.set(target.x,.025,target.z);const k=1+.12*Math.sin(game.time*14);marker.scale.set(k,k,k)}
+ // V5.9: the ring shrinks to its resting size as the ball comes down (one mesh, one draw call, hidden unless the ball is loose).
+ if(target){marker.position.set(target.x,.025,target.z);const k=ringAt?ringScale(ringAt.total-(game.time-ringAt.t),ringAt.total):1;marker.scale.set(k,k,k)}
 }
 function controls(){
  $('quick').onclick=()=>start(false);$('crown').onclick=bracket;$('continueCareer').onclick=continueCareer;$('career').onclick=careerScreen

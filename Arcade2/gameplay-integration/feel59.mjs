@@ -77,3 +77,10 @@ export const glowAllowed=(graphics,reducedMotion=false)=>graphics!=='performance
 export const holdAttack=(held,raw,dunking)=>dunking?(held===null||held===undefined?raw:held):null
 // FOV fit during the dunk: the dunker, the ball and the rim must fit; the other player may leave the frame, faded in as the punch eases out.
 export const fitDemand=(dunkerDemand,otherDemand,zoom)=>Math.max(dunkerDemand,otherDemand*(1-zoom))
+// Landing ring: starts wide when the ball comes loose and shrinks to its resting size exactly when the ball is predicted to come down.
+export const LANDING_RING=Object.freeze({start:2.6,end:1})
+export const ringScale=(remainingS,totalS,R=LANDING_RING)=>{
+ if(!(totalS>0))return R.end
+ const f=Math.min(1,Math.max(0,remainingS/totalS))
+ return R.end+(R.start-R.end)*f
+}
