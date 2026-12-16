@@ -1,6 +1,7 @@
 """Package the Brooklyn integration as an offline HTML file (stdlib only).
 
-Usage: python Arcade2/gameplay-integration/build.py ../outputs/Blaze_Hoops_Brooklyn.html
+Usage: python Arcade2/gameplay-integration/build.py OUTPUT [--motion-assets DIR] [--temp-dir DIR]
+The optional motion assets directory must contain AI.glb.
 """
 from __future__ import annotations
 
@@ -49,12 +50,12 @@ def rewrite(source: str, name: str, names: set[str]) -> str:
     return IMPORT.sub(replace, source)
 
 
-def build(output: Path) -> None:
+def build(output: Path, motion_assets: Path | None = None, temp_dir: Path | None = None) -> None:
     template = (HERE / 'index.html').read_text(encoding='utf-8')
     for token in ('@@MAP@@', '@@LICENSE@@'):
         if token not in template:
             raise ValueError(f'index.html is missing {token}')
-    with tempfile.TemporaryDirectory(prefix='blaze-brooklyn-') as folder:
+    with tempfile.TemporaryDirectory(prefix='blaze-brooklyn-', dir=temp_dir) as folder:
         staged = Path(folder)
         subprocess.run([sys.executable, str(ROOT / 'environment' / 'stage.py'), str(staged)],
                        check=True, stdout=subprocess.PIPE, text=True)
@@ -64,12 +65,21 @@ def build(output: Path) -> None:
         assets['athlete'] = base64.b64encode((ROOT / 'athletes-v5' / 'Brooklyn.glb').read_bytes()).decode('ascii')
         for style in ('african', 'caucasian'):
             assets[style] = 'data:image/webp;base64,' + base64.b64encode((ROOT / 'athletes-v5' / (style + '.webp')).read_bytes()).decode('ascii')
-        missing = ASSET_KEYS - assets.keys()
+        asset_keys = set(ASSET_KEYS)
+        archive = ROOT / 'athletes-v5' / 'AI.glb.xz'
+        if motion_assets is None and archive.is_file():
+            import lzma
+            assets['aiMotions'] = base64.b64encode(lzma.decompress(archive.read_bytes())).decode('ascii')
+            asset_keys.add('aiMotions')
+        if motion_assets is not None:
+            assets['aiMotions'] = base64.b64encode((motion_assets / 'AI.glb').read_bytes()).decode('ascii')
+            asset_keys.add('aiMotions')
+        missing = asset_keys - assets.keys()
         if missing:
             raise ValueError(f'Staged assets missing: {sorted(missing)}')
         # Preserve the original image/model bytes: no resizing or transcoding.
         modules['runtime/assets.mjs'] = 'export default ' + json.dumps(
-            {key: assets[key] for key in sorted(ASSET_KEYS)}, separators=(',', ':'))
+            {key: assets[key] for key in sorted(asset_keys)}, separators=(',', ':'))
         for p in sorted((ROOT / 'gameplay-systems').glob('*.mjs')):
             if p.stem not in {'tests', 'simulation', 'run-tests'} and not p.name.endswith('.test.mjs'):
                 modules['v2/' + p.name] = p.read_text(encoding='utf-8')
@@ -91,7 +101,12 @@ def build(output: Path) -> None:
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 2:
-        raise SystemExit(__doc__)
-    build(Path(sys.argv[1]))
-
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('output', type=Path)
+    parser.add_argument('--motion-assets', type=Path, help='directory containing AI.glb')
+    parser.add_argument('--temp-dir', type=Path, help='directory for temporary staging')
+    args = parser.parse_args()
+    if args.temp_dir is not None:
+        args.temp_dir.mkdir(parents=True, exist_ok=True)
+    build(args.output, args.motion_assets, args.temp_dir)

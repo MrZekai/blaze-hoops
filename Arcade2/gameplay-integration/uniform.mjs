@@ -21,7 +21,7 @@ function stripe(g,points,color,w){
 }
 function fabric(tex,number,name,base,edge,type,txt){
  const g=tex.image.getContext('2d'),w=tex.image.width,h=tex.image.height,r=random(581)
- g.fillStyle=base;g.fillRect(0,0,w,h)
+ const grad=g.createLinearGradient(0,0,0,h);grad.addColorStop(0,base);grad.addColorStop(1,base==='#711226'?'#160a14':'#081222');g.fillStyle=grad;g.fillRect(0,0,w,h)
  const isTop=type==='top',hem=type==='waist'
  // Yarn, edge tape, small running stitches and dark piping on the side panels.
  for(let x=0;x<w;x+=5){
@@ -54,8 +54,8 @@ function fabric(tex,number,name,base,edge,type,txt){
   }
   for(const x of [0,512,1024]){
    g.save();g.translate(x,0);g.textAlign='center';g.fillStyle=txt
-   const rear=x===512,label=rear?name:'BLAZE'
-   g.font='italic 1000 '+(rear?37:51)+'px Arial'
+   const rear=x===512,label=rear?'':'BLAZE HOOPS'
+   g.font='italic 1000 '+(rear?37:39)+'px Arial'
    g.fillText(label,0,161,222)
    g.font='italic 1000 '+(rear?209:165)+'px Arial'
    g.lineJoin='round';g.lineWidth=12;g.strokeStyle=txt;g.strokeText(number,0,rear?340:309,200)
@@ -98,7 +98,7 @@ function jersey(root,mat,b,mobile){
   for(const s of [1,-1])for(let j=0;j<=rows;j++){
    const t=j/rows,u=ease((t-.53)/.47),w=ease(t/.45)
    const zAxis=belt.clone().lerp(front,w).normalize(),xAxis=hips.clone().lerp(side,w).normalize()
-   const p=hip.clone().lerp(neck,.043+.942*t)
+   const p=hip.clone().lerp(neck,.043+.972*t)
    for(let i=0;i<=cols;i++){
     const r=2*i/cols-1,v=Math.abs(r),a=r*PI*.5,z=Math.cos(a),q=arm[+(r>0)]
     const fold=(.007*Math.sin(a*9+4*t)+.0035*Math.sin(18*a-6*t)+.003*Math.cos(23*a+8*t))*(.25+.75*(1-w))
@@ -112,7 +112,7 @@ function jersey(root,mat,b,mobile){
      const rise=(q.dot(up)+.108)*.91*strap,forward=(q.dot(front)-.009)*.79*strap
      x+=(topX-x)*u
      y=(.014-.011*v-(s>0?.108:.062)*opening**1.65+rise)*u
-     d=d*(1-u)+(.01+forward+s*(s>0?.126:.105)*opening)*u
+     d=d*(1-u)+(.01+forward+s*(s>0?.145:.12)*opening)*u
      d+=s*(.061+.029*v)*Math.sin(f*PI)*ease((v-.1)/.9)
      d+=s*(.026*arc+.012)*Math.sin(f*PI)*strap
     }
@@ -254,7 +254,7 @@ function sculpt(body,look){
  for(let i=0;i<g.index.count;i+=3){
   const tri=[g.index.getX(i),g.index.getX(i+1),g.index.getX(i+2)]
   const x=tri.reduce((a,j)=>a+Math.abs(p.getX(j)),0)/3,y=tri.reduce((a,j)=>a+p.getY(j),0)/3
-  if(y<.18||y>.908&&y<1.215&&x<.204)continue
+  if(y<.18)continue
   idx.push(...tri)
  }
  g.setIndex(idx)
@@ -293,7 +293,7 @@ function sculpt(body,look){
    c.multiplyScalar(1-.12*Math.max(0,.3-t*2)-.08*Math.sin(PI*t))
   }else if(y<.953){
    const f=sat((.92-y)/.024)
-   if(s===(style==='coils'?1:-1)||style==='rows')c.lerp(new T.Color('#211e26'),f)
+
    // Leave skin inside the hems. Taper around the leg axis so that a
    // tilted shin never exposes a triangle cut or punches through the sock.
    const cuff=sat((.349-y)/.072),hem=sat((y-.598)/.19)
@@ -343,6 +343,7 @@ function portrait(number,look,mobile){
     }
     line(head,points,.009,hair)
    }
+   if(style==='rows')for(let j=-3;j<=3;j++)line(head,[[j*.018,1.82,-.066],[j*.018,1.78,-.079],[j*.018,1.74,-.064]],.008,hair)
    if(style==='bun')oval(hair,0,1.878,-.041,.062,.059,.067,curl)
   }else{
    for(let i=0;i<(high?762:516);i++){
@@ -366,6 +367,8 @@ function band(root,y,rx,rz,h,mat){
 }
 export function tailor(root,b,body,home,maps,mobile){
  const shaderBeard={value:0},inked={value:0}
+ // These two materials have different bind-space garment masks and colors.
+ body.material.customProgramCacheKey=()=>home?'blaze-motion-red':'blaze-motion-blue'
  // Bind-space masks stay fixed to the skin under deformation. The CC0
  // texture follows the actual face UVs, including nose, lips and ear folds.
  body.material.onBeforeCompile=shader=>{
@@ -393,6 +396,11 @@ export function tailor(root,b,body,home,maps,mobile){
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.014,.015,.017),tattoo*.69);
    }
    diffuseColor.rgb*=.963+.074*grain;
+   // Bind-space color follows the skin through every joint, sealing garment gaps.
+   bool leggings=P.y>.31 && P.y<.94 && abs(P.x)<.31;
+   bool sleeve=P.y>1.18 && P.y<1.57 && (${home?'P.x>.19':'P.x<-.19'});
+   if(leggings || sleeve) diffuseColor.rgb=${home?'vec3(.012,.012,.016)':'vec3(.9,.93,.95)'};
+
   `)
  }
 
@@ -401,9 +409,9 @@ export function tailor(root,b,body,home,maps,mobile){
  const top=jersey(root,cloth(vestMap),b,mobile),legs=uniformShorts(root,legMap)
  const waist=wrap(root,[[0,.196,.164],[.27,.196,.157],[.78,.188,.156],[1,.185,.153]],cloth(waistMap))
  const socks=canvas(128,128,(g,w,h)=>{
-  g.fillStyle=home?'#fff5dc':'#23222b';g.fillRect(0,0,w,h)
+  g.fillStyle=home?'#121117':'#f4f7fa';g.fillRect(0,0,w,h)
   for(let j=0;j<w;j+=3){g.fillStyle='rgba(8,4,23,.115)';g.fillRect(j,0,1,h)}
-  g.fillStyle=home?'#1e1724':'#f6eadb';g.fillRect(0,11,w,6);g.fillRect(0,22,w,3)
+  g.fillStyle=home?'#121117':'#f4f7fa';g.fillRect(0,11,w,6);g.fillRect(0,22,w,3)
  })
  const sockMat=cloth(socks),sock=[0,1].map(()=>wrap(root,[[0,.042,.044],[.21,.044,.042],[.45,.044,.046],[.72,.049,.051],[.81,.052,.054],[.84,.053,.055],[.89,.054,.056],[.94,.054,.057],[.98,.055,.057],[1,.04,.04]],sockMat))
  const shoes=[shoe(root),shoe(root)]
@@ -414,7 +422,8 @@ export function tailor(root,b,body,home,maps,mobile){
  b.head.attach(head)
  const trim=std(flame,{side:T.DoubleSide}),wrist=wrap(root,[[0,.032,.031],[.07,.043,.041],[.93,.049,.048],[1,.039,.037]],trim)
  const armband=wrap(root,[[0,.074,.071],[.1,.078,.073],[.92,.08,.08],[1,.077,.077]],trim)
- const sleeve=wrap(root,[[0,.046,.048],[.18,.05,.054],[.54,.063,.063],[.93,.062,.065],[1,.058,.06]],std('#212337'))
+ const sleeveMat=std(home?'#111116':'#f3f6f7'),sleeve=wrap(root,[[0,.046,.048],[.18,.05,.054],[.54,.063,.063],[.93,.062,.065],[1,.058,.06]],sleeveMat),upperSleeve=wrap(root,[[0,.061,.061],[.5,.075,.075],[1,.08,.08]],sleeveMat)
+ const tights=[0,1].map(()=>wrap(root,[[0,.052,.054],[.5,.075,.076],[1,.095,.095]],std(home?'#111116':'#f3f6f7'))) 
  const chain=group(root),gold=std('#ffa938',{metalness:.48,roughness:.28})
  line(chain,[[-.1,.01,.025],[-.086,-.073,.124],[0,-.17,.169],[.086,-.073,.124],[.1,.01,.025]],.0055,gold)
  const medal=mesh(chain,new T.CylinderGeometry(.026,.026,.008,10),gold,0,-.174,.17);medal.rotation.x=Math.PI/2
@@ -425,7 +434,7 @@ export function tailor(root,b,body,home,maps,mobile){
   const key=number+items.join('|')
   if(lastKey===key)return
   lastKey=key
-  const look=roster[number],rival=V4.rivals[['08','11','02','35','41','17','06'].indexOf(number)]
+  const look=home?['#57301f','crop',1,1.07,1.10,'#711226','#711226','#d7a231','#fff6e6']:['#a26343','rows',0,1,1,'#153052','#153052','#66d8f4','#f2faff'],rival=V4.rivals[['08','11','02','35','41','17','06'].indexOf(number)]
   if(n!==number){
    if(cut){
     head.remove(cut)
@@ -433,7 +442,7 @@ export function tailor(root,b,body,home,maps,mobile){
     body.geometry.dispose()
    }
    n=number;body.geometry=original.clone()
-   const dark=['23','11','02','41'].includes(number)
+   const dark=home
    body.material.map=dark?maps.african:maps.caucasian
    const ref=new T.Color(dark?'#553422':'#e0a07e')
    body.material.color.setRGB(1/ref.r,1/ref.g,1/ref.b)
@@ -443,15 +452,15 @@ export function tailor(root,b,body,home,maps,mobile){
   }
   const sig=home?items.find(x=>x.startsWith('Sig-')):rival?.signature
   const has=x=>sig?.endsWith(x)===true
-  const accent=look[7],text=look[8],base=items.includes('Jersey-Ocean')?'#124669':items.includes('Jersey-Ember')?'#a23222':look[5]
-  fabric(vestMap,n,home?'BLAZE':rival.tag,base,accent,'top',text)
-  fabric(legMap,n,'',look[6],home?accent:look[5],'leg',home?text:ivory)
-  fabric(waistMap,n,'',look[6],accent,'waist',text)
-  for(const boot of shoes)boot.colors(items.includes('Shoes-Classic')?'#e59253':ivory,has('Kicks')?'#05736a':accent,has('Kicks'))
-  rim.visible=headband.visible=home||has('Visor')
-  headband.material.color.set(has('Visor')?'#fc8a25':items.includes('Headband-Blaze')?flame:ivory)
-  visor.visible=has('Visor');trim.color.set(has('Wristband')?'#b5172c':'#f3c428')
-  wrist.mesh.visible=has('Wristband');armband.mesh.visible=has('Armband');sleeve.mesh.visible=has('Sleeve')
+  const accent=look[7],text=look[8],base=look[5]
+  fabric(vestMap,home?'7':'3','BLAZE HOOPS',base,accent,'top',text)
+  fabric(legMap,home?'7':'3','',look[6],home?accent:look[5],'leg',home?text:ivory)
+  fabric(waistMap,home?'7':'3','',look[6],accent,'waist',text)
+  for(const boot of shoes)boot.colors(home?'#a91f30':'#eef7fa',home?'#d7a231':'#79c9e8',false)
+  rim.visible=headband.visible=home
+  headband.material.color.set('#111116')
+  visor.visible=false;trim.color.set(has('Wristband')?'#b5172c':'#f3c428')
+  wrist.mesh.visible=false;armband.mesh.visible=false;sleeve.mesh.visible=upperSleeve.mesh.visible=true
   chain.visible=has('Chain');towel.mesh.visible=has('Towel')
  }
  function dress(hip,neck,up,turn){
@@ -463,10 +472,11 @@ export function tailor(root,b,body,home,maps,mobile){
   if(towel.mesh.visible)towel(hip.clone().add(V(.27,-.245,-.058-.084*up)),hip.clone().add(V(.203,.051,0)))
   if(wrist.mesh.visible)wrist(pos(b.hand_r).lerp(pos(b.lowerarm_r),.07),pos(b.hand_r).lerp(pos(b.lowerarm_r),.29))
   if(armband.mesh.visible)armband(pos(b.lowerarm_l).lerp(pos(b.upperarm_l),.35),pos(b.lowerarm_l).lerp(pos(b.upperarm_l),.55))
-  if(sleeve.mesh.visible)sleeve(pos(b.hand_l),pos(b.lowerarm_l))
+  sleeve.mesh.visible=upperSleeve.mesh.visible=false
   for(const [i,s] of [-1,1].entries()){
    const k=s===1?'_l':'_r',thigh=pos(b['thigh'+k]),knee=pos(b['calf'+k]),foot=pos(b['foot'+k])
    legs(hip,hips,i,thigh,knee)
+   tights[i].mesh.visible=false
    sock[i](foot,foot.clone().lerp(knee,.502),hips)
    shoes[i].fit(foot,s,Math.min(up,Math.max(0,foot.y-.09)*5),turn[i])
   }

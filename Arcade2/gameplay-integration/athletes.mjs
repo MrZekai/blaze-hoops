@@ -68,7 +68,7 @@ function performancePose(model,rig,b){
  const keys=['upperarm','lowerarm','hand','thigh','calf','foot']
  const names=['pelvis','neck_01','head',...['_r','_l'].flatMap(s=>keys.map(k=>k+s))]
  return (id,phase)=>{
-  const chosen=actions['CMU_'+id]
+  const chosen=actions[id]||actions['CMU_'+id]
   for(const a of Object.values(actions))a.enabled=a===chosen
   chosen.time=clamp(phase,0,.998)*chosen.getClip().duration
   mixer.update(0);rig.updateMatrixWorld(true)
@@ -96,8 +96,9 @@ function athlete(model,scene,home,shade,maps,mobile){
  const shadow=face(root,0,.012,0,1.48,.91,mat);shadow.rotation.x=-PI/2
  const feet=signs.map(()=>{let o=face(root,0,.014,0,.46,.58,mat);o.rotation.x=-PI/2;return o})
  const plant=[null,null],turn=[0,0]
+ let aiSample, rawMixer, rawActions={}, aiChoice=null, aiRate=1, aiBlend=.15, previewName, previewPhase=-1, previewFeet=[null,null]
  let last,then=0,lastSpeed=0,braked=-2,previousPose,sourceId,transition,cutAt=0
- function animate(a,game){
+ function animate(a,game,previewMotion){
   const own=a===game.owner&&!game.shot&&!game.dead,act=a.act,t=act?.t||0,kind=act?.kind
   const shot=kind==='shot',fake=kind==='pump',dunk=kind==='dunk',finish=dunk||kind==='lay'
   const reverse=act?.style==='reverse',sideFinish=act?.style==='side',finishingHand=act?.hand??-1
@@ -119,15 +120,16 @@ function athlete(model,scene,home,shade,maps,mobile){
   const cock=steal?Math.sin(PI*sat(t/.315)):0,swipe=steal?smooth((t-.213)/.085)*(1-smooth((t-.372)/.128)):0
   const bend=shot||finish?Math.sin(PI*sat(t/(dunk?act.plant:.182))):contest?Math.sin(PI*sat(t/.078)):0
   const set=shot?(act.released?.49+(t-act.apex)*.86:t*.95):0
-  const motion=reverse&&t<act.plant?['16_08',.21+.32*t/act.plant]:
+  const motion=previewMotion || (aiChoice ? [aiChoice, ((shot||finish)?sat(t*aiRate*20/24):((now*(own?1.12:1.04)*aiRate*20/24)%1))] : reverse&&t<act.plant?['16_08',.21+.32*t/act.plant]:
    sideFinish?['124_06',t*1.04]:dunk?['127_21',.16+(t-act.plant)*1.07]:finish?['124_06',t*.964]:shot||fake?['124_05',fake?.12+.14*fakeUp:set]:
    contest?['127_21',.25+t*1.1]:a.cross>0?['06_14',.31+.35*(1-a.cross/.33)]:
-   braking>0||miss?['16_08',.23+(1-braking)*.38]:!own?['102_28',.48-.39*Math.cos(stride*.5+now*.84)]:['06_02',.47-.43*Math.cos(dr*2.35)]
+   braking>0||miss?['16_08',.23+(1-braking)*.38]:!own?['102_28',.48-.39*Math.cos(stride*.5+now*.84)]:['06_02',.47-.43*Math.cos(dr*2.35)])
+  shadow.position.y=.012;for(const f of feet)f.position.y=.014
   root.position.set(0,0,0);root.rotation.y=0;root.updateWorldMatrix(true,false)
-  const capture=sample(...motion)
+  const capture=(aiChoice && !previewMotion && aiSample ? aiSample : sample)(...motion)
   if(previousPose&&motion[0]!==sourceId){cutAt=now;transition=previousPose}
   if(transition){
-   const f=smooth((now-cutAt)/.106)
+   const f=smooth((now-cutAt)/(aiChoice?aiBlend:.106))
    for(const joint in capture)capture[joint].lerp(transition[joint],1-f)
    if(f===1)transition=null
   }
@@ -370,7 +372,36 @@ function athlete(model,scene,home,shade,maps,mobile){
   root.position.set(a.x,0,a.z);root.rotation.y=yaw
   root.updateMatrixWorld(true);refreshSkin()
  }
- return {root,equip,animate}
+ function setClips(clips){
+  aiSample=performancePose({animations:clips},rig,b)
+  rawMixer=new T.AnimationMixer(rig)
+  rawActions=Object.fromEntries(clips.map(c=>[c.name,rawMixer.clipAction(c).setLoop(T.LoopOnce,1).play()]))
+  for(const a of Object.values(rawActions))a.paused=true
+ }
+ function rawPreview(a,name,phase,jump=0){
+  const chosen=rawActions[name];if(!chosen)return
+  root.position.set(0,0,0);root.rotation.y=0;root.updateWorldMatrix(true,true)
+  for(const [bone,x,q] of rests){bone.position.copy(x);bone.quaternion.copy(q)}
+  for(const action of Object.values(rawActions))action.enabled=action===chosen
+  chosen.time=Math.min(.999,phase)*chosen.getClip().duration;rawMixer.update(0);root.updateWorldMatrix(true,true)
+  if(name!==previewName||phase<previewPhase){previewFeet=[null,null]}
+  previewName=name;previewPhase=phase
+  const low=Math.min(...signs.map(s=>pos(b['foot'+(s===1?'_l':'_r')]).y))
+  const hipWorld=pos(b.pelvis);hipWorld.y+=.085-low
+  b.pelvis.position.copy(b.pelvis.parent.worldToLocal(hipWorld));root.updateWorldMatrix(true,true)
+  for(const [i,s] of signs.entries()){
+   const k=s===1?'_l':'_r',foot=pos(b['foot'+k]),toe=pos(b['ball'+k]||b['foot'+k])
+   const contact=Math.min(foot.y,toe.y)<.13
+   if(!contact){previewFeet[i]=null;continue}
+   if(!previewFeet[i])previewFeet[i]=foot.clone()
+   const target=previewFeet[i].clone();target.y=Math.max(.085,foot.y+Math.max(0,.015-toe.y))
+   const knee=pos(b['calf'+k]),thigh=pos(b['thigh'+k]);ik(b['thigh'+k],b['calf'+k],b['foot'+k],target,knee.clone().add(knee.clone().sub(thigh)))
+  }
+  root.updateWorldMatrix(true,true);dress(pos(b.pelvis),pos(b.neck_01),0,[0,0])
+  shadow.position.y=.012-jump;for(const f of feet)f.position.y=.014-jump
+  root.position.set(a.x,jump,a.z);root.rotation.y=Math.atan2(a.fx,a.fz);root.updateMatrixWorld(true);refreshSkin()
+ }
+ return {root,equip,animate,setClips,rawPreview,setAI(name,rate=1,blend=.15){aiChoice=name;aiRate=rate;aiBlend=blend}}
 }
 export async function athletes(scene,mobile=false){
  const [model,maps]=await Promise.all([glb('athlete'),pictures(['african','caucasian'])])

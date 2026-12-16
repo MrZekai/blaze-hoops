@@ -106,6 +106,18 @@ h2{font-size:2.35rem;line-height:1.1;margin:.3rem 0 .86rem;text-transform:upperc
 #panel .closer{font-size:1.2rem;padding:.35rem .7rem}
 @media(max-height:440px){#menu{top:20%;bottom:5%;width:32vw}#location{margin-top:2vh;font-size:.69rem}#nav{top:3.4vh}.main-btn{min-height:2.86rem;padding:.61rem 1rem}#difficulty button{padding:.48rem 0}#choices{gap:1.15vh}#score{font-size:11px}.team b{font-size:1.65rem}.brand{height:2.8rem;width:2.8rem}#panel{padding:1rem 1.3rem}#hint{bottom:2vh}#toast{top:4.15rem;font-size:.88rem}}
 @media(max-aspect-ratio:1/1){#menu{top:13%;width:87%;bottom:6%;left:6.5%}#home{background:linear-gradient(#100d19b0,transparent 38%,#100c18eb 79%)}#nav .badge{display:none}h1{font-size:16vw}#help{bottom:30%;right:6%}#choices{gap:.62rem}.main-btn{min-height:3.6rem}#portrait{display:block;font-size:.82rem;color:#ffdfb6}#pace{display:none}#hint{bottom:3vh}#actions{bottom:9vh}#stick{bottom:10vh}#panel{max-height:86dvh}#pause{left:.55rem}}
+
+/* Motion controls stay at the edge and collapse to a small tab during play. */
+#motion52{position:absolute;top:max(4.5rem,env(safe-area-inset-top));right:max(.6rem,env(safe-area-inset-right));z-index:3;pointer-events:auto;font:700 12px Arial,sans-serif;color:#fff4e3}
+#motion52 button,#motion52 select{font:700 12px Arial,sans-serif;touch-action:manipulation}
+#motion52-toggle{display:block;margin-left:auto;background:#201b26ed;border:1px solid #ff8a4c;border-radius:2rem;padding:.65rem .85rem;letter-spacing:.08em}
+#motion52-toggle span{color:#ff894d;font-size:1.2em}
+#motion52-panel{width:min(310px,85vw);max-height:min(65dvh,520px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:linear-gradient(145deg,#28222df5,#13121af8);border:1px solid #ffffff35;border-radius:.9rem;box-shadow:0 .6rem 2rem #0009;padding:.75rem;margin-top:.4rem}
+.motion52-head,.motion52-row{display:flex;align-items:center;justify-content:space-between;gap:.5rem}.motion52-head strong{font:italic 900 17px 'Arial Black',Arial;color:#ff8344}.motion52-head small{display:block;color:#c7bec4;font-weight:500;margin-top:.2rem}.motion52-head button{padding:.2rem .55rem;font-size:20px!important}.motion52-row{margin:.65rem 0}.motion52-row label{display:flex;align-items:center;gap:.35rem;color:#c9c0c5}.motion52-row select{background:#211e28;color:#fff4e3;border:1px solid #ffffff33;border-radius:.4rem;padding:.5rem}.motion52-row button{background:#ff6b2b;color:#21131a;padding:.65rem}
+#motion52-status{font-size:11px;color:#e4c4a8;margin:.45rem 0}.motion52-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3rem}.motion52-actions button{background:#ffffff10;border:1px solid #ffffff1b;text-align:left;padding:.6rem;min-height:33px}.motion52-actions button.active{background:#ff6b2b;color:#21131a;border-color:#ffc18b}
+#motion52 details{margin-top:.7rem;border-top:1px solid #ffffff24;padding-top:.6rem}#motion52 summary{cursor:pointer;color:#ffbd8b;touch-action:manipulation}.motion52-sliders{display:grid;gap:.55rem;margin-top:.7rem}.motion52-sliders label{display:grid;grid-template-columns:1fr auto;gap:.25rem;color:#eee3dd}.motion52-sliders output{font-variant-numeric:tabular-nums;color:#ffad7e}.motion52-sliders input{grid-column:1/-1;width:100%;accent-color:#ff6b2b;touch-action:pan-x}
+@media(max-height:440px){#motion52{top:max(3.1rem,env(safe-area-inset-top))}#motion52-panel{max-height:70dvh}.motion52-actions{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
 </style>
 <script type="importmap">@@MAP@@</script>
 </head>
@@ -152,3 +164,4 @@ h2{font-size:2.35rem;line-height:1.1;margin:.3rem 0 .86rem;text-transform:upperc
 <script>addEventListener('error',function(e){if(!document.getElementById('loading').hidden)document.getElementById('loadText').textContent='Could not load the court. Open the downloaded file in an up-to-date WebGL 2 browser. '+e.message})</script>
 <script type="module">import 'game/main.mjs'</script>
 </body></html>
+
