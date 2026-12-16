@@ -35,7 +35,7 @@ jobs:
               path.write_bytes(raw)
           PY
       - name: Bake the rig with calibrated motions
-        run: python Arcade2/athletes-v5/bake.py
+        run: python -u Arcade2/athletes-v5/bake.py
       - name: Store only the game character and its build measurements
         run: |
           git config user.name "blaze-hoops-validation[bot]"
