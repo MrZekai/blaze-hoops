@@ -10,6 +10,7 @@ import {swipe,gestureMode,holdDue,HOLD_MS} from './gestures.mjs'
 import {makeSound} from './audio.mjs'
 import {loadControls,saveControls,stickVector,defaultControls,CONTROL_LIMITS,GRAPHICS,loadGraphics,saveGraphics,pixelPlan} from './settings.mjs'
 import {glb} from 'runtime/kit.mjs'
+import ASSETS from 'runtime/assets.mjs'
 import {AdHub,NoAds} from './ads-adapter.mjs'
 import {createNativeAds,bannerAllowed,shouldShowInterstitial,TRANSITION_RESULT_HOME} from './ads-native57.mjs'
 import {createProgress,rematchBonus} from './progress-v4.mjs'
@@ -30,6 +31,8 @@ const button=(id,label,primary=false)=>'<button class="main-btn '+(primary?'prim
 const tile=(n,t)=>'<div class="tile"><b>'+n+'</b><span class="muted small">'+t+'</span></div>'
 const line=(name,value)=>'<div class="item row spread"><span>'+name+'</span><strong class="reward">'+value+'</strong></div>'
 const pairs=rows=>{let o='';for(let i=0;i<rows.length;i+=2)o+='<div class="pair">'+rows[i]+(rows[i+1]||'')+'</div>';return o}
+// Key art (illustrations only, never a playable court): data URLs are only touched when a dialog that shows them opens.
+const KEY_ART={1:'keyBrooklyn',2:'keyBrooklyn',3:'keyBeach',4:'keyRooftop',5:'keyNeon'}
 const INTRO_KEY='blaze.story.intro.v1',CARD_MS=1800
 // Story layer: "beaten" is derived from the signature items progress-v4 already persists.
 const storyInput=()=>{const c=progress.state.crown;return {beaten:beatenFromSignatures(progress.state.signatures),crownWon:!!c,crownDefended:!!c&&c.defenses>0}}
@@ -215,7 +218,7 @@ function careerScreen(){
  const word={beaten:'Beaten',next:'Next',locked:'Locked'}
  const keys=V4.rivals.map((x,i)=>'<div class="key'+(st.keys[i]?' on':'')+'"><b>'+x.tag+'</b><span class="small">'+(st.keys[i]?x.item:'Locked')+'</span></div>').join('')
  // One chapter per page (nb = new page).
- const chapters=view.map(c=>'<div class="item chap chcard nb '+c.state+'" data-chapter="'+c.n+'"><div class="chtxt"><div class="row spread"><span class="small hot">Chapter '+c.n+'</span><span class="small">'+word[c.state]+'</span></div><div><b>'+c.title+'</b></div>'+
+ const chapters=view.map(c=>'<div class="item chap chcard nb '+c.state+'" data-chapter="'+c.n+'"><div class="chthumb" aria-hidden="true" data-art="'+KEY_ART[c.n]+'"></div><div class="chtxt"><div class="row spread"><span class="small hot">Chapter '+c.n+'</span><span class="small">'+word[c.state]+'</span></div><div><b>'+c.title+'</b></div>'+
   (c.crown?'<div class="muted small">Brooklyn Crown · '+(st.crownWon?'Champion':st.crownUnlocked?'Open now':'Beat all '+st.total+' rivals')+'</div>'
   :c.rivals.map(v=>{const r=rivalOf(v.id);return '<div class="row spread rv '+v.state+'"><span><b>'+r.tag+'</b> · '+STORY.cards[v.id].nickname+' <span class="muted small">'+r.profile+'</span></span><span class="small">'+word[v.state]+'</span></div>'}).join(''))+'</div></div>').join('')
  dialog(STORY.title,'<div class="grid"><div class="tile"><b>'+st.rank+'</b><span class="muted small">Rank</span></div><div class="tile"><b>'+st.beatenCount+'/'+st.total+'</b><span class="muted small">Rivals beaten</span></div><div class="tile"><b>'+st.percent+'%</b><span class="muted small">Career</span></div></div>'+
@@ -224,7 +227,7 @@ function careerScreen(){
 }
 function introDialog(){
  nextScreen='intro'
- dialog(STORY.title,'<p>'+STORY.intro[0]+'</p><p>'+STORY.intro[1]+'</p>',null,'Brooklyn Underground',button('storyStart','Start career',true))
+ dialog(STORY.title,'<p>'+STORY.intro[0]+'</p><p>'+STORY.intro[1]+'</p>',null,'Brooklyn Underground',button('storyStart','Start career',true),{art:'keyBrooklyn'})
  $('storyStart').onclick=()=>{try{store.setItem(INTRO_KEY,'1')}catch{};start(false,'career')}
 }
 function maybeIntro(){
@@ -262,7 +265,7 @@ const NOMOVE='<button class="pgprev" id="pgPrev" aria-label="Previous page">‹ 
 function dialog(title,content,close=home,subtitle='Brooklyn Underground',actions='',opt={}){
  clearButtons();$('overlay').hidden=false;setScreen(nextScreen??'dialog');nextScreen=null
  const panel=$('panel')
- panel.className=opt.art?'art':'';panel.style.backgroundImage=''
+ panel.className=opt.art?'art':'';panel.style.backgroundImage=opt.art?'linear-gradient(180deg,#0d0b16e6,#0d0b16b0 38%,#0d0b16f0),url('+ASSETS[opt.art]+')':''
  panel.innerHTML='<div class="phead"><div class="ttl"><span class="small hot">'+subtitle+'</span><h2>'+title+'</h2></div><div class="hx">'+(opt.head||'')+
  (close?'<button class="closer" aria-label="Close" id="close">×</button>':'')+'</div></div><div class="pbody">'+content+'</div>'+
  '<div class="pbar'+(opt.bar?' '+opt.bar:'')+'">'+'<div class="pager" hidden>'+NOMOVE+'</div>'+actions+'</div>'
@@ -305,7 +308,15 @@ function showPage(i){
  $('pgNum').textContent=(pg.index+1)+'/'+pg.sets.length
  $('pgPrev').disabled=pg.index===0;$('pgNext').disabled=pg.index===pg.sets.length-1
  $('pgPrev').onclick=()=>showPage(pg.index-1);$('pgNext').onclick=()=>showPage(pg.index+1)
+ lazyArt()
  $('panel').dispatchEvent(new CustomEvent('blaze:page',{detail:{index:pg.index,pages:pg.sets.length}}))
+}
+// Thumbnails decode only when their page is on screen.
+function lazyArt(){
+ for(const t of $('panel').querySelectorAll('.chthumb:not([data-ready])')){
+  if(t.closest('[hidden]'))continue
+  const img=new Image();img.alt='';img.decoding='async';img.src=ASSETS[t.dataset.art];t.append(img);t.dataset.ready='1'
+ }
 }
 // The banner (or rotation) changes the room a dialog has: re-split the pages, keeping the current one.
 {

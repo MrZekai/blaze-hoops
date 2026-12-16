@@ -18,7 +18,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 ASSET_KEYS = {'brick', 'paint', 'wild', 'river', 'diff', 'nor_gl', 'botany',
-              'forge', 'courtside', 'model', 'athlete', 'african', 'caucasian'}
+              'forge', 'courtside', 'model', 'athlete', 'african', 'caucasian',
+              'keyBrooklyn', 'keyBeach', 'keyRooftop', 'keyNeon'}
+KEY_ART = {'keyBrooklyn': 'blazehoops_keyart_brooklyn.webp', 'keyBeach': 'blazehoops_keyart_beach.webp',
+           'keyRooftop': 'blazehoops_keyart_rooftop.webp', 'keyNeon': 'blazehoops_keyart_neon.webp'}
 # Includes compact `from'./module.mjs'`, side-effect imports and literal dynamic imports.
 IMPORT = re.compile(
     r'''(?P<prefix>\bfrom\s*|\bimport\s*(?:\(\s*)?)(?P<quote>["'])(?P<spec>[^"'\r\n]+)(?P=quote)'''
@@ -65,6 +68,9 @@ def build(output: Path, motion_assets: Path | None = None, temp_dir: Path | None
         assets['athlete'] = base64.b64encode((ROOT / 'athletes-v5' / 'Brooklyn.glb').read_bytes()).decode('ascii')
         for style in ('african', 'caucasian'):
             assets[style] = 'data:image/webp;base64,' + base64.b64encode((ROOT / 'athletes-v5' / (style + '.webp')).read_bytes()).decode('ascii')
+        # Key art (illustrations only): WebP data URLs, decoded lazily by the dialogs that show them.
+        for key, name in KEY_ART.items():
+            assets[key] = 'data:image/webp;base64,' + base64.b64encode((HERE / 'art' / name).read_bytes()).decode('ascii')
         asset_keys = set(ASSET_KEYS)
         if motion_assets is not None:
             assets['aiMotions'] = base64.b64encode((motion_assets / 'AI.glb').read_bytes()).decode('ascii')
