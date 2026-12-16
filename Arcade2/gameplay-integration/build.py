@@ -17,7 +17,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 ASSET_KEYS = {'brick', 'paint', 'wild', 'river', 'diff', 'nor_gl', 'botany',
-              'forge', 'courtside', 'model'}
+              'forge', 'courtside', 'model', 'athlete', 'african', 'caucasian'}
 # Includes compact `from'./module.mjs'`, side-effect imports and literal dynamic imports.
 IMPORT = re.compile(
     r'''(?P<prefix>\bfrom\s*|\bimport\s*(?:\(\s*)?)(?P<quote>["'])(?P<spec>[^"'\r\n]+)(?P=quote)'''
@@ -61,6 +61,9 @@ def build(output: Path) -> None:
         modules = {'runtime/' + p.name: p.read_text(encoding='utf-8')
                    for p in sorted(staged.glob('*.mjs'))}
         assets = json.loads(modules['runtime/assets.mjs'].removeprefix('export default ').strip().rstrip(';'))
+        assets['athlete'] = base64.b64encode((ROOT / 'athletes-v5' / 'Brooklyn.glb').read_bytes()).decode('ascii')
+        for style in ('african', 'caucasian'):
+            assets[style] = 'data:image/webp;base64,' + base64.b64encode((ROOT / 'athletes-v5' / (style + '.webp')).read_bytes()).decode('ascii')
         missing = ASSET_KEYS - assets.keys()
         if missing:
             raise ValueError(f'Staged assets missing: {sorted(missing)}')
@@ -79,6 +82,7 @@ def build(output: Path) -> None:
         imports = {name: module_url(rewrite(source, name, names))
                    for name, source in sorted(modules.items())}
         license_text = (staged / 'THREE-LICENSE.txt').read_text(encoding='utf-8')
+        license_text += '\nAthletes: MPFB core assets (CC0). CMU BVH conversion by Bruce Hahne.\n' + json.loads((ROOT / 'athletes-v5' / 'bake.json').read_text(encoding='utf-8'))['credit']
         html = template.replace('@@MAP@@', json.dumps({'imports': imports}, separators=(',', ':')))
         html = html.replace('@@LICENSE@@', license_text.replace('-->', '-- >'))
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -90,3 +94,4 @@ if __name__ == '__main__':
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
     build(Path(sys.argv[1]))
+

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Wraps the standalone V4 HTML in a minimal WebView APK (debug-signed, for testing only).
+# Wraps the standalone V5 HTML in a minimal WebView APK (debug-signed, for testing only).
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HERE/../.." && pwd)
@@ -18,6 +18,7 @@ mapfile -t CLASSES < <(find "$OUT/classes" -name '*.class')
 (cd "$OUT/dex" && zip -q "$OUT/unsigned.apk" classes.dex)
 "$BT/zipalign" -f 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
 if [[ ! -f "$OUT/debug.keystore" ]]; then keytool -genkeypair -keystore "$OUT/debug.keystore" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=Android Debug,O=Android,C=US'; fi
-"$BT/apksigner" sign --ks "$OUT/debug.keystore" --ks-pass pass:android --key-pass pass:android --out "$OUT/Blaze_Hoops_V4_debug.apk" "$OUT/aligned.apk"
-"$BT/apksigner" verify --verbose "$OUT/Blaze_Hoops_V4_debug.apk"
-"$BT/aapt2" dump badging "$OUT/Blaze_Hoops_V4_debug.apk" | head -5
+"$BT/apksigner" sign --ks "$OUT/debug.keystore" --ks-pass pass:android --key-pass pass:android --out "$OUT/Blaze_Hoops_V5_debug.apk" "$OUT/aligned.apk"
+"$BT/apksigner" verify --verbose "$OUT/Blaze_Hoops_V5_debug.apk"
+"$BT/aapt2" dump badging "$OUT/Blaze_Hoops_V5_debug.apk" | head -5
+

@@ -13,7 +13,7 @@ export function broadcast(court){
   const dunk=game.players.find(p=>p.act?.kind==='dunk'&&p.act.t<.99)
   const finish=dunk?Math.sin(Math.PI*clamp((dunk.act.t-.04)/.96,0,1)):0
   close+=(finish-close)*smooth(dt,13)
-  const dist=p.distanceTo(def),courtEnd=attack?8:-8
+  const dist=p.distanceTo(def),courtEnd=game.half||attack?8:-8
   const target=V(courtEnd,1.4,0)
   const shot=game.shot&&!game.shot.loose
   let focus
@@ -27,17 +27,39 @@ export function broadcast(court){
   if(home)turn=0
   if(!attack&&dist<1.53&&!shot)turn=heading
   if(dunk)turn+=.47*close
+  // One side of the court, even after a defensive board. Keep the attacking
+  // lane on the same side of the screen when the teams change roles.
+  const half=game.half&&!home
+  if(half){
+   const handler=attack?p:def,guard=attack?def:p
+   const near=clamp(1-handler.distanceTo(V(8,0,0))/3.35,0,1)
+   const lane=Math.atan2(-handler.z,Math.max(1.7,8-handler.x))
+   turn=clamp(lane*.73,-.72,.72)-.32-(attack?.47:.79)*(1-clamp((dist-.85)/1.69,0,1))-near*.21-close*.47
+   focus=handler.clone().lerp(target,.28+.16*near).lerp(guard,.15)
+   if(game.shot?.loose)focus.lerp(ball,.29)
+  }
   const delta=Math.atan2(Math.sin(turn-heading),Math.cos(turn-heading))
   heading+=isNew?delta:clamp(delta*smooth(dt,6),-dt*4.3,dt*4.3)
   if(isNew){follow.ready=false;follow.heading=heading}
-  follow.track(p.toArray(),def.toArray(),b,1,close,dt,heading)
+  if(!half)follow.track(p.toArray(),def.toArray(),b,1,close,dt,heading)
   const narrow=clamp(1.46-cam.aspect,0,1)
   const aimHigh=shot?clamp((b[1]-1.9)*.26,0,1.05):0
   const desired=home?1.38:1.75+far*.98+(attack?0:.54)+close*.32+aimHigh*.34
   height+=(desired-height)*(isNew?1:smooth(dt,7))
   const camPos=cam.position
-  camPos.y=height
-  if(!home){
+  if(half){
+   const a0=attack?p:def,g0=attack?def:p
+   const pivot=a0.clone().lerp(g0,attack?.045:.27)
+   const span=3.01+far*1.17+narrow*1.42+(attack?0:.58)-close*.1
+   const goal=V(pivot.x-span*Math.cos(heading),height-close*.31,pivot.z-span*Math.sin(heading))
+   // Recede to keep the defender in front of the near plane on a blow-by.
+   const nearest=(g0.x-goal.x)*Math.cos(heading)+(g0.z-goal.z)*Math.sin(heading)
+   if(nearest<2.1){goal.x-=(2.1-nearest)*Math.cos(heading);goal.z-=(2.1-nearest)*Math.sin(heading)}
+   goal.z=clamp(goal.z,-5.62,5.62)
+   goal.x=clamp(goal.x,-10,9.3)
+   camPos.lerp(goal,isNew?1:smooth(dt,12))
+  }else camPos.y=height
+  if(!home&&!half){
    const extend=.58+far*.79+narrow*1.16
    camPos.x=clamp(camPos.x-Math.cos(heading)*extend*smooth(dt,13),-11.35,11.35)
    camPos.z=clamp(camPos.z-Math.sin(heading)*extend*smooth(dt,13),-5.67,5.67)
@@ -46,6 +68,10 @@ export function broadcast(court){
   if(isNew)side=1
   const look=p.clone().lerp(focus,home?.24:clamp(1.8/Math.max(1,p.distanceTo(focus)),.17,.54))
   look.y=home?1.26:1.19+aimHigh+close*.72+far*.23
+  if(half){
+   look.copy(focus)
+   look.y=1.24+aimHigh*.73+close*.65+far*.22
+  }
   if(home)look.z+=cam.aspect>1?-.86:0
   if(!home)look.lerp(ball,game.shot?.loose?.22:shot?.14:.042)
   aim.lerp(look,isNew?1:smooth(dt,12))
@@ -71,4 +97,3 @@ export function broadcast(court){
   return {x:forward*dir.x-x*dir.z,z:forward*dir.z+x*dir.x}
  }}
 }
-

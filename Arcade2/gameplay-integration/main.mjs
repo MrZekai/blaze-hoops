@@ -76,7 +76,7 @@ function selectDifficulty(next){
 function outfit(){
  const inv=career.profile.state.inventory,trials=progress.trialItems()
  gear=gear.filter(id=>inv.includes(id)||trials.includes(id))
- actors.players[0].equip(gear)
+ actors.players[0].equip([...gear,progress.state.equippedSignature].filter(Boolean))
  $('bank').textContent=career.profile.state.blazeCoins
 }
 function message(text,seconds=.89){
@@ -127,8 +127,8 @@ function home(){
  const run=career.run?.state
  $('crownText').textContent=run&&!run.champion?'Resume Crown':'Brooklyn Crown'
  if(temporary)$('location').textContent='Brooklyn  /  Session only'
- game=new Duel({players:['you','cpu1'],firstPossession:'you',matchId:'menu',difficulty:level},scene)
- actors.players[1].equip([],'08')
+ game=new Duel({players:['you',progress.quickRival()],firstPossession:'you',matchId:'menu',difficulty:level},scene)
+ actors.players[1].equip([],jersey(progress.quickRival()))
  game.players[1].x=3.48
  firstFrame=true
 }
@@ -169,7 +169,7 @@ function locker(){
  }
  for(const btn of $('panel').querySelectorAll('[data-sig]'))btn.onclick=()=>{
   const sig=btn.dataset.sig;progress.equipSignature(progress.state.equippedSignature===sig?null:sig)
-  // The 3D look of signature gear is an Astra art task; the equipped choice is saved and announced.
+  outfit()
   window.dispatchEvent(new CustomEvent('blaze:signature',{detail:{equipped:progress.state.equippedSignature}}));locker()
  }
 }
@@ -395,6 +395,8 @@ async function boot(){
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
  document.body.prepend(renderer.domElement)
  scene=await createVenue(0,innerWidth/innerHeight)
+ const west=scene.goals[1]
+ for(const part of [west.support,west.ring,west.clips,west.strings])part.visible=false
  actors=await athletes(scene.scene)
  // Rebound landing marker: a flat HUD ring on the floor, not court art.
  marker=new T.Mesh(new T.RingGeometry(.26,.36,40),new T.MeshBasicMaterial({color:0xffb347,transparent:true,opacity:.85,depthWrite:false}))
@@ -403,4 +405,5 @@ async function boot(){
  home();debugControls();frame(performance.now());$('loading').hidden=true
 }
 boot().catch(err=>{$('loadText').textContent='Court unavailable. Open in a WebGL 2 browser. '+err.message;console.error(err)})
+
 
