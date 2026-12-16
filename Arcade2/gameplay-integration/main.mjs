@@ -4,6 +4,8 @@ import {createCareer} from './career.mjs'
 import {athletes} from './athletes.mjs'
 import {broadcast} from './camera.mjs'
 import {matchLog,lastReport} from './match-log.mjs'
+import {COURT,RIM_Y} from '../g1r/world.mjs'
+import {createRimBurst} from './vfx53.mjs'
 import {swipe,gestureMode,holdDue,HOLD_MS} from './gestures.mjs'
 import {makeSound} from './audio.mjs'
 import {loadControls,saveControls,stickVector,defaultControls,CONTROL_LIMITS,GRAPHICS,loadGraphics,saveGraphics,pixelPlan} from './settings.mjs'
@@ -87,7 +89,11 @@ function outfit(){
 function message(text,seconds=.89){
  $('toast').textContent=text;$('toast').hidden=false;until=game.time+seconds
 }
-let log
+let log,vfx
+const vfxTest=location.hash.includes('vfxtest'),dunkAt={}
+// Burst at the rim the given player attacks; cosmetic only.
+function resetVfx(){vfx?.stop();for(const k in dunkAt)delete dunkAt[k]}
+function rimBurst(i,fire){const a=game.players[i];if(vfx&&a)vfx.trigger(fire?'fire':'normal',a.dir*COURT.hoopX,RIM_Y,0)}
 function press(id,dir){const ok=game.press(id,dir);log?.press(id,ok,dir)}
 addEventListener('error',e=>log?.error(e.message+' @'+e.lineno+':'+e.colno))
 addEventListener('unhandledrejection',e=>log?.error(e.reason?.message??e.reason))
@@ -117,7 +123,7 @@ function event(e){
   case 'BlockImpact':message(mine?'REJECTED!':'BLOCKED!',.95);break
   case 'BoxOut':if(mine)message('Boxed out',.5);break
   case 'Release':if(mine)message(e.feedback+(e.contested?'  /  CONTESTED':''),.66);break
-  case 'scoreChanged':message((mine?'YOU':'CPU')+'  +'+e.points+(e.blaze?'   ON FIRE':''),1.22);break
+  case 'scoreChanged':if(game.time-(dunkAt[e.player]??-9)<3){const i=game.state.players.indexOf(e.player);rimBurst(i,!!e.blaze||!!game.state.onFire[i])}delete dunkAt[e.player];message((mine?'YOU':'CPU')+'  +'+e.points+(e.blaze?'   ON FIRE':''),1.22);break
   case 'shotClockExpired':message('Shot clock violation',1.2);break
   case 'clearRequired':if(mine)message('Clear beyond the arc',1.2);break
   case 'ballCleared':if(mine)message('Ball cleared',.65);break
@@ -128,6 +134,8 @@ function event(e){
   case 'Block':case 'Rebound':case 'Steal':message((mine?'YOU':'CPU')+'  /  '+e.type,.71);break
   case 'DribbleMove':if(mine&&MOVE_TEXT[e.move]){message(MOVE_TEXT[e.move],.6);audio.play({type:'Steal'})}break
   case 'AnkleBreaker':if(e.by==='you'){message('ANKLE BREAKER!',1.1);audio.play({type:'BlockImpact'})}else if(e.on==='you'){message('ANKLES BROKEN',1.1);audio.play({type:'BlockImpact'})}break
+  case 'Dunk':dunkAt[e.player]=game.time;break
+  case 'Miss':delete dunkAt[e.player];break
   case 'possessionChanged':clearButtons();break
  }
 }
@@ -149,6 +157,7 @@ function homeCards(){
  $('defense').hidden=!progress.defenseDue()
 }
 function home(){
+ resetVfx()
  mode='home';clearButtons();toggleHUD(false);cup=false;outfit();homeCards()
  const run=career.run?.state
  $('crownText').textContent=run&&!run.champion?'Resume Crown':'Brooklyn Crown'
@@ -224,7 +233,7 @@ function onSaveError(err){
  $('back').onclick=home
 }
 function start(isCup,how=isCup?'cup':'quick'){
- mode='preparing';cup=isCup;kind=how
+ mode='preparing';cup=isCup;kind=how;resetVfx()
  dialog('Brooklyn','<p>Setting up the court…</p>',null,isCup?'Brooklyn Crown':'Quick play')
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
   try{
@@ -374,6 +383,8 @@ function controls(){
    press(id,held||undefined)
   }
  })
+ // QA only (#vfxtest): F = On Fire burst, G = normal burst at the rim. No UI.
+ if(vfxTest)addEventListener('keydown',e=>{if(mode==='play'&&!e.repeat&&(e.code==='KeyF'||e.code==='KeyG'))rimBurst(0,e.code==='KeyF')})
  addEventListener('keyup',e=>{
   if(keys.delete(e.code)&&mode==='play'&&e.code==='Space')press('release')
  })
@@ -451,6 +462,7 @@ function size(){
 function frame(now){
  const delta=Math.min(.1,Math.max(0,(now-previous)/1000))
  previous=now
+ vfx?.update(delta)
  if(mode==='home'||mode==='play'||firstFrame){
   elapsed+=delta
   const menu=mode==='home'
@@ -504,6 +516,7 @@ async function boot(){
  // Rebound landing marker: a flat HUD ring on the floor, not court art.
  marker=new T.Mesh(new T.RingGeometry(.26,.36,40),new T.MeshBasicMaterial({color:0xffb347,transparent:true,opacity:.85,depthWrite:false}))
  marker.rotation.x=-Math.PI/2;marker.visible=false;marker.renderOrder=5;moving.add(marker)
+ vfx=createRimBurst(T,moving)
  camera=broadcast(scene);size();controls();selectDifficulty(level);sound()
  home();debugControls();frame(performance.now());$('loading').hidden=true
 }
