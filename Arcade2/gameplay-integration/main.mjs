@@ -6,7 +6,7 @@ import {broadcast} from './camera.mjs'
 import {matchLog,lastReport} from './match-log.mjs'
 import {swipe,gestureMode,holdDue,HOLD_MS} from './gestures.mjs'
 import {makeSound} from './audio.mjs'
-import {loadControls,saveControls,stickVector} from './settings.mjs'
+import {loadControls,saveControls,stickVector,defaultControls,CONTROL_LIMITS,GRAPHICS,loadGraphics,saveGraphics,pixelPlan} from './settings.mjs'
 import {AdHub,NoAds} from './ads-adapter.mjs'
 import {createProgress,rematchBonus} from './progress-v4.mjs'
 import {V4,rivalOf} from '../gameplay-systems/v4-config.mjs'
@@ -28,9 +28,9 @@ let store,career,mode='loading',level='Medium',game,spec,cup=false,coinsAtStart=
 let scene,actors,camera,renderer,previous=0,carry=0,stick=null,joy={x:0,z:0},elapsed=0,until=0
 const mobile=/Android/i.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches
 let lastDraw=0,nextDraw=0,slowFrames=0,pixelBudget=640000
-let firstFrame=true,controlSettings,adHub,progress,kind='quick',marker,repAtStart=0
+let firstFrame=true,graphics='auto',controlSettings,adHub,progress,kind='quick',marker,repAtStart=0
 const debug=new URLSearchParams(location.search).get('debug')==='1'||location.hash==='#debug'
-function settingsEvent(e){window.dispatchEvent(new CustomEvent('blaze:settingsChanged',{detail:e.settings}))}
+function settingsEvent(e){document.body.classList.toggle('lefty',!!e.settings.leftHanded);window.dispatchEvent(new CustomEvent('blaze:settingsChanged',{detail:e.settings}))}
 function debugControls(){
  if(!debug)return
  const panel=document.createElement('details');panel.style.cssText='position:fixed;z-index:9999;top:8px;left:8px;background:#17212c;color:white;padding:8px;border:1px solid #789;border-radius:6px;max-width:230px;font:13px sans-serif';panel.innerHTML='<summary>V3 Debug controls</summary><label><input id="debugLeft" type="checkbox"> Left-handed (layout hook)</label><br><label>Sensitivity <input id="debugSense" type="range" min="0.5" max="1.75" step="0.05"></label><output id="debugValue"></output>';document.body.append(panel)
@@ -49,6 +49,7 @@ function initCareer(){
   progress=createProgress(store,career.profile)
  }
  try{controlSettings=loadControls(store)}catch{controlSettings={leftHanded:false,sensitivity:1}}
+ graphics=loadGraphics(store);pixelBudget=pixelPlan(graphics).start
  settingsEvent({settings:controlSettings})
  // Android bridge: replace NoAds with the verified provider and its trusted rewardSink. Nothing else changes.
  adHub?.dispose();adHub=new AdHub({profile:career.profile,progress,provider:new NoAds(),emit:adEvent})
@@ -301,10 +302,31 @@ function pause(){
  if(mode==='play'){log?.save();game.cancelInput()}
  mode='pause'
  dialog('Time out','<p>'+spec.stage+'  ·  '+spec.difficulty+'  ·  '+(cup?'Leaving restarts the current round.':'Leaving discards this match.')+'</p>'+
-  button('resume','Resume',true)+button('testLog','Test report')+button('guide','How to play')+button('audio',mute?'Turn sound on':'Mute sound')+button('leave','Leave match'),resume,'Paused')
+  button('resume','Resume',true)+button('testLog','Test report')+button('guide','How to play')+button('audio',mute?'Turn sound on':'Mute sound')+button('pauseSettings','Settings')+button('leave','Leave match'),resume,'Paused')
  $('testLog').onclick=()=>testReport(pause)
  $('resume').onclick=resume;$('guide').onclick=()=>instructions(pause);$('leave').onclick=home
  $('audio').onclick=()=>{toggleMute();pause()}
+ $('pauseSettings').onclick=()=>settingsMenu(pause)
+}
+function applyGraphics(){pixelBudget=pixelPlan(graphics).start;slowFrames=0;if(renderer)size()}
+const GFX_TEXT={auto:'Auto',performance:'Performance',quality:'Quality'}
+function settingsMenu(back){
+ if(mode==='play')return
+ const c=controlSettings
+ dialog('Settings',
+  '<div class="item row spread setrow"><label for="setLeft">Left-handed layout</label><input type="checkbox" id="setLeft"'+(c.leftHanded?' checked':'')+'></div>'+
+  '<div class="item setrow"><div class="row spread"><label for="setSense">Stick sensitivity</label><output id="setSenseOut">'+c.sensitivity.toFixed(2)+'</output></div><input type="range" id="setSense" min="'+CONTROL_LIMITS.min+'" max="'+CONTROL_LIMITS.max+'" step="0.05" value="'+c.sensitivity+'"></div>'+
+  '<div class="item row spread setrow"><span>Sound</span><button id="setSound">'+(mute?'Off':'On')+'</button></div>'+
+  '<div class="item row spread setrow"><label for="setGraphics">Graphics</label><select id="setGraphics">'+GRAPHICS.map(g=>'<option value="'+g+'"'+(g===graphics?' selected':'')+'>'+GFX_TEXT[g]+'</option>').join('')+'</select></div>'+
+  '<p class="small muted">Graphics applies to phones and tablets. Auto adapts to your device.</p>'+
+  button('setReset','Reset controls')+button('setBack','Back',true),back,'Options')
+ const save=next=>{controlSettings=saveControls(store,next,settingsEvent)}
+ $('setLeft').onchange=()=>save({...controlSettings,leftHanded:$('setLeft').checked})
+ $('setSense').oninput=()=>{save({...controlSettings,sensitivity:Number($('setSense').value)});$('setSenseOut').textContent=controlSettings.sensitivity.toFixed(2)}
+ $('setSound').onclick=()=>{toggleMute();settingsMenu(back)}
+ $('setGraphics').onchange=()=>{graphics=saveGraphics(store,$('setGraphics').value);applyGraphics()}
+ $('setReset').onclick=()=>{save(defaultControls());settingsMenu(back)}
+ $('setBack').onclick=back
 }
 function toggleMute(){mute=!mute;store.setItem('bh.mute',mute?'1':'0');sound()}
 function setHudText(node,value){if(node.textContent!==String(value))node.textContent=value}
@@ -336,7 +358,7 @@ function hud(){
 function controls(){
  $('quick').onclick=()=>start(false);$('crown').onclick=bracket
  $('help').onclick=()=>instructions(home);$('defense').onclick=()=>start(false,'defense');$('records').onclick=records;$('profile').onclick=locker
- $('pause').onclick=pause;$('mute').onclick=toggleMute
+ $('pause').onclick=pause;$('mute').onclick=toggleMute;$('settings').onclick=()=>settingsMenu(home)
  for(const b of $('difficulty').children)b.onclick=()=>{selectDifficulty(b.textContent);store.setItem('bh.level',level);if(mode==='home')homeCards()}
  addEventListener('pointerdown',e=>{audio.unlock();if(e.target.closest('button:not(.act)'))audio.play({type:'UI'})},true)
  const buttonMap={Space:'shot',KeyC:'cross',KeyX:'finish'}
