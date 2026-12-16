@@ -1,9 +1,14 @@
 """Use G1R's calibration and FK with the full, continuous MPFB core mesh."""
 from pathlib import Path
-import bpy, json, hashlib, sys, addon_utils, faulthandler
-faulthandler.dump_traceback_later(120, repeat=True)
+import faulthandler
+faulthandler.dump_traceback_later(55, repeat=True)
+import bpy, json, hashlib, sys
+print("Blender", bpy.app.version)
 sys.path.insert(0,str(Path(".mpfb/src").resolve()))
-addon_utils.enable("mpfb",default_set=True)
+import mpfb
+bpy.context.preferences.addons.new().module="mpfb"
+mpfb.register()
+print("MPFB registered")
 out=Path("Arcade2/athletes-v5")
 src=Path("Arcade2/g1r/retarget.py").read_text()
 src=src.replace('bpy.ops.preferences.addon_enable(module="bl_ext.user_default.mpfb")','')
@@ -18,6 +23,8 @@ src=src[:src.index("d=mesh.modifiers.new")] + src[src.index("for v in mesh.data.
 src=src.replace("if poly.material_index!=4:continue","if poly.center.z>z0+.045*h:continue")
 Path("Arcade2/g1r/evidence").mkdir(exist_ok=True)
 base={"__name__":"__main__"}
+# Use an actual module namespace for imports performed by the add-on.
+src=src.replace("mesh=HS.create_human","print('Creating body');mesh=HS.create_human").replace("rig=HS.add_builtin_rig","print('Skinning');rig=HS.add_builtin_rig")
 exec(compile(src,"Arcade2/g1r/retarget.py","exec"),base)
 rig,body=base["rig"],base["mesh"]
 assert len(rig.data.bones)>=53
