@@ -87,7 +87,7 @@ function message(text,seconds=.89){
  $('toast').textContent=text;$('toast').hidden=false;until=game.time+seconds
 }
 let log
-function press(id,dir){const ok=game.press(id,dir);log?.press(id,ok)}
+function press(id,dir){const ok=game.press(id,dir);log?.press(id,ok,dir)}
 addEventListener('error',e=>log?.error(e.message+' @'+e.lineno+':'+e.colno))
 addEventListener('unhandledrejection',e=>log?.error(e.reason?.message??e.reason))
 function testReport(back){
@@ -104,6 +104,7 @@ function testReport(back){
  }
  $('reportBack').onclick=back
 }
+const MOVE_TEXT={cross:'CROSSOVER',inout:'IN & OUT',stepback:'STEP BACK',spin:'SPIN'}
 function event(e){
  log?.record(e)
  audio.play(e)
@@ -124,6 +125,8 @@ function event(e){
   case 'streakEnded':if(e.reason==='Turnover')message('Streak over');break
   case 'suddenDeathStarted':message('Sudden death  /  Next basket wins',2.4);break
   case 'Block':case 'Rebound':case 'Steal':message((mine?'YOU':'CPU')+'  /  '+e.type,.71);break
+  case 'DribbleMove':if(mine&&MOVE_TEXT[e.move]){message(MOVE_TEXT[e.move],.6);audio.play({type:'Steal'})}break
+  case 'AnkleBreaker':if(e.by==='you'){message('ANKLE BREAKER!',1.1);audio.play({type:'BlockImpact'})}else if(e.on==='you'){message('ANKLES BROKEN',1.1);audio.play({type:'BlockImpact'})}break
   case 'possessionChanged':clearButtons();break
  }
 }

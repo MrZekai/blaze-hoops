@@ -1,6 +1,6 @@
 // Test APK only. No identifiers, network or per-frame storage writes.
 const key='blaze.v52.lastTest'
-const tracked=new Set(['Boundary','WallBounce','StealWindup','Steal','BlockTry','BlockImpact','Dunk','Release','Miss','scoreChanged','Rebound','possessionChanged','shotClockExpired','matchEnded','BufferedInput','BufferExpired','Out'])
+const tracked=new Set(['Boundary','WallBounce','StealWindup','Steal','BlockTry','BlockImpact','Dunk','Release','Miss','scoreChanged','Rebound','possessionChanged','shotClockExpired','matchEnded','BufferedInput','BufferExpired','Out','DribbleMove','AnkleBreaker'])
 const n=x=>Number(x).toFixed(2)
 export function matchLog(store,g,spec){
  const rows=[],errors=[],counts={}
@@ -11,10 +11,10 @@ export function matchLog(store,g,spec){
  }
  function record(e){
   if(!tracked.has(e.type))return
-  const who=e.player??e.to??'',id=who+' '+e.type
+  const who=e.player??e.by??e.to??'',id=who+' '+e.type
   counts[id]=(counts[id]||0)+1
   const [a,d]=g.players,p=g.ball.p
-  const detail=[e.style,e.feedback,e.button,e.reason,e.points].filter(Boolean).join(' ')
+  const detail=[e.style,e.move,e.feedback,e.button,e.reason,e.points,e.on?'on='+e.on:''].filter(Boolean).join(' ')
   row(id+' '+detail+' gap='+n(Math.hypot(a.x-d.x,a.z-d.z))+' ball='+p.map(n).join(','))
  }
  function report(){
@@ -28,9 +28,10 @@ export function matchLog(store,g,spec){
   errors.push(n(g.time)+' '+String(message).replace(/data:[^ ]+/g,'[module]').slice(0,180));save()
  }
  return {record,report,save,error,
-  press(button,ok){
+  press(button,ok,dir){
    const [a,d]=g.players
-   row('input '+button+' '+(ok?'accepted':'buffered')+' '+(a.act?.style||a.act?.kind||'-')+' vs '+(d.act?.kind||'-')+' @'+n(d.act?.t||0)+' cooldown='+n(a.cool)+' pos='+n(a.x)+','+n(a.z))
+   const sw=dir&&Number.isFinite(dir.x)&&Number.isFinite(dir.z)?'dir='+n(dir.x)+','+n(dir.z):'tap'
+   row('input '+button+' '+(ok?'accepted':'buffered')+' '+sw+' '+(a.act?.style||a.act?.kind||'-')+' vs '+(d.act?.kind||'-')+' @'+n(d.act?.t||0)+' cooldown='+n(a.cool)+' pos='+n(a.x)+','+n(a.z))
   },
   resume(){last=0},
   frame(now){
