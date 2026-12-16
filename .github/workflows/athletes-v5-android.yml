@@ -1,8 +1,9 @@
-name: Blaze Hoops V5.2 AI Android test APK
+name: Blaze Hoops V5.3 Android test APK
 on:
   push:
-    branches: ['v0.2/motion-v52-ai']
-    paths: ['.github/workflows/athletes-v5-android.yml']
+    branches: ['v0.2/production-v53']
+    paths: ['.github/workflows/athletes-v5-android.yml','Arcade2/android/**','Arcade2/gameplay-integration/**','Arcade2/gameplay-systems/**']
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -18,11 +19,11 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p Arcade2/Builds
-          cp Arcade2/android/build/Blaze_Hoops_V5_debug.apk Arcade2/Builds/Blaze_Hoops_V52_AI.apk
-          test "$(stat -c%s Arcade2/Builds/Blaze_Hoops_V52_AI.apk)" -lt 40000000
-          (cd Arcade2/Builds && sha256sum Blaze_Hoops_V52_AI.apk > V52_AI-SHA256SUMS.txt)
+          cp Arcade2/android/build/Blaze_Hoops_V5_debug.apk Arcade2/Builds/Blaze_Hoops_V53.apk
+          test "$(stat -c%s Arcade2/Builds/Blaze_Hoops_V53.apk)" -lt 40000000
+          (cd Arcade2/Builds && sha256sum Blaze_Hoops_V53.apk > V53-SHA256SUMS.txt)
           git config user.name "blaze-hoops-build[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f Arcade2/Builds/Blaze_Hoops_V52_AI.apk Arcade2/Builds/V52_AI-SHA256SUMS.txt
-          git commit -m "Add V5.2 AI mobile debug test APK ($(git rev-parse --short HEAD))"
+          git add -f Arcade2/Builds/Blaze_Hoops_V53.apk Arcade2/Builds/V53-SHA256SUMS.txt
+          git commit -m "Add V5.3 debug test APK ($(git rev-parse --short HEAD)) [skip ci]"
           git push origin HEAD:"$GITHUB_REF_NAME"
