@@ -96,8 +96,6 @@ h1 span{display:block;color:var(--hot)}
 #ctx{position:absolute;right:0;top:-1.55rem;font-size:.7rem;letter-spacing:.12em;padding:.12rem .45rem;border-radius:.4rem;background:#1d3b27;color:#9effb2}
 #ctx.contested{background:#4a3410;color:#ffd77a}
 #rep{color:#ffd77a}
-#rival{margin:.35rem 0 .2rem;padding:.55rem .8rem;border-radius:.6rem;background:#111119d9;border:1px solid #ff6b2b66;font-size:.8rem;line-height:1.35}
-#rival b{font-size:1rem}
 .goal{margin-top:.6rem;padding:.55rem .7rem;border-left:3px solid var(--hot);background:#ffffff0d;border-radius:.3rem}
 .adbtn{border:1px dashed #ffbd51;background:#2a2214}
 .sig{opacity:.55}.sig.on{opacity:1}
@@ -128,7 +126,6 @@ button:not(.act){min-height:44px}
 #difficulty button{font-size:1.1rem;min-height:44px;padding:.4rem 0}
 .main-btn{font-size:1.4rem;min-height:44px;padding:.5rem 1.1rem}
 #choices{gap:.7rem}
-#rival{font-size:.96rem;padding:.5rem .75rem}#rival b{font-size:1.2rem}
 #menu{top:calc(max(env(safe-area-inset-top),3.4vh) + 44px + .6rem);bottom:3%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
 #menu::-webkit-scrollbar{display:none}
 h1{font-size:min(9vh,4.2rem)}h1 span{display:inline;margin-left:.18em}
@@ -154,6 +151,15 @@ h1{font-size:min(9vh,4.2rem)}h1 span{display:inline;margin-left:.18em}
 }
 @media (min-aspect-ratio:1/1) and (max-height:440px){#toast{font-size:1.06rem}}
 @media (min-aspect-ratio:1/1) and (max-width:900px) and (pointer:coarse),(min-aspect-ratio:1/1) and (max-width:900px) and (max-height:480px){#nav .badge{display:none}}
+/* V5.7 native test banner: the Android layer shrinks the WebView above the banner (nothing is reserved in the HTML).
+   While it shows (body.banner-on, landscape only) the menu drops its title block and tightens up, and every control
+   stays at least 24px above the WebView's bottom edge, i.e. never touching the banner. */
+@media (min-aspect-ratio:1/1){
+body.banner-on #menu>div:first-child{display:none}
+body.banner-on #choices{gap:.4rem}
+body.banner-on #menu{bottom:24px}
+body.banner-on #panel{max-height:calc(100dvh - 48px)}
+}
 </style>
 <script type="importmap">@@MAP@@</script>
 </head>
@@ -172,7 +178,6 @@ h1{font-size:min(9vh,4.2rem)}h1 span{display:inline;margin-left:.18em}
  <div id="menu"><div><h1>BLAZE<span>HOOPS</span></h1><p id="location" class="small">Brooklyn Underground</p></div>
  <div id="choices">
   <div id="difficulty"><button>Easy</button><button class="selected">Medium</button><button>Hard</button></div>
-  <div id="rival" hidden></div>
   <button class="main-btn primary" id="continueCareer"><span class="cc"><span id="continueText">Continue career</span><small id="continueSub"></small></span> <svg><use href="#arrow"/></svg></button>
   <button class="main-btn" id="defense" hidden>Defend your crown <svg><use href="#trophy"/></svg></button>
   <button class="main-btn" id="crown"><span id="crownText">Brooklyn Crown</span> <svg><use href="#trophy"/></svg></button>

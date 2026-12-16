@@ -1,0 +1,41 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.bangiapps.blazehoops.athletes.production53'
+    compileSdk 35
+    // Same build-tools the existing build.sh uses (preinstalled on ubuntu-latest), so AGP never needs to download one.
+    buildToolsVersion '35.0.0'
+
+    defaultConfig {
+        applicationId 'com.bangiapps.blazehoops.athletes.production53'
+        minSdk 24
+        targetSdk 35
+        versionCode 13
+        versionName '0.5.7'
+    }
+
+    // Debug build type only, debug-signed with the standard Android debug keystore. No release type, no production signing.
+    buildTypes {
+        debug {
+            debuggable true
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    // Equivalent of aapt2 "-0 html": keep the 12 MB game page stored, not deflated.
+    androidResources {
+        noCompress 'html'
+    }
+}
+
+dependencies {
+    implementation 'com.google.android.gms:play-services-ads:25.6.0'
+    implementation 'com.google.android.ump:user-messaging-platform:4.0.0'
+}

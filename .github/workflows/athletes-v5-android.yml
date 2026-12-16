@@ -1,8 +1,9 @@
 name: Blaze Hoops V5.3 Android test APK
+# V5.7: built with Gradle + Google Mobile Ads SDK (Google TEST ads only). Arcade2/android/build.sh stays in the repo as the no-ads fallback.
 on:
   push:
     branches: ['v0.2/production-v53']
-    paths: ['.github/workflows/athletes-v5-android.yml','Arcade2/android/**','Arcade2/gameplay-integration/**','Arcade2/gameplay-systems/**']
+    paths: ['.github/workflows/athletes-v5-android.yml','Arcade2/android/**','Arcade2/android-ads/**','Arcade2/gameplay-integration/**','Arcade2/gameplay-systems/**']
   workflow_dispatch:
 permissions:
   contents: write
@@ -10,20 +11,61 @@ jobs:
   apk:
     if: github.event.repository.private == false
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Build and verify APK
-        run: bash Arcade2/android/build.sh
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - name: Android SDK pieces (install only if missing)
+        run: |
+          set -euo pipefail
+          SDK=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}
+          test -n "$SDK" || { echo 'ANDROID_HOME is not set'; exit 2; }
+          if [[ ! -d "$SDK/platforms/android-35" || ! -d "$SDK/build-tools/35.0.0" ]]; then
+            yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+            "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          fi
+          ls "$SDK/platforms" "$SDK/build-tools"
+      - name: Guard - only Google's published sample publisher ID may appear in the Android sources
+        run: |
+          set -euo pipefail
+          ids=$(grep -rEho 'ca-app-pub-[0-9]{16}' Arcade2/android-ads --include='*.java' --include='*.xml' --include='*.gradle' --include='*.properties' | sort -u)
+          echo "$ids"
+          test "$ids" = "ca-app-pub-3940256099942544"
+      - name: Build the game page
+        run: python3 Arcade2/gameplay-integration/build.py Arcade2/android-ads/app/src/main/assets/index.html
+      - name: Build debug APK (Gradle)
+        working-directory: Arcade2/android-ads
+        run: gradle --no-daemon --console=plain --stacktrace :app:assembleDebug
+      - name: Verify APK (signature, badging, test-ad IDs only)
+        run: |
+          set -euo pipefail
+          SDK=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}
+          BT="$SDK/build-tools/35.0.0"
+          APK=Arcade2/android-ads/app/build/outputs/apk/debug/app-debug.apk
+          test -f "$APK"
+          "$BT/apksigner" verify --verbose "$APK"
+          "$BT/aapt2" dump badging "$APK" | head -5
+          "$BT/aapt2" dump badging "$APK" > /tmp/badging.txt
+          grep -q "package: name='com.bangiapps.blazehoops.athletes.production53' versionCode='13' versionName='0.5.7'" /tmp/badging.txt
+          grep -q "uses-permission: name='android.permission.INTERNET'" /tmp/badging.txt
+          grep -q "uses-permission: name='android.permission.ACCESS_NETWORK_STATE'" /tmp/badging.txt
+          "$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK" | grep -o 'ca-app-pub-[0-9]*' | sort -u | tee /tmp/appids.txt
+          test "$(cat /tmp/appids.txt)" = "ca-app-pub-3940256099942544"
       - name: Save test APK to the V5 branch
         run: |
           set -euo pipefail
           mkdir -p Arcade2/Builds
-          cp Arcade2/android/build/Blaze_Hoops_V5_debug.apk Arcade2/Builds/Blaze_Hoops_V53.apk
-          test "$(stat -c%s Arcade2/Builds/Blaze_Hoops_V53.apk)" -lt 40000000
+          cp Arcade2/android-ads/app/build/outputs/apk/debug/app-debug.apk Arcade2/Builds/Blaze_Hoops_V53.apk
+          test "$(stat -c%s Arcade2/Builds/Blaze_Hoops_V53.apk)" -lt 60000000
           (cd Arcade2/Builds && sha256sum Blaze_Hoops_V53.apk > V53-SHA256SUMS.txt)
           git config user.name "blaze-hoops-build[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f Arcade2/Builds/Blaze_Hoops_V53.apk Arcade2/Builds/V53-SHA256SUMS.txt
-          git commit -m "Add V5.3 debug test APK ($(git rev-parse --short HEAD)) [skip ci]"
+          git commit -m "Add V5.3 debug test APK with Google test ads ($(git rev-parse --short HEAD)) [skip ci]"
           git push origin HEAD:"$GITHUB_REF_NAME"

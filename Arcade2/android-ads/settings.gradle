@@ -1,0 +1,17 @@
+// Blaze Hoops V5.7 test-ads build (Google TEST ads only). The no-ads fallback is Arcade2/android/build.sh.
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = 'BlazeHoopsTestAds'
+include ':app'

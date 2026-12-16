@@ -11,10 +11,11 @@ import {makeSound} from './audio.mjs'
 import {loadControls,saveControls,stickVector,defaultControls,CONTROL_LIMITS,GRAPHICS,loadGraphics,saveGraphics,pixelPlan} from './settings.mjs'
 import {glb} from 'runtime/kit.mjs'
 import {AdHub,NoAds} from './ads-adapter.mjs'
+import {createNativeAds,bannerAllowed,shouldShowInterstitial,TRANSITION_RESULT_HOME} from './ads-native57.mjs'
 import {createProgress,rematchBonus} from './progress-v4.mjs'
 import {V4,rivalOf} from '../gameplay-systems/v4-config.mjs'
 import {STORY,storyState,afterMatch,beatenFromSignatures,chapterView} from './story55.mjs'
-import {CONFIG,COSMETICS,memoryStorage,difficultyRecommendation} from '../gameplay-systems/index.mjs'
+import {CONFIG,COSMETICS,RewardedAds,memoryStorage,difficultyRecommendation} from '../gameplay-systems/index.mjs'
 
 const $=id=>document.getElementById(id)
 const audio=makeSound(),keys=new Set(),contacts=new Map(),swipes=new Map()
@@ -38,6 +39,9 @@ const mobile=/Android/i.test(navigator.userAgent)||matchMedia('(pointer:coarse)'
 let lastDraw=0,nextDraw=0,slowFrames=0,pixelBudget=640000
 let qa=null
 let firstFrame=true,graphics='auto',controlSettings,adHub,progress,kind='quick',marker,repAtStart=0
+// V5.7 native test ads: all of this stays inert (nativeAds===null) unless the Android bridge exists.
+let nativeAds=null,screen='loading',nextScreen=null,adHold=false,adStats={sessions:0,since:0},matchesThisSession=0,rewardedThisMatch=false
+const ADS_KEY='bh.ads57'
 const debug=new URLSearchParams(location.search).get('debug')==='1'||location.hash==='#debug'
 function settingsEvent(e){document.body.classList.toggle('lefty',!!e.settings.leftHanded);window.dispatchEvent(new CustomEvent('blaze:settingsChanged',{detail:e.settings}))}
 function debugControls(){
@@ -60,8 +64,10 @@ function initCareer(){
  try{controlSettings=loadControls(store)}catch{controlSettings={leftHanded:false,sensitivity:1}}
  graphics=loadGraphics(store);pixelBudget=pixelPlan(graphics).start
  settingsEvent({settings:controlSettings})
- // Android bridge: replace NoAds with the verified provider and its trusted rewardSink. Nothing else changes.
- adHub?.dispose();adHub=new AdHub({profile:career.profile,progress,provider:new NoAds(),emit:adEvent})
+ // Android bridge: when window.BlazeAdsNative exists the native test-ad provider replaces NoAds. Otherwise nothing changes.
+ adHub?.dispose();nativeAds?.dispose();nativeAds=createNativeAds(window,nativeState)
+ adHub=nativeAds?new AdHub({profile:career.profile,progress,provider:nativeAds,rewardSink:nativeSink,emit:adEvent}):new AdHub({profile:career.profile,progress,provider:new NoAds(),emit:adEvent})
+ if(nativeAds){loadAdStats();nativeAds.requestState()}
  level=store.getItem('bh.level')||'Medium'
  if(!Object.hasOwn(CONFIG.opponent,level))level='Medium'
  mute=store.getItem('bh.mute')==='1'
@@ -71,7 +77,38 @@ function initCareer(){
 function continueAvailable(run){return adHub?.offer({placement:'TournamentContinue',run}).eligible===true}
 function adEvent(e){
  window.dispatchEvent(new CustomEvent('blaze:ad',{detail:e}))
- if(e.type==='adRewarded'){message2('Reward unlocked');if(mode==='result')resultScreen()}
+ if(e.type==='adRewarded'){rewardedThisMatch=true;message2('Reward unlocked');if(mode==='result')resultScreen()}
+ else if(e.type==='adFailed')message2('Ad unavailable')
+}
+// Reward sink for the native provider: same receipts path the tests use; invoked only after the matching native reward event.
+function nativeSink(r){
+ const a=new RewardedAds(career.profile)
+ a.begin({attemptId:r.attemptId,placement:r.placement,matchId:r.matchId??null,run:r.run??null})
+ return a.completeTest(r.attemptId,r.completedAt).reward
+}
+function loadAdStats(){
+ try{const o=JSON.parse(store.getItem(ADS_KEY)||'{}');adStats={sessions:(o.sessions|0)+1,since:o.since|0}}catch{adStats={sessions:1,since:0}}
+ saveAdStats()
+}
+function saveAdStats(){try{store.setItem(ADS_KEY,JSON.stringify(adStats))}catch{}}
+function setScreen(name){screen=name;syncBanner()}
+// The banner is a native view under the WebView; it appears only on calm menu screens (bannerAllowed) and never while a full-screen ad is open.
+function syncBanner(){if(nativeAds&&!adHold)nativeAds.setBanner(bannerAllowed(screen))}
+function nativeState(e,st){
+ if(e.type==='adOpened'){
+  adHold=true;audio.mute(true);if(mode==='play')pause()
+  if(e.format==='interstitial'){adStats.since=0;saveAdStats()}
+ }else if(e.type==='adClosed'){
+  adHold=false;audio.mute(mute);previous=performance.now();syncBanner()
+ }else if(e.type==='bannerState')document.body.classList.toggle('banner-on',st.banner)
+}
+// Result screen -> main menu is the only place an interstitial can start (policy in ads-native57.mjs).
+function leaveResult(){
+ const from=mode,midCup=cup&&!last?.result
+ home()
+ if(!nativeAds||from!=='result')return
+ const ok=shouldShowInterstitial({matchesThisSession,matchesSinceLastInterstitial:adStats.since,sessionIndex:adStats.sessions,rewardedWatchedThisMatch:rewardedThisMatch,mode:midCup?'tournament-round':TRANSITION_RESULT_HOME})
+ if(ok)nativeAds.showInterstitial()
 }
 function message2(text){$('toast').textContent=text;$('toast').hidden=false;setTimeout(()=>{$('toast').hidden=true},1400)}
 function setGreen(c){
@@ -161,7 +198,9 @@ function clearButtons(){
 function continueLabel(st){
  if(st.crownWon)return progress.defenseDue()?['Defend the Crown','Weekly defense · +'+V4.rep.crownDefense+' Rep']:['Career complete · replay rivals',st.rank+' · '+st.beatenCount+'/'+st.total+' rivals']
  if(st.crownUnlocked)return ['Take the Crown','All '+st.total+' rivals beaten · Brooklyn Crown']
- return ['Continue career','Chapter '+st.chapterIndex+' — '+st.chapterTitle+' · '+st.beatenCount+'/'+st.total+' rivals']
+ // The former "Next rival" card lives here now: the signature item the next career rival unlocks.
+ const rv=rivalOf(st.nextRivalId??progress.quickRival()),prize=progress.state.signatures.includes(rv.signature)?'Rep':rv.item
+ return ['Continue career',('Chapter '+st.chapterIndex+' — '+st.chapterTitle+' · '+st.beatenCount+'/'+st.total+' rivals')+' · Win: '+prize]
 }
 function continueCareer(){
  const st=story()
@@ -170,6 +209,7 @@ function continueCareer(){
  start(false,'career')
 }
 function careerScreen(){
+ nextScreen='career'
  const inp=storyInput(),st=storyState(inp),view=chapterView(inp)
  const word={beaten:'Beaten',next:'Next',locked:'Locked'}
  const keys=V4.rivals.map((x,i)=>'<div class="key'+(st.keys[i]?' on':'')+'"><b>'+x.tag+'</b><span class="small">'+(st.keys[i]?x.item:'Locked')+'</span></div>').join('')
@@ -182,9 +222,10 @@ function careerScreen(){
  $('careerBack').onclick=home
 }
 function maybeIntro(){
+ nextScreen='intro'
  let seen=true
  try{seen=store.getItem(INTRO_KEY)==='1'}catch{}
- if(seen||story().beatenCount>0||location.hash.includes('qa'))return
+ if(seen||story().beatenCount>0||location.hash.includes('qa')){nextScreen=null;return}
  dialog(STORY.title,'<p>'+STORY.intro[0]+'</p><p>'+STORY.intro[1]+'</p><button class="main-btn primary" id="storyStart">Start career</button>',null,'Brooklyn Underground')
  $('storyStart').onclick=()=>{try{store.setItem(INTRO_KEY,'1')}catch{};start(false,'career')}
 }
@@ -193,15 +234,13 @@ function homeCards(){
  const st=story()
  $('repPts').textContent=s.rep;$('repTitle').textContent=st.rank
  const cc=continueLabel(st);$('continueText').textContent=cc[0];$('continueSub').textContent=cc[1]
- const rival=progress.quickRival(),r=rivalOf(rival)
- $('rival').hidden=false
- $('rival').innerHTML=s.rematch?'<span class="small hot">Rematch waiting</span><br><b>'+r.tag+'</b> · '+r.profile+' beat you last time. Win on '+level+' for +'+rematchBonus(level)+' bonus Rep.'
-  :'<span class="small hot">Next rival</span><br><b>'+r.tag+'</b> · '+r.profile+' · Win to unlock '+(s.signatures.includes(r.signature)?'Rep':r.item)
+ // Quick play is the rematch button when a rival beat you last time (the old rematch card text, kept short).
+ $('quick').textContent=s.rematch?'Rematch '+rivalOf(s.rematch.rival).tag+'  +'+rematchBonus(level)+' Rep':'Quick play'
  $('defense').hidden=!progress.defenseDue()
 }
 function home(){
  resetVfx()
- mode='home';clearButtons();toggleHUD(false);cup=false;outfit();homeCards()
+ mode='home';setScreen('home');clearButtons();toggleHUD(false);cup=false;outfit();homeCards()
  const run=career.run?.state
  $('crownText').textContent=run&&!run.champion?'Resume Crown':'Brooklyn Crown'
  if(temporary)$('location').textContent='Brooklyn  /  Session only'
@@ -211,7 +250,7 @@ function home(){
  firstFrame=true
 }
 function dialog(title,content,close=home,subtitle='Brooklyn Underground'){
- clearButtons();$('overlay').hidden=false
+ clearButtons();$('overlay').hidden=false;setScreen(nextScreen??'dialog');nextScreen=null
  $('panel').innerHTML='<div class="row spread"><span class="small hot">'+subtitle+'</span>'+
  (close?'<button class="closer" aria-label="Close" id="close">×</button>':'')+'</div><h2>'+title+'</h2>'+content
  $('panel').scrollTop=0
@@ -230,6 +269,7 @@ function instructions(back){
  $('ok').onclick=back
 }
 function locker(){
+ nextScreen='locker'
  const s=career.profile.state
  const list=Object.entries(COSMETICS).map(([id,cost])=>{
   const trial=progress.state.trials[id],owned=s.inventory.includes(id)||!!trial,equipped=gear.includes(id)
@@ -253,6 +293,7 @@ function locker(){
  }
 }
 function records(){
+ nextScreen='records'
  const p=career.profile,s=p.state.stats,day=p.dailyProgress(Date.now()),local=career.personal()
  dialog('Your records',
  '<div class="grid">'+tile(s.wins+'–'+s.losses,'Win / loss')+tile(s.bestWinStreak,'Best streak')+tile(s.championships,'Crowns')+'</div>'+
@@ -300,13 +341,15 @@ function start(isCup,how=isCup?'cup':'quick',rivalId=null){
    $('cpuName').textContent=tag(spec.players[1])
    $('pace').innerHTML=spec.stage.toUpperCase()+'  ·  '+profileOf(spec.players[1]).toUpperCase()+'<br>'+spec.difficulty.toUpperCase()+'  ·  '+(game.half?'HALF COURT':'FULL COURT')+'  ·  TO 11'
    $('toast').hidden=true;until=0
-   carry=0;previous=performance.now();firstFrame=true;clearButtons();toggleHUD(true);mode='play';hud()
+   carry=0;previous=performance.now();firstFrame=true;clearButtons();toggleHUD(true);mode='play';setScreen('play');hud()
   }catch(e){onSaveError(e)}
  })))
 }
 let last=null
 function finish(){
  log?.save()
+ rewardedThisMatch=false
+ if(nativeAds){matchesThisSession++;adStats.since++;saveAdStats()}
  mode='result';clearButtons();$('hud').hidden=true;marker.visible=false
  const r=game.match.result(),win=r.winner==='you'
  try{
@@ -345,6 +388,7 @@ function storyRows(){
   (fresh?'<p class="hot">'+r.tag+': '+STORY.cards[last.rival].post+'</p><div class="goal small hot">KEY EARNED · '+r.item+'</div>':'')
 }
 function resultScreen(){
+ nextScreen='result'
  const {r,win,result,gained,crownRep,extra}=last
  const p=career.profile.state,earned=p.blazeCoins-coinsAtStart,t={title:story().rank}
  const rec=cup&&result&&difficultyRecommendation(spec.difficulty,p.tournamentHistory)
@@ -363,16 +407,17 @@ function resultScreen(){
   button('testLog','Test report')+button('return','Main menu'),null,spec.stage+'  /  '+spec.difficulty)
  $('testLog').onclick=()=>testReport(resultScreen)
  if(last.story)$('storyNext').onclick=()=>{if(!win)start(false,'career',last.rival);else if(story().crownUnlocked)bracket();else start(false,'career')}
- else $('again').onclick=()=>cup?bracket():kind==='defense'?home():start(false)
- $('return').onclick=home
+ else $('again').onclick=()=>cup?bracket():kind==='defense'?leaveResult():start(false)
+ $('return').onclick=leaveResult
  offers.forEach((o,i)=>{$('ad'+i).onclick=()=>{const q=adHub.request({attemptId:'ad:'+o.context.placement+':'+Date.now(),...o.context});if(!q.accepted)message2('Ad unavailable')}})
 }
 function resume(){
  log?.resume()
- mode='play';$('overlay').hidden=true;previous=performance.now();carry=0
+ mode='play';setScreen('play');$('overlay').hidden=true;previous=performance.now();carry=0
 }
 function pause(){
  if(mode!=='play'&&mode!=='pause')return
+ nextScreen='pause'
  if(mode==='play'){log?.save();game.cancelInput()}
  mode='pause'
  dialog('Time out','<p>'+spec.stage+'  ·  '+spec.difficulty+'  ·  '+(cup?'Leaving restarts the current round.':'Leaving discards this match.')+'</p>'+
@@ -386,6 +431,7 @@ function applyGraphics(){pixelBudget=pixelPlan(graphics).start;slowFrames=0;if(r
 const GFX_TEXT={auto:'Auto',performance:'Performance',quality:'Quality'}
 function settingsMenu(back){
  if(mode==='play')return
+ nextScreen=back===home?'settings':'dialog'
  const c=controlSettings
  dialog('Settings',
   '<div class="item row spread setrow"><label for="setLeft">Left-handed layout</label><input type="checkbox" id="setLeft"'+(c.leftHanded?' checked':'')+'></div>'+
@@ -393,13 +439,14 @@ function settingsMenu(back){
   '<div class="item row spread setrow"><span>Sound</span><button id="setSound">'+(mute?'Off':'On')+'</button></div>'+
   '<div class="item row spread setrow"><label for="setGraphics">Graphics</label><select id="setGraphics">'+GRAPHICS.map(g=>'<option value="'+g+'"'+(g===graphics?' selected':'')+'>'+GFX_TEXT[g]+'</option>').join('')+'</select></div>'+
   '<p class="small muted">Graphics applies to phones and tablets. Auto adapts to your device.</p>'+
-  button('setReset','Reset controls')+button('setBack','Back',true),back,'Options')
+  button('setReset','Reset controls')+(nativeAds?.state.privacyOptions?button('setPrivacy','Privacy choices'):'')+button('setBack','Back',true),back,nativeAds?'Options  /  TEST ADS':'Options')
  const save=next=>{controlSettings=saveControls(store,next,settingsEvent)}
  $('setLeft').onchange=()=>save({...controlSettings,leftHanded:$('setLeft').checked})
  $('setSense').oninput=()=>{save({...controlSettings,sensitivity:Number($('setSense').value)});$('setSenseOut').textContent=controlSettings.sensitivity.toFixed(2)}
  $('setSound').onclick=()=>{toggleMute();settingsMenu(back)}
  $('setGraphics').onchange=()=>{graphics=saveGraphics(store,$('setGraphics').value);applyGraphics()}
  $('setReset').onclick=()=>{save(defaultControls());settingsMenu(back)}
+ if($('setPrivacy'))$('setPrivacy').onclick=()=>nativeAds.showPrivacyOptions()
  $('setBack').onclick=back
 }
 function toggleMute(){mute=!mute;store.setItem('bh.mute',mute?'1':'0');sound()}
@@ -528,6 +575,8 @@ function size(){
 function frame(now){
  const delta=Math.min(.1,Math.max(0,(now-previous)/1000))
  previous=now
+ // A full-screen ad is open: freeze simulation and rendering until it closes.
+ if(adHold){requestAnimationFrame(frame);return}
  vfx?.update(delta)
  if(mode==='home'||mode==='play'||firstFrame){
   elapsed+=delta
