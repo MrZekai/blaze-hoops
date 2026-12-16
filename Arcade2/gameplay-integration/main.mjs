@@ -93,7 +93,7 @@ let log,vfx
 const vfxTest=location.hash.includes('vfxtest'),dunkAt={}
 // Burst at the rim the given player attacks; cosmetic only.
 function resetVfx(){vfx?.stop();for(const k in dunkAt)delete dunkAt[k]}
-function rimBurst(i,fire){const a=game.players[i];if(vfx&&a)vfx.trigger(fire?'fire':'normal',a.dir*COURT.hoopX,RIM_Y,0)}
+function rimBurst(i,fire,hold){const a=game.players[i];if(vfx&&a)vfx.trigger(fire?'fire':'normal',a.dir*COURT.hoopX,RIM_Y,0,hold)}
 function press(id,dir){const ok=game.press(id,dir);log?.press(id,ok,dir)}
 addEventListener('error',e=>log?.error(e.message+' @'+e.lineno+':'+e.colno))
 addEventListener('unhandledrejection',e=>log?.error(e.reason?.message??e.reason))
@@ -384,7 +384,8 @@ function controls(){
   }
  })
  // QA only (#vfxtest): F = On Fire burst, G = normal burst at the rim. No UI.
- if(vfxTest)addEventListener('keydown',e=>{if(mode==='play'&&!e.repeat&&(e.code==='KeyF'||e.code==='KeyG'))rimBurst(0,e.code==='KeyF')})
+ // H / J: the same bursts, frozen at 35% of life until pressed again (for screenshots).
+ if(vfxTest)addEventListener('keydown',e=>{if(mode!=='play'||e.repeat)return;if(e.code==='KeyF'||e.code==='KeyG')rimBurst(0,e.code==='KeyF');else if(e.code==='KeyH'||e.code==='KeyJ'){if(vfx?.sim.hold!=null)vfx.release();else rimBurst(0,e.code==='KeyH',.35)}})
  addEventListener('keyup',e=>{
   if(keys.delete(e.code)&&mode==='play'&&e.code==='Space')press('release')
  })
