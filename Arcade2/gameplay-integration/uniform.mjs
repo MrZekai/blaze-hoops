@@ -70,6 +70,32 @@ function fabric(tex,number,name,base,edge,type,txt){
  for(let x=0;x<w;x+=7){g.fillStyle='rgba(255,250,242,.5)';g.fillRect(x,h-9,3,1)}
  tex.needsUpdate=true
 }
+// V5.9 perf. The garments are still rebuilt from the bones every frame, but with the same floating point
+// operations in the same order as before (so the buffers are bit-identical): scratch vectors instead of
+// clones, the pose-independent trigonometry cached per vertex, and an allocation-free copy of
+// BufferGeometry.computeVertexNormals() (same triangle order, same float32 accumulation).
+const bigAxis=V(1,0,0)
+function refreshNormals(g){
+ const p=g.attributes.position.array,index=g.index.array
+ let na=g.attributes.normal
+ if(!na){na=new T.BufferAttribute(new Float32Array(p.length),3);g.setAttribute('normal',na)}
+ const n=na.array
+ n.fill(0)
+ for(let t=0;t<index.length;t+=3){
+  const a=index[t]*3,b=index[t+1]*3,c=index[t+2]*3
+  const cbx=p[c]-p[b],cby=p[c+1]-p[b+1],cbz=p[c+2]-p[b+2],abx=p[a]-p[b],aby=p[a+1]-p[b+1],abz=p[a+2]-p[b+2]
+  const x=cby*abz-cbz*aby,y=cbz*abx-cbx*abz,z=cbx*aby-cby*abx
+  const ax=n[a],ay=n[a+1],az=n[a+2],bx=n[b],by=n[b+1],bz=n[b+2],cx=n[c],cy=n[c+1],cz=n[c+2]
+  n[a]=ax+x;n[a+1]=ay+y;n[a+2]=az+z
+  n[b]=bx+x;n[b+1]=by+y;n[b+2]=bz+z
+  n[c]=cx+x;n[c+1]=cy+y;n[c+2]=cz+z
+ }
+ for(let i=0;i<n.length;i+=3){
+  const x=n[i],y=n[i+1],z=n[i+2],k=1/(Math.sqrt(x*x+y*y+z*z)||1)
+  n[i]=x*k;n[i+1]=y*k;n[i+2]=z*k
+ }
+ na.needsUpdate=true
+}
 // Front and back sewn together from the belt to each armpit and over
 // each shoulder. The armholes track independent clavicle rotations.
 function jersey(root,mat,b,mobile){
@@ -88,39 +114,66 @@ function jersey(root,mat,b,mobile){
  g.setIndex(idx);g.setAttribute('position',xyz);g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  const shirt=mesh(root,g,mat);shirt.frustumCulled=false;shirt.castShadow=shirt.receiveShadow=true
  const world=V(0,1,0),ease=x=>sat(x)**2*(3-2*sat(x))
- return (hip,neck,hips)=>{
-  const up=neck.clone().sub(hip).normalize(),spine=pos(b.clavicle_l).sub(pos(b.clavicle_r)).normalize()
-  const front=V().crossVectors(spine,up).normalize(),side=V().crossVectors(up,front)
-  const belt=V().crossVectors(hips,world).normalize()
-  const arm=[pos(b.upperarm_r).sub(neck),pos(b.upperarm_l).sub(neck)]
-  const vert=V()
+ // Pose-independent part of every vertex, evaluated once with the original expressions.
+ const nv=2*(rows+1)*(cols+1)
+ const X=new Float64Array(nv),D=new Float64Array(nv),Y0=new Float64Array(nv),U=new Float64Array(nv),STRAP=new Float64Array(nv),C=new Float64Array(nv),C1=new Float64Array(nv),C2=new Float64Array(nv),K1=new Float64Array(nv),SIDE=new Uint8Array(nv)
+ {
   let k=0
   for(const s of [1,-1])for(let j=0;j<=rows;j++){
    const t=j/rows,u=ease((t-.53)/.47),w=ease(t/.45)
-   const zAxis=belt.clone().lerp(front,w).normalize(),xAxis=hips.clone().lerp(side,w).normalize()
-   const p=hip.clone().lerp(neck,.043+.972*t)
    for(let i=0;i<=cols;i++){
-    const r=2*i/cols-1,v=Math.abs(r),a=r*PI*.5,z=Math.cos(a),q=arm[+(r>0)]
+    const r=2*i/cols-1,v=Math.abs(r),a=r*PI*.5,z=Math.cos(a)
     const fold=(.007*Math.sin(a*9+4*t)+.0035*Math.sin(18*a-6*t)+.003*Math.cos(23*a+8*t))*(.25+.75*(1-w))
     const ribs=(.17+.022*Math.sin(PI*sat(t/.26))+.05*ease((t-.22)/.39)+fold)
     const depth=.136+.017*Math.sin(PI*sat(t/.28))+.023*ease(t/.45)+fold
-    let x=Math.sin(a)*ribs,y=0,d=z*depth*s+.014*w
+    let x=Math.sin(a)*ribs,d=z*depth*s+.014*w
+    SIDE[k]=+(r>0);U[k]=u
     if(t>.53){
      const f=(t-.53)/.47,strap=ease((v-.12)/.52),arc=1-ease((f-.52)/.48)
      const opening=Math.sqrt(Math.max(0,1-(v/.55)**2))
      const topX=r*(.18-.015*v)
-     const rise=(q.dot(up)+.108)*.91*strap,forward=(q.dot(front)-.009)*.79*strap
      x+=(topX-x)*u
-     y=(.014-.011*v-(s>0?.108:.062)*opening**1.65+rise)*u
-     d=d*(1-u)+(.01+forward+s*(s>0?.145:.12)*opening)*u
-     d+=s*(.061+.029*v)*Math.sin(f*PI)*ease((v-.1)/.9)
-     d+=s*(.026*arc+.012)*Math.sin(f*PI)*strap
-    }
-    vert.copy(p).addScaledVector(xAxis,x).addScaledVector(zAxis,d).addScaledVector(up,y)
-    xyz.setXYZ(k++,vert.x,vert.y,vert.z)
+     K1[k]=.014-.011*v-(s>0?.108:.062)*opening**1.65
+     D[k]=d*(1-u)
+     C[k]=s*(s>0?.145:.12)*opening
+     C1[k]=s*(.061+.029*v)*Math.sin(f*PI)*ease((v-.1)/.9)
+     C2[k]=s*(.026*arc+.012)*Math.sin(f*PI)*strap
+     STRAP[k]=strap
+    }else{D[k]=d;STRAP[k]=-1}
+    X[k]=x;k++
    }
   }
-  xyz.needsUpdate=true;g.computeVertexNormals()
+ }
+ const xyzArr=xyz.array
+ const up=V(),spine=V(),front=V(),side=V(),belt=V(),tmp=V(),arm0=V(),arm1=V(),zAxis=V(),xAxis=V(),p=V(),vert=V()
+ const RQ=[0,0],FQ=[0,0],armV=[arm0,arm1]
+ return (hip,neck,hips)=>{
+  up.copy(neck).sub(hip).normalize();b.clavicle_l.getWorldPosition(spine);b.clavicle_r.getWorldPosition(tmp);spine.sub(tmp).normalize()
+  front.crossVectors(spine,up).normalize();side.crossVectors(up,front)
+  belt.crossVectors(hips,world).normalize()
+  b.upperarm_r.getWorldPosition(arm0).sub(neck);b.upperarm_l.getWorldPosition(arm1).sub(neck)
+  for(let q=0;q<2;q++){RQ[q]=(armV[q].dot(up)+.108)*.91;FQ[q]=(armV[q].dot(front)-.009)*.79}
+  let k=0
+  for(let sn=0;sn<2;sn++)for(let j=0;j<=rows;j++){
+   const t=j/rows,w=ease(t/.45)
+   zAxis.copy(belt).lerp(front,w).normalize();xAxis.copy(hips).lerp(side,w).normalize()
+   p.copy(hip).lerp(neck,.043+.972*t)
+   for(let i=0;i<=cols;i++){
+    let y=0,d=D[k]
+    const strap=STRAP[k]
+    if(strap>=0){
+     const q=SIDE[k],u=U[k]
+     const rise=RQ[q]*strap,forward=FQ[q]*strap
+     y=(K1[k]+rise)*u
+     d=d+(.01+forward+C[k])*u
+     d+=C1[k]
+     d+=C2[k]
+    }
+    vert.copy(p).addScaledVector(xAxis,X[k]).addScaledVector(zAxis,d).addScaledVector(up,y)
+    xyzArr[3*k]=vert.x;xyzArr[3*k+1]=vert.y;xyzArr[3*k+2]=vert.z;k++
+   }
+  }
+  xyz.needsUpdate=true;refreshNormals(g)
  }
 }
 // Both halves terminate on one common saddle seam. Across the groin the
@@ -139,33 +192,52 @@ function uniformShorts(root,map){
   }
  }
  g.setAttribute('position',xyz);g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx)
- const shorts=mesh(root,g,std('white',{map,roughness:.82,side:T.DoubleSide}))
+ const shorts=mesh(root,g,std('white',{map,side:T.DoubleSide,roughness:.82}))
  shorts.frustumCulled=false;shorts.castShadow=shorts.receiveShadow=true
+ // Pose-independent factors per column / per column and row, evaluated once with the original expressions.
+ const cols=count+1,COS=new Float64Array(cols),SPREAD=new Float64Array(cols),TZ=new Float64Array(cols),TY=new Float64Array(cols),ZM=new Float64Array(cols),ZL=new Float64Array(cols),LY=new Float64Array(cols)
+ const TT=new Float64Array(rows+1),FU=new Float64Array(cols*(rows+1)),ZF=new Float64Array(cols*(rows+1))
+ for(let k=0;k<=rows;k++)TT[k]=k/rows
+ for(let j=0;j<=count;j++){
+  const a=TAU*(j/count-.5),x=Math.cos(a),z=Math.sin(a)
+  const w=Math.min(1,Math.abs(a)/(PI*.5)),outer=x>0
+  COS[j]=x;SPREAD[j]=outer?Math.cos(w*PI*.5):0
+  TZ[j]=z*.142-.001;TY[j]=.065-.205*Math.max(0,-x)**.78;ZM[j]=z*.133;ZL[j]=z*.12;LY[j]=.013*Math.max(0,x)**10
+  for(let k=0;k<=rows;k++){
+   const t=k/rows,f=t*t*(3-2*t),pleat=(.004*Math.sin(a*9+t*2)+.0023*Math.cos(a*17-t*2))*(1-f)
+   const fullness=(.016*Math.sin(t*PI)+1.15*pleat)*(outer?1:.42)
+   FU[j*(rows+1)+k]=fullness;ZF[j*(rows+1)+k]=z*fullness
+  }
+ }
+ const arr=xyz.array
+ const axis=V(),front=V(),side=V(),beltFront=V(),p=V(),tmp=V(),opening=V(),top=V(),centre=V(),low=V(),baseC=V(),UP=V(0,1,0)
  return (hip,lateral,i,thigh,knee)=>{
-  const s=i?1:-1,axis=thigh.clone().sub(knee).normalize()
-  const front=V().crossVectors(lateral,axis).normalize(),side=V().crossVectors(axis,front)
-  const beltFront=V().crossVectors(lateral,V(0,1,0)).normalize()
-  const p=V(),tmp=V(),opening=thigh.clone().lerp(knee,.655).addScaledVector(front,.017)
+  const s=i?1:-1
+  axis.copy(thigh).sub(knee).normalize()
+  front.crossVectors(lateral,axis).normalize();side.crossVectors(axis,front)
+  beltFront.crossVectors(lateral,UP).normalize()
+  opening.copy(thigh).lerp(knee,.655).addScaledVector(front,.017)
+  baseC.copy(thigh).lerp(knee,.29).addScaledVector(front,.023)
+  const base=i*(rows+1)*cols
   for(let j=0;j<=count;j++){
-   const a=TAU*(j/count-.5),x=Math.cos(a),z=Math.sin(a)
-   const w=Math.min(1,Math.abs(a)/(PI*.5)),outer=x>0
-   const spread=outer?Math.cos(w*PI*.5):0
-   const top=hip.clone().addScaledVector(lateral,s*spread*.179)
-   top.addScaledVector(beltFront,z*.142-.001)
-   top.y+=.065-.205*Math.max(0,-x)**.78
-   const centre=thigh.clone().lerp(knee,.29).addScaledVector(front,.023)
-   const middle=centre.addScaledVector(side,s*x*.117).addScaledVector(front,z*.133)
-   const low=opening.clone().addScaledVector(side,x*s*.113).addScaledVector(front,z*.12)
-   low.y+=.013*Math.max(0,x)**10
+   const x=COS[j],z=ZM[j]
+   top.copy(hip).addScaledVector(lateral,s*SPREAD[j]*.179)
+   top.addScaledVector(beltFront,TZ[j])
+   top.y+=TY[j]
+   centre.copy(baseC)
+   centre.addScaledVector(side,s*x*.117).addScaledVector(front,z)
+   low.copy(opening).addScaledVector(side,x*s*.113).addScaledVector(front,ZL[j])
+   low.y+=LY[j]
+   const sx=s*x
    for(let k=0;k<=rows;k++){
-    const t=k/rows,f=t*t*(3-2*t),pleat=(.004*Math.sin(a*9+t*2)+.0023*Math.cos(a*17-t*2))*(1-f)
-    p.copy(low).lerp(middle,t).lerp(tmp.copy(middle).lerp(top,t),t)
-    const fullness=(.016*Math.sin(t*PI)+1.15*pleat)*(outer?1:.42)
-    p.addScaledVector(side,s*x*fullness).addScaledVector(front,z*fullness)
-    xyz.setXYZ(i*(rows+1)*(count+1)+k*(count+1)+j,p.x,p.y,p.z)
+    const t=TT[k],fk=j*(rows+1)+k
+    p.copy(low).lerp(centre,t).lerp(tmp.copy(centre).lerp(top,t),t)
+    p.addScaledVector(side,sx*FU[fk]).addScaledVector(front,ZF[fk])
+    const o=3*(base+k*cols+j)
+    arr[o]=p.x;arr[o+1]=p.y;arr[o+2]=p.z
    }
   }
-  if(i){xyz.needsUpdate=true;g.computeVertexNormals()}
+  if(i){xyz.needsUpdate=true;refreshNormals(g)}
  }
 }
 function wrap(root,rows,mat){
@@ -177,18 +249,29 @@ function wrap(root,rows,mat){
  g.setIndex(idx);g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('position',xyz)
  const o=mesh(root,g,mat)
  o.frustumCulled=false;o.castShadow=o.receiveShadow=true
- const fit=(a,b,axis=V(1,0,0))=>{
-  const up=b.clone().sub(a).normalize(),front=V().crossVectors(axis,up).normalize(),side=V().crossVectors(up,front)
+ // Pose-independent ring offsets: side coefficient (x*rx*f) and front coefficient (z*rz*f).
+ const SX=new Float64Array((n+1)*rows.length),SZ=new Float64Array((n+1)*rows.length)
+ for(let j=0;j<rows.length;j++){
+  const [t,rx,rz]=rows[j]
+  for(let i=0;i<=n;i++){
+   const r=TAU*(i/n-.5),x=-Math.sin(r),z=-Math.cos(r)
+   const f=1+(.019*Math.cos(11*r+j*.42)+.012*Math.sin(16*r-j*.47)+.019*Math.sin(7*r+j*.64))
+   SX[j*(n+1)+i]=x*rx*f;SZ[j*(n+1)+i]=z*rz*f
+  }
+ }
+ const arr=xyz.array,up=V(),front=V(),side=V(),c=V(),v=V()
+ const fit=(a,b,axis=bigAxis)=>{
+  up.copy(b).sub(a).normalize();front.crossVectors(axis,up).normalize();side.crossVectors(up,front)
   for(let j=0;j<rows.length;j++){
-   const [t,rx,rz]=rows[j],c=a.clone().lerp(b,t),v=V()
+   const t=rows[j][0]
+   c.copy(a).lerp(b,t)
    for(let i=0;i<=n;i++){
-    const r=TAU*(i/n-.5),x=-Math.sin(r),z=-Math.cos(r)
-    const f=1+(.019*Math.cos(11*r+j*.42)+.012*Math.sin(16*r-j*.47)+.019*Math.sin(7*r+j*.64))
-    v.copy(c).addScaledVector(side,x*rx*f).addScaledVector(front,z*rz*f)
-    xyz.setXYZ(j*(n+1)+i,v.x,v.y,v.z)
+    v.copy(c).addScaledVector(side,SX[j*(n+1)+i]).addScaledVector(front,SZ[j*(n+1)+i])
+    const o=3*(j*(n+1)+i)
+    arr[o]=v.x;arr[o+1]=v.y;arr[o+2]=v.z
    }
   }
-  xyz.needsUpdate=true;g.computeVertexNormals()
+  xyz.needsUpdate=true;refreshNormals(g)
  }
  fit.mesh=o
  return fit
@@ -473,22 +556,26 @@ export function tailor(root,b,body,home,maps,mobile){
   wrist.mesh.visible=false;armband.mesh.visible=false;sleeve.mesh.visible=upperSleeve.mesh.visible=true
   chain.visible=has('Chain');towel.mesh.visible=has('Towel')
  }
+ // Scratch vectors: dress() runs for both players on every drawn frame and used to allocate ~500 Vector3 each.
+ const scAxis=V(),scA=V(),scHips=V(),scW1=V(),scW2=V(),scThigh=V(),scKnee=V(),scFoot=V(),scSock=V(),OFF_A=V(0,-.012,0),OFF_B=V(0,.055,0)
+ const legBones=[[b.thigh_r,b.calf_r,b.foot_r],[b.thigh_l,b.calf_l,b.foot_l]]
  function dress(hip,neck,up,turn){
-  const axis=pos(b.clavicle_l).sub(pos(b.clavicle_r)).normalize()
-  const hips=pos(b.thigh_l).sub(pos(b.thigh_r)).normalize()
+  b.clavicle_l.getWorldPosition(scAxis);b.clavicle_r.getWorldPosition(scA);const axis=scAxis.sub(scA).normalize()
+  b.thigh_l.getWorldPosition(scHips);b.thigh_r.getWorldPosition(scA);const hips=scHips.sub(scA).normalize()
   top(hip,neck,hips)
-  waist(hip.clone().add(V(0,-.012,0)),hip.clone().add(V(0,.055,0)),hips)
+  waist(scW1.copy(hip).add(OFF_A),scW2.copy(hip).add(OFF_B),hips)
   if(chain.visible){chain.position.copy(neck);chain.rotation.set(.15,Math.atan2(-axis.z,axis.x),-.1*axis.y)}
   if(towel.mesh.visible)towel(hip.clone().add(V(.27,-.245,-.058-.084*up)),hip.clone().add(V(.203,.051,0)))
   if(wrist.mesh.visible)wrist(pos(b.hand_r).lerp(pos(b.lowerarm_r),.07),pos(b.hand_r).lerp(pos(b.lowerarm_r),.29))
   if(armband.mesh.visible)armband(pos(b.lowerarm_l).lerp(pos(b.upperarm_l),.35),pos(b.lowerarm_l).lerp(pos(b.upperarm_l),.55))
   sleeve.mesh.visible=upperSleeve.mesh.visible=false
-  for(const [i,s] of [-1,1].entries()){
-   const k=s===1?'_l':'_r',thigh=pos(b['thigh'+k]),knee=pos(b['calf'+k]),foot=pos(b['foot'+k])
-   legs(hip,hips,i,thigh,knee)
+  for(let i=0;i<2;i++){
+   const s=i?1:-1,[bt,bk,bf]=legBones[i]
+   bt.getWorldPosition(scThigh);bk.getWorldPosition(scKnee);bf.getWorldPosition(scFoot)
+   legs(hip,hips,i,scThigh,scKnee)
    tights[i].mesh.visible=false
-   sock[i](foot,foot.clone().lerp(knee,.502),hips)
-   shoes[i].fit(foot,s,Math.min(up,Math.max(0,foot.y-.09)*5),turn[i])
+   sock[i](scFoot,scSock.copy(scFoot).lerp(scKnee,.502),hips)
+   shoes[i].fit(scFoot,s,Math.min(up,Math.max(0,scFoot.y-.09)*5),turn[i])
   }
  }
  equip()
