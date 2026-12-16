@@ -6,7 +6,7 @@ import {DT,G,BALL_RADIUS,RIM_RADIUS,COURT,basket,shotPoints,frame,clamp,mix} fro
 import {V3} from '../gameplay-systems/v3-config.mjs'
 import {V4,rivalOf} from '../gameplay-systems/v4-config.mjs'
 import {CourtBrain,canCpuShoot,guardTarget,profilePolicy} from './tactics.mjs'
-import {MOVES} from './moves53.mjs'
+import {MOVES,BLOCK55} from './moves53.mjs'
 
 const sat=x=>clamp(x,0,1), length=Math.hypot
 const gap=(a,b)=>length(a.x-b.x,a.z-b.z)
@@ -320,11 +320,44 @@ export class Duel{
   if(broken){d.slow=Math.max(d.slow,M.stumbleS);this.emit({type:'AnkleBreaker',by:a.id,on:d.id,move})}
   return true
  }
+ // V5.5 block lunge. Same rule for both players: when a block starts with the ball handler inside range, the blocker
+ // faces the ball and is carried toward where the ball will be at the peak of the jump (never through the shooter).
+ lungeStart(a){
+  const o=this.owner,K=BLOCK55
+  if(!o||o===a||gap(a,o)>K.lungeRangeM)return
+  const b=this.ball.p,T=V4.locks.block*.5+V4.block.loadS*.5
+  let px,pz
+  if(this.shot&&!this.shot.loose){px=b[0]+this.ball.v[0]*T;pz=b[2]+this.ball.v[2]*T}
+  else if(o.act?.end){const f=sat((o.act.t+T)/.5);px=b[0]+(o.act.end[0]-o.x)*f;pz=b[2]+(o.act.end[1]-o.z)*f}
+  else{px=b[0]+o.vx*T;pz=b[2]+o.vz*T}
+  if(length(b[0]-a.x,b[2]-a.z)>.06){const [fx,fz]=vec(b[0]-a.x,b[2]-a.z);a.fx=fx;a.fz=fz}
+  const dist=length(px-a.x,pz-a.z)
+  if(dist<.01)return
+  const [ux,uz]=vec(px-a.x,pz-a.z)
+  a.act.lunge={ux,uz,total:Math.min(K.lungeMaxM,dist),done:0,moved:0}
+  this.emit({type:'BlockLunge',player:a.id,distance:+a.act.lunge.total.toFixed(3)})
+ }
+ lungeStep(a,act){
+  const L=act.lunge,K=BLOCK55,s=ease((act.t-V4.block.loadS)/K.lungeWindowS)
+  const inc=L.total*(s-L.done);L.done=s
+  if(inc<=0)return
+  const o=this.owner;let x=a.x+L.ux*inc,z=a.z+L.uz*inc
+  if(o&&o!==a){
+   const before=gap(a,o),after=length(x-o.x,z-o.z)
+   // Never pass through the shooter's body: stop at the contact distance (or do not move closer at all if already inside it).
+   if(after<K.capsuleM&&after<before){
+    if(before<=K.capsuleM){x=a.x;z=a.z}
+    else{const [nx,nz]=vec(x-o.x,z-o.z);x=o.x+nx*K.capsuleM;z=o.z+nz*K.capsuleM}
+   }
+  }
+  const px=a.x,pz=a.z;a.x=x;a.z=z;this.bound(a)
+  L.moved+=length(a.x-px,a.z-pz)
+ }
  defend(a,kind){
   if(a.act||a.cool>0)return false
   const L=V4.locks
   begin(a,kind)
-  if(kind==='block')this.emit({type:'BlockTry',player:a.id})
+  if(kind==='block'){this.emit({type:'BlockTry',player:a.id});this.lungeStart(a)}
   a.cool=kind==='steal'?L.stealCool:kind==='board'?L.boardCool:0
   if(kind==='steal'){
    a.lastSwipe=this.time
@@ -334,8 +367,8 @@ export class Duel{
   }
   return true
  }
- shotContext(a,d=this.players[1-a.i]){
-  const p=pressure(a,d),dist=hoopDistance(a),half=greenHalf(dist,p.value)
+ shotContext(a,d=this.players[1-a.i],over=null){
+  const p=over??pressure(a,d),dist=hoopDistance(a),half=greenHalf(dist,p.value)
   return {player:a.id,state:p.state,pressure:p.value,distance:dist,greenWidth:half*2,greenStart:meter-half,greenEnd:meter+half,contestJump:p.contestJump}
  }
  publishContext(a,force=false){
@@ -406,6 +439,8 @@ export class Duel{
    }else if(this.buffer?.button==='shot')this.buffer.release=true
    return true
   }
+  // V5.5: a block press inside the first 0.12 s of the same player's block is ignored (not buffered): mashing must not queue a second jump.
+  if(a.act?.kind==='block'&&a.act.t<BLOCK55.repressIgnoreS&&button!=='cross'&&(this.shot?!this.shot.loose&&this.shot.a!==a:a!==this.owner))return false
   // V4: a command pressed during a lock, cooldown or dead ball is held for 150 ms
   // and applied on the first eligible fixed step, instead of being dropped.
   if(this.dead>0||!this.attempt(a,button,dir)){this.buffer={button,dir,at:this.time,release:false};return false}
@@ -448,6 +483,7 @@ export class Duel{
    if(a.slow>0)speed*=L.stealMissSpeed
    if(kind==='steal'){const S=V4.steal;if(t>=S.windupS&&t<S.windupS+S.activeS)act.swipe=vec(this.ball.p[0]-a.x,this.ball.p[2]-a.z);move(a,act.swipe[0],act.swipe[1],t<S.windupS?1.6:t<S.windupS+S.activeS?3.2:.26,DT)}
    else move(a,cx,cz,speed,DT)
+   if(kind==='block'&&act.lunge&&t>V4.block.loadS)this.lungeStep(a,act)
    a.walk+=length(a.vx,a.vz)*DT/2.63
    if(Math.floor(old*2)!==Math.floor(a.walk*2))this.emit({type:'Step',speed:length(a.vx,a.vz)})
    const F=V4.facing,sp=length(a.vx,a.vz)
@@ -481,17 +517,27 @@ export class Duel{
  }
  release(a,d,blocked=false){
   const act=a.act,kind=act.kind,h=this.court.h[a.i]
-  const p=this.ball.p.slice(),pr=pressure(a,d),dist=hoopDistance(a)
+  const p=this.ball.p.slice(),dist=hoopDistance(a)
+  let pr=pressure(a,d)
+  // V5.5 contest: a hand near the ball at the release instant that is not a clean block still costs the shooter.
+  const contest=!blocked&&this.contested(a,d,kind,act,p)
+  if(contest&&kind==='shot')pr={...pr,value:1,state:'contested',contestJump:true}
+  let missChance=0,missed=false
+  if(contest&&kind==='lay')missChance=BLOCK55.missLay
+  else if(contest&&kind==='dunk')missChance=BLOCK55.missDunk
+  if(missChance>0)missed=this.rand()<missChance
+  const missSign=missed?(this.rand()<.5?-1:1):0
   let velocity,feedback,err=act.auto-meter,ctx=null
   const noise=()=>this.rand()+this.rand()-1
   if(kind==='dunk'){
    const c=frame(h).center
-   velocity=[(c[0]-p[0])*9,-3.3,(c[2]-p[2])*9]
+   const [mx,mz]=vec(c[0]-p[0],c[2]-p[2])
+   velocity=[(c[0]-p[0]-mz*missSign*BLOCK55.missOffsetM)*9,-3.3,(c[2]-p[2]+mx*missSign*BLOCK55.missOffsetM)*9]
    feedback=act.style==='reverse'?'REVERSE':act.style==='side'?(act.hand>0?'LEFT HAND':'RIGHT HAND'):act.twoHands?'TWO HANDS':'POWER FINISH'
   }else{
    const lay=kind==='lay',tight=lay?.05:.034+Math.max(0,dist-4)*.008,S=V4.shot
    const spread=tight+pr.value*S.pressureSpread+(pr.contestJump?S.contestJumpSpread:0)+Math.max(0,dist-7.7)*.066
-   ctx=lay?null:this.shotContext(a,d)
+   ctx=lay?null:this.shotContext(a,d,pr)
    const half=ctx?(ctx.greenWidth/2):0,green=!lay&&Math.abs(err)<=half+1e-9
    // Every release inside the green is the same accuracy class; both edges are symmetric.
    const off=green?0:Math.sign(err)*(Math.abs(err)-half)
@@ -503,11 +549,12 @@ export class Duel{
     // High-enough ballistic arc to enter the rim sensor from above; both players share it.
     const c=frame(h).center,[ux,uz]=vec(c[0]-p[0],c[2]-p[2]);
     const apex=Math.max(c[1],p[1])+.48,vy=Math.sqrt(2*G*(apex-p[1])),flight=vy/G+Math.sqrt(2*(apex-c[1])/G);
-    velocity=[(c[0]-p[0]+longitudinal*ux-lateral*uz)/flight,vy,(c[2]-p[2]+longitudinal*uz+lateral*ux)/flight]
+    velocity=[(c[0]-p[0]+longitudinal*ux-lateral*uz-uz*missSign*BLOCK55.missOffsetM)/flight,vy,(c[2]-p[2]+longitudinal*uz+lateral*ux+ux*missSign*BLOCK55.missOffsetM)/flight]
    }else velocity=releaseVelocity(p,h,52,longitudinal,lateral)
    feedback=lay?'LAYUP':green?'PERFECT':err<0?'EARLY':'LATE'
   }
   if(blocked){velocity=[-a.fx*2.4,-2.91,-a.fz*2.4];feedback='BLOCKED'}
+  if(contest)this.emit({type:'Contest',player:d.id,shooter:a.id,kind,missed})
   const shotId=++this.nextId
   const shotDist=length(a.dir*8-act.from[0],act.from[1]),basePoints=shotPoints([act.from[0],0,act.from[1]],h)-1
   if(this.trace?.player===a.id)this.trace.move=basePoints===2?'Shooter':kind==='dunk'||kind==='lay'||shotDist<=3.1||this.trace.start-this.trace.min>=1.8?'Drive':'Other'
@@ -516,6 +563,13 @@ export class Duel{
   this.emit({type:'Release',player:a.id,kind,style:act.style,requested:act.requested,feedback,quality:pr.value,contested:pr.state==='contested',contestJump:pr.contestJump,green:ctx?ctx.greenWidth:null,timingErrorMs:Math.round(err*1000)||0,shotId,position:p,distance:shotDist,basePoints,backcourt:act.from[0]*a.dir<=0,shotClockMs:this.state.shotClockMs,remainingMs:this.state.phase==='regulation'?this.state.remainingMs:null})
   if(blocked)this.impact(d,a,p)
   act.released=true;act.apex=act.t;act.blocked=blocked;act.releasePos=p.slice()
+ }
+ // The defender's block hand is within contestM of the ball at release (and no clean block). Power dunks from inside 1 m are immune.
+ contested(a,d,kind,act,p){
+  if(d.act?.kind!=='block'||d.act.t<V4.block.loadS)return false
+  if(kind==='dunk'&&act.style==='power'&&length(a.dir*8-act.from[0],act.from[1])<=1.0)return false
+  const h=this.reach(d)
+  return length(h[0]-p[0],h[1]-p[1],h[2]-p[2])<BLOCK55.contestM
  }
  impact(d,a,p){
   d.impact={at:this.time,p:p.slice()};a.impact={at:this.time,blocked:true}

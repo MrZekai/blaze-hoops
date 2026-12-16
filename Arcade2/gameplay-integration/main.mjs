@@ -126,6 +126,7 @@ function event(e){
   case 'PumpFake':if(mine)message('PUMP FAKE',.5);break
   case 'StealWindup':if(e.target==='you')message('Reach!  Cross or shield the ball',.45);break
   case 'BlockImpact':message(mine?'REJECTED!':'BLOCKED!',.95);break
+  case 'Contest':if(mine)message('CONTESTED',.6);break
   case 'BoxOut':if(mine)message('Boxed out',.5);break
   case 'Release':if(mine)message(e.feedback+(e.contested?'  /  CONTESTED':''),.66);break
   case 'scoreChanged':if(game.time-(dunkAt[e.player]??-9)<3){const i=game.state.players.indexOf(e.player);rimBurst(i,!!e.blaze||!!game.state.onFire[i])}delete dunkAt[e.player];message((mine?'YOU':'CPU')+'  +'+e.points+(e.blaze?'   ON FIRE':''),1.22);break

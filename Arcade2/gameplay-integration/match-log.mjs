@@ -1,6 +1,6 @@
 // Test APK only. No identifiers, network or per-frame storage writes.
 const key='blaze.v52.lastTest'
-const tracked=new Set(['Boundary','WallBounce','StealWindup','Steal','BlockTry','BlockImpact','Dunk','Release','Miss','scoreChanged','Rebound','possessionChanged','shotClockExpired','matchEnded','BufferedInput','BufferExpired','Out','DribbleMove','AnkleBreaker'])
+const tracked=new Set(['Boundary','WallBounce','StealWindup','Steal','BlockTry','Contest','BlockImpact','Dunk','Release','Miss','scoreChanged','Rebound','possessionChanged','shotClockExpired','matchEnded','BufferedInput','BufferExpired','Out','DribbleMove','AnkleBreaker'])
 const n=x=>Number(x).toFixed(2)
 export function matchLog(store,g,spec){
  const rows=[],errors=[],counts={}
@@ -14,7 +14,7 @@ export function matchLog(store,g,spec){
   const who=e.player??e.by??e.to??'',id=who+' '+e.type
   counts[id]=(counts[id]||0)+1
   const [a,d]=g.players,p=g.ball.p
-  const detail=[e.style,e.move,e.feedback,e.button,e.reason,e.points,e.on?'on='+e.on:''].filter(Boolean).join(' ')
+  const detail=[e.style,e.move,e.feedback,e.button,e.reason,e.points,e.on?'on='+e.on:'',e.type==='Contest'?'shooter='+e.shooter+' '+e.kind+(e.missed?' missed':''):''].filter(Boolean).join(' ')
   row(id+' '+detail+' gap='+n(Math.hypot(a.x-d.x,a.z-d.z))+' ball='+p.map(n).join(','))
  }
  function report(){

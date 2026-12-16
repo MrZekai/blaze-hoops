@@ -13,7 +13,7 @@ export const V4=freeze({
  steal:{windupS:.28,activeS:.09,endS:.50,reach:.38,arm:.80,handLow:.25,shieldLateral:.35},
  rebound:{boardRadius:1.30,groundRadius:.78,predictMaxS:3,catchHeight:1.9},
  boxOut:{radius:.9,contact:1.15,push:1.4},
- block:{hitstopMs:80,reach:.19,minBallY:2.05,gatherFrom:.29,loadS:.06,arm:.52,under:.12,finishFrom:.2,finishMinY:1.8,finishReach:.20},
+ block:{hitstopMs:80,reach:.26,minBallY:2.05,gatherFrom:.29,loadS:.06,arm:.52,under:.12,finishFrom:.2,finishMinY:1.8,finishReach:.27},
  half:{checkX:2.0,defenderX:2.75,halfLine:0,minX:.32,clearX:1.25},
  // Per-difficulty CPU decision tuning on top of V3.tactics (release timing skill, spacing,
  // willingness to take a contested shot). Identical physics and rules for both sides.

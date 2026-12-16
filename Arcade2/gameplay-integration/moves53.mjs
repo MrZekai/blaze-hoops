@@ -18,3 +18,10 @@ export const MOVES={
  // Finish requests (Task C)
  powerDist:1.24
 }
+
+// V5.5 blocking (identical for both players). Lunge: carry toward the predicted ball at the jump peak. Contest: hand near the ball at release without a clean block.
+export const BLOCK55={
+ lungeRangeM:2.2,lungeMaxM:.55,lungeWindowS:.25,capsuleM:.65,
+ contestM:.55,missLay:.35,missDunk:.20,missOffsetM:.42,
+ repressIgnoreS:.12
+}
