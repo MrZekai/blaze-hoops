@@ -218,6 +218,16 @@ function shoe(root){
  geo.addGroup(start,idx.length-start,0)
  geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  geo.setIndex(idx);geo.computeVertexNormals()
+ // V5.9 perf: three.js issues one draw per geometry group. The 14 level groups cycle over only 3 materials,
+ // so regroup the very same triangles by material (3 draws instead of 14 per shoe). Normals above are
+ // computed first, so the vertex data is untouched; only the index order changes.
+ {
+  const bin=[[],[],[]]
+  for(const g of geo.groups)for(let i=g.start;i<g.start+g.count;i++)bin[g.materialIndex].push(idx[i])
+  const sorted=[];geo.clearGroups()
+  bin.forEach((list,id)=>{if(list.length){geo.addGroup(sorted.length,list.length,id);for(const v of list)sorted.push(v)}})
+  geo.setIndex(sorted)
+ }
  const upper=mesh(groupS,geo,[sole,leather,edge]);upper.castShadow=true
  const tongue=mesh(groupS,new T.SphereGeometry(1,16,10),sole,0,.032,.112)
  tongue.scale.set(.044,.022,.093);tongue.rotation.x=.495
