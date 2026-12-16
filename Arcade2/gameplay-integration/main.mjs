@@ -4,8 +4,9 @@ import {createCareer} from './career.mjs'
 import {athletes} from './athletes.mjs'
 import {broadcast} from './camera.mjs'
 import {matchLog,lastReport} from './match-log.mjs'
-import {COURT,RIM_Y} from '../g1r/world.mjs'
+import {COURT,RIM_Y,frame as rimFrame} from '../g1r/world.mjs'
 import {createRimBurst} from './vfx53.mjs'
+import {createHitStop,createRimSpring,extraAngle,glowAllowed} from './feel59.mjs'
 import {swipe,gestureMode,holdDue,holdAction,HOLD_MS} from './gestures.mjs'
 import {createTutorial,tutorialSeen,markTutorialSeen,idleBrain,TUTORIAL_TEXT} from './tutorial59.mjs'
 import {makeSound} from './audio.mjs'
@@ -139,10 +140,34 @@ function message(text,seconds=.89){
  $('toast').textContent=text;$('toast').hidden=false;until=game.time+seconds
 }
 let log,vfx
+// V5.9 dunk impact: hit-stop (time scale on the step loop), visual rim spring, edge glow. All cosmetic; physics never sees them.
+const hit=createHitStop(),spring=createRimSpring()
+let rig=null
+const reducedMotion=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
+// The attacked rim, its net and the flame burst share one group whose matrix rotates them about the rim hinge (visual only).
+function makeRimRig(goal){
+ const group=new T.Group();group.matrixAutoUpdate=false
+ goal.ring.parent.add(group);group.add(goal.ring,goal.clips,goal.strings)
+ const pivot=rimFrame(goal.h).pivot,m=new T.Matrix4(),r=new T.Matrix4(),n=new T.Matrix4();let on=false
+ return {group,goal,center:()=>rimFrame(goal.h).center,
+  // extra: radians of additional dip about the hinge (0 restores the physical rim).
+  set(extra){
+   if(extra<=0&&!on)return
+   on=extra>0
+   m.makeTranslation(pivot[0],pivot[1],pivot[2]).multiply(r.makeRotationZ(extra*goal.h.sign)).multiply(n.makeTranslation(-pivot[0],-pivot[1],-pivot[2]))
+   group.matrix.copy(m);group.matrixWorldNeedsUpdate=true
+  }}
+}
+function glow(){
+ if(!glowAllowed(graphics,reducedMotion()))return
+ const g=$('glow');g.classList.remove('on');void g.offsetWidth;g.classList.add('on')
+}
+function dunkImpact(){hit.trigger();spring.trigger();audio.play({type:'DunkImpact'});glow()}
 const vfxTest=location.hash.includes('vfxtest'),dunkAt={}
 // Burst at the rim the given player attacks; cosmetic only.
-function resetVfx(){vfx?.stop();for(const k in dunkAt)delete dunkAt[k]}
-function rimBurst(i,fire,hold){const a=game.players[i];if(vfx&&a)vfx.trigger(fire?'fire':'normal',a.dir*COURT.hoopX,RIM_Y,0,hold)}
+function resetVfx(){vfx?.stop();hit.clear();spring.stop();rig?.set(0);for(const k in dunkAt)delete dunkAt[k]}
+// V5.9: the burst is anchored at the live rim centre (not a fixed point above it) and lives in the rim group, so it follows the spring.
+function rimBurst(i,fire,hold){const a=game.players[i];if(!vfx||!a)return;const c=a.dir>0&&rig?rig.center():[a.dir*COURT.hoopX,RIM_Y,0];vfx.trigger(fire?'fire':'normal',c[0],c[1],c[2],hold,graphics==='performance')}
 function press(id,dir){const ok=game.press(id,dir);log?.press(id,ok,dir)}
 addEventListener('error',e=>log?.error(e.message+' @'+e.lineno+':'+e.colno))
 addEventListener('unhandledrejection',e=>log?.error(e.reason?.message??e.reason))
@@ -177,7 +202,7 @@ function event(e){
   case 'Contest':if(mine)message('CONTESTED',.6);break
   case 'BoxOut':if(mine)message('Boxed out',.5);break
   case 'Release':if(mine)message(e.feedback+(e.contested?'  /  CONTESTED':''),.66);break
-  case 'scoreChanged':if(game.time-(dunkAt[e.player]??-9)<3){const i=game.state.players.indexOf(e.player);rimBurst(i,!!e.blaze||!!game.state.onFire[i])}delete dunkAt[e.player];message((mine?'YOU':'CPU')+'  +'+e.points+(e.blaze?'   ON FIRE':''),1.22);break
+  case 'scoreChanged':if(game.time-(dunkAt[e.player]??-9)<3){const i=game.state.players.indexOf(e.player);rimBurst(i,!!e.blaze||!!game.state.onFire[i]);dunkImpact()}delete dunkAt[e.player];message((mine?'YOU':'CPU')+'  +'+e.points+(e.blaze?'   ON FIRE':''),1.22);break
   case 'shotClockExpired':message('Shot clock violation',1.2);break
   case 'clearRequired':if(mine)message('Clear beyond the arc',1.2);break
   case 'ballCleared':if(mine)message('Ball cleared',.65);break
@@ -737,12 +762,15 @@ function frame(now){
  previous=now
  // A full-screen ad is open: freeze simulation and rendering until it closes.
  if(adHold){requestAnimationFrame(frame);return}
- vfx?.update(delta)
+ // V5.9 hit-stop: sd is the simulation/visual time this frame feeds the loop (0.25x for ~0.16 s after a made dunk, else delta).
+ const sd=hit.scale(delta),fx=qa?.paused?qa.takeFx():sd
+ vfx?.update(fx)
+ if(rig&&(spring.active||rig.group.matrixWorldNeedsUpdate)){rig.set(extraAngle(spring.update(fx),rig.goal.h.angle))}
  if(mode==='home'||mode==='play'||firstFrame){
   elapsed+=delta
   const menu=mode==='home'
   if(mode==='play'||menu){
-   carry+=delta
+   carry+=menu?delta:sd
    if(qa?.paused)carry=0
    const cmd=input()
    // V4 block hit-stop: freeze the simulation for 80 ms of real time.
@@ -774,13 +802,15 @@ function frame(now){
 }
 // QA hook (only with #qa in the URL): deterministic frame-by-frame capture. No UI.
 function installQA(){
- const q={paused:false,presses:[]}
+ const q={paused:false,presses:[],fxq:0,takeFx(){const v=q.fxq;q.fxq=0;return v}}
  qa=q
  window.__qa={
   get game(){return game},
   get mode(){return mode},
   get screen(){return screen},
   get tutorial(){return tut},
+  get rig(){return rig},
+  get hitStop(){return hit},
   pause(on=true){q.paused=!!on;carry=0;return q.paused},
   // Advance exactly round(s*120) fixed simulation steps with empty human input (plus queued presses on the first step).
   step(seconds=1/120){
@@ -789,6 +819,7 @@ function installQA(){
     if(i===0)while(q.presses.length){const [b,d]=q.presses.shift();press(b,d)}
     game.step({x:0,z:0})
    }
+   q.fxq+=n/120
    return n
   },
   anim(){return 'classic'},
@@ -884,7 +915,8 @@ async function boot(){
  // Rebound landing marker: a flat HUD ring on the floor, not court art.
  marker=new T.Mesh(new T.RingGeometry(.26,.36,40),new T.MeshBasicMaterial({color:0xffb347,transparent:true,opacity:.85,depthWrite:false}))
  marker.rotation.x=-Math.PI/2;marker.visible=false;marker.renderOrder=5;moving.add(marker)
- vfx=createRimBurst(T,moving)
+ rig=makeRimRig(scene.goals[0])
+ vfx=createRimBurst(T,rig.group)
  camera=broadcast(scene);size();controls();selectDifficulty(level);sound()
  if(location.hash.includes('qa'))installQA()
  home();debugControls();frame(performance.now());$('loading').hidden=true;maybeIntro()

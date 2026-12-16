@@ -7,6 +7,11 @@ export const BURST=Object.freeze({
  normal:Object.freeze({count:48,embers:16,ring:0,life:.8,size:[.30,.55],vy:[2.5,4.5]}),
  fire:Object.freeze({count:96,embers:32,ring:20,life:1.3,size:[.45,.9],vy:[2.5,4.0]})
 })
+// V5.9: Graphics -> Performance uses about half the sprites (same look, fewer particles).
+export const BURST_LITE=Object.freeze({
+ normal:Object.freeze({count:24,embers:8,ring:0,life:.8,size:[.30,.55],vy:[2.5,4.5]}),
+ fire:Object.freeze({count:48,embers:16,ring:10,life:1.3,size:[.45,.9],vy:[2.5,4.0]})
+})
 const CAP=128,RING_LIFE=.3,RING_REACH=2.0,RIM_R=.23,TAU=6.2832
 const h=(i,k,seed)=>{const x=Math.sin(i*12.9898+k*78.233+seed*37.719)*43758.5453;return x-Math.floor(x)}
 const lerp=(a,b,t)=>a+(b-a)*t
@@ -27,8 +32,8 @@ export function createBurstSim(){
  const vel=new Float32Array(CAP*3),base=new Float32Array(CAP*3),life=new Float32Array(CAP),size0=new Float32Array(CAP),grav=new Float32Array(CAP)
  let seed=0
  const sim={positions,colors,sizes,capacity:CAP,active:false,n:0,flameCount:0,emberCount:0,ringCount:0,time:0,duration:0,hold:null,ox:0,oy:0,oz:0,
-  trigger(mode,x,y,z,hold=null){
-   const p=BURST[mode]
+  trigger(mode,x,y,z,hold=null,lite=false){
+   const p=(lite?BURST_LITE:BURST)[mode]
    if(!p||!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(z))return false
    seed=(seed+1)%977
    sim.ox=x;sim.oy=y;sim.oz=z;sim.time=0;sim.duration=p.life
@@ -112,7 +117,7 @@ export function createRimBurst(T,parent){
  points.frustumCulled=false;points.renderOrder=6;points.visible=false;parent.add(points)
  const sync=()=>{points.visible=sim.active;geo.setDrawRange(0,sim.n);pos.needsUpdate=true;col.needsUpdate=true;siz.needsUpdate=true}
  return {sim,points,
-  trigger(mode,x,y,z,hold){if(sim.trigger(mode,x,y,z,hold))sync()},
+  trigger(mode,x,y,z,hold,lite){if(sim.trigger(mode,x,y,z,hold,lite))sync()},
   release(){sim.release()},
   update(dt){if(!sim.active)return;sim.update(dt);sync()},
   stop(){sim.stop();sync()}}

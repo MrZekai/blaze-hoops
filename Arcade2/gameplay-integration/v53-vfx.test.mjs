@@ -123,7 +123,7 @@ test('Wiring: one Points draw call with a per-particle size attribute, additive,
  assert.match(v,/onBeforeCompile/);assert.match(v,/attribute float aSize/);assert.match(v,/gl_PointSize = size \* aSize/)
  assert.match(v,/c\.width=c\.height=64/)
  assert.doesNotMatch(v,/TextureLoader|fetch\(|Image\(/)
- assert.match(main,/createRimBurst\(T,moving\)/);assert.match(main,/vfx\?\.update\(delta\)/)
+ assert.match(main,/createRimBurst\(T,rig\.group\)/,'V5.9: the burst lives in the rim rig so it follows the rim spring');assert.match(main,/vfx\?\.update\(fx\)/,'V5.9: updated on the hit-stop clock')
  assert.match(main,/location\.hash\.includes\('vfxtest'\)/)
  for(const k of ['KeyF','KeyG','KeyH','KeyJ'])assert.match(main,new RegExp(k))
  assert.match(main,/rimBurst\(0,e\.code==='KeyH',\.35\)/)

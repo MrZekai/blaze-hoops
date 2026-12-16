@@ -71,7 +71,7 @@ export function makeSound(){
  function play(event){
   if(!ctx||ctx.state!=='running'||muted||failed||!event)return
   const type=event.type,now=ctx.currentTime
-  const gap=({BlockImpact:.3,StealWindup:.2,PumpFake:.2,Step:.23,Floor:.095,Dribble:.095,Rim:.085,Board:.12,NetContact:.2,scoreChanged:.7,UI:.09})[type]??.22
+  const gap=({BlockImpact:.3,StealWindup:.2,PumpFake:.2,Step:.23,Floor:.095,Dribble:.095,Rim:.085,Board:.12,NetContact:.2,scoreChanged:.7,DunkImpact:.5,UI:.09})[type]??.22
   // A floor contact and its dribble cue share one acoustic impact budget.
   const key=type==='Floor'||type==='Dribble'?'bounce':type
   if(now-(last.get(key)??-Infinity)<gap||voices>=15)return
@@ -84,6 +84,13 @@ export function makeSound(){
     case 'Board':board(strength);break
     case 'NetContact':voice({kind:'noise',filter:2400,q:.45,level:.065,duration:.22,attack:.018});break
     case 'Dunk':rim(.9);thump(.65);break
+    // V5.9 made-dunk impact: a deep body thump (sub 62 -> 30 Hz) under a metallic rim rattle that rings out over ~0.45 s.
+    case 'DunkImpact':
+     voice({hz:62,to:30,level:.34,duration:.42,attack:.002})
+     voice({kind:'noise',filter:170,q:.5,level:.16,duration:.11,attack:.001})
+     rim(1)
+     for(let k=0;k<5;k++)voice({kind:'noise',filter:random(3200,6200),q:2.2,level:.05*(1-k*.16),duration:.035,delay:.05+k*.085+random(0,.02),attack:.001})
+     break
     case 'Step':
      voice({kind:'noise',filter:210,level:.018,duration:.04})
      if(++sequence%5===0&&Number(event.speed)>2)voice({kind:'noise',filter:random(1700,2400),q:16,level:.033,duration:.11,attack:.012})

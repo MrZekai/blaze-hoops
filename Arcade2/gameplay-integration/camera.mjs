@@ -1,9 +1,10 @@
 import {V} from 'runtime/kit.mjs'
 import {clamp} from '../g1r/world.mjs'
+import {DUNK_CAM,punchStep,punchEase,clampDunkGoal} from './feel59.mjs'
 const smooth=(dt,k)=>1-Math.exp(-dt*k)
 export function broadcast(court){
  const follow=court.follow,cam=follow.camera
- let close=0,aim=V(),heading=0,side=1,last=null,height=.4
+ let close=0,aim=V(),heading=0,side=1,last=null,height=.4,punch=0
  const resize=()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
  function track(game,dt,home=false){
   const [a,d]=game.players,b=game.ball.p
@@ -13,6 +14,9 @@ export function broadcast(court){
   const dunk=game.players.find(p=>p.act?.kind==='dunk'&&p.act.t<.99)
   const finish=dunk?Math.sin(Math.PI*clamp((dunk.act.t-.04)/.96,0,1)):0
   close+=(finish-close)*smooth(dt,13)
+  // V5.9 dunk punch-in: 0..1, in over ~0.25 s when any dunk starts, out over ~0.5 s once it is over (landing included).
+  punch=punchStep(punch,dt,!!dunk&&!home)
+  const zoom=punchEase(punch)
   const dist=p.distanceTo(def),courtEnd=game.half||attack?8:-8
   const target=V(courtEnd,1.4,0)
   const shot=game.shot&&!game.shot.loose
@@ -51,12 +55,16 @@ export function broadcast(court){
    const a0=attack?p:def,g0=attack?def:p
    const pivot=a0.clone().lerp(g0,attack?.045:.27)
    const span=3.01+far*1.17+narrow*1.42+(attack?0:.58)-close*.1
-   const goal=V(pivot.x-span*Math.cos(heading),height-close*.31,pivot.z-span*Math.sin(heading))
+   const goal=V(pivot.x-span*Math.cos(heading),height-close*.31-DUNK_CAM.lower*zoom,pivot.z-span*Math.sin(heading))
    // Recede to keep the defender in front of the near plane on a blow-by.
    const nearest=(g0.x-goal.x)*Math.cos(heading)+(g0.z-goal.z)*Math.sin(heading)
    if(nearest<2.1){goal.x-=(2.1-nearest)*Math.cos(heading);goal.z-=(2.1-nearest)*Math.sin(heading)}
+   // V5.9 dunk punch-in: move the camera DUNK_CAM.closer (20%) of its distance to the pivot toward it, after the blow-by recede.
+   if(zoom>0){goal.x+=(pivot.x-goal.x)*DUNK_CAM.closer*zoom;goal.z+=(pivot.z-goal.z)*DUNK_CAM.closer*zoom}
    goal.z=clamp(goal.z,-5.62,5.62)
    goal.x=clamp(goal.x,-10,9.3)
+   // Never inside a body and never outside the court shell, even at full punch-in.
+   if(zoom>0)clampDunkGoal(goal,[p,def],{minX:-10,maxX:9.3,minZ:-5.62,maxZ:5.62})
    camPos.lerp(goal,isNew?1:smooth(dt,12))
   }else camPos.y=height
   if(!home&&!half){

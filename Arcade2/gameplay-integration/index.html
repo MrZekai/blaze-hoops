@@ -236,6 +236,11 @@ body.tut #toast{top:auto;bottom:calc(3.7vh + 3.4rem);left:50%;transform:translat
 @keyframes tutBack{0%{opacity:0;transform:translate(0,0) scale(1.3)}12%{opacity:1;transform:translate(0,0) scale(1)}65%{opacity:1;transform:translate(0,var(--d)) scale(1)}100%{opacity:0;transform:translate(0,var(--d)) scale(1)}}
 @keyframes tutHold{0%{opacity:0;transform:scale(1.3)}12%{opacity:1;transform:scale(.9)}70%{opacity:1;transform:scale(.9)}100%{opacity:0;transform:scale(1.2)}}
 @keyframes tutTap{0%{opacity:0;transform:scale(1.4)}25%{opacity:1;transform:scale(.88)}55%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.2)}}
+/* V5.9 dunk edge glow: 0.2 s orange inset flash, never blocks touches. */
+#glow{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;box-shadow:inset 0 0 7vmin 1.6vmin #ff6b2bd9}
+#glow.on{animation:glow .2s ease-out}
+@keyframes glow{0%{opacity:0}22%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#glow{display:none}}
 @media (prefers-reduced-motion:reduce){#tutFinger{animation:none!important;opacity:.9}#tutFinger.f-swipe-x i{border-radius:.5rem}}
 </style>
 <script type="importmap">@@MAP@@</script>
@@ -262,6 +267,7 @@ body.tut #toast{top:auto;bottom:calc(3.7vh + 3.4rem);left:50%;transform:translat
   <div id="portrait">Turn your phone sideways for a wider court.</div>
  </div></div><button id="help" class="pill">How to play &nbsp; ?</button>
 </main>
+<div id="glow" aria-hidden="true"></div>
 <section id="hud" class="layer" hidden>
 <button id="pause" class="pill" aria-label="Pause"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></svg></button>
 <div id="score">
