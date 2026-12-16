@@ -214,7 +214,13 @@ export class Duel{
    a.plan={action,mistaken,side:Math.abs(a.z)>3?-Math.sign(a.z):a.plan?.side??(Math.abs(d.z-a.z)>.15?-Math.sign(d.z-a.z):this.rand()<.5?1:-1)}
    if(has&&!clearing&&!a.act&&['Shoot','Finish'].includes(action)){
     // Revalidate at execution, not just at observation. Both players share physical release.
-    if(dist<=policy.finishRange||(action==='Finish'&&dist<=3.1))this.finish(a)
+    if(dist<=policy.finishRange||(action==='Finish'&&dist<=3.1)){
+     // V5.6 Easy/Medium only (finishYield is absent on Hard): with a defender walling the rim inside 1.5 m, sometimes pull up or keep the dribble instead of finishing.
+     if(policy.finishYield&&this.walled(a,d)&&this.rand()<policy.finishYield){
+      if(this.rand()<policy.yieldPull&&canCpuShoot({distance:dist,outside,backcourt:observation.backcourt,shotClockMs:observation.shotClockMs,remainingMs:observation.remainingMs}))this.charge(a,meter+(this.rand()+this.rand()-1)*policy.aimError)
+      else a.plan.action='Drive'
+     }else this.finish(a)
+    }
     else if(canCpuShoot({distance:dist,outside,backcourt:observation.backcourt,shotClockMs:observation.shotClockMs,remainingMs:observation.remainingMs})
      // Same visible ShotContext the human sees: better CPUs pass on contested looks unless the clock is short.
      &&(this.shotContext(a,d).state==='open'||Math.min(observation.shotClockMs,observation.remainingMs??Infinity)<=3400||this.rand()<(policy.contestedShot??1))){
@@ -269,6 +275,11 @@ export class Duel{
    }
   }
   return {x:(tx-a.x)*1.5,z:(tz-a.z)*1.5}
+ }
+ // A defender between the ball handler and the rim, within 1.5 m and roughly on the line (same geometry for any seat).
+ walled(a,d){
+  const [ux,uz]=vec(a.dir*COURT.hoopX-a.x,-a.z),rx=d.x-a.x,rz=d.z-a.z,along=rx*ux+rz*uz
+  return length(rx,rz)<1.5&&along>0&&Math.abs(rx*uz-rz*ux)<.8
  }
  cross(a){
   if(a.act||a.cross>0||a.cool>0)return false
@@ -505,7 +516,8 @@ export class Duel{
    }else if(kind==='block'||kind==='board'){
     // Takeoff from the floor after a short load: no instant reach on the first frame.
     const dur=kind==='block'?L.block:L.board,u=sat((t-V4.block.loadS)/(dur-V4.block.loadS))
-    a.jump=.65*4*u*(1-u)
+    // V5.6: the block rises faster than it falls (same peak .65 at the same instant, same lock). riseP=2 is the old parabola.
+    a.jump=kind==='block'&&u<.5?.65*(1-(1-2*u)**V4.block.riseP):.65*4*u*(1-u)
     if(t>dur){a.act=null;if(kind==='block')a.cool=L.blockCool}
    }else{
     a.jump=0
