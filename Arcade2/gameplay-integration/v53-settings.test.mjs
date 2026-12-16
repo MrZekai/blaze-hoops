@@ -61,19 +61,20 @@ test('Wiring: left-handed mirrors pad and action buttons with CSS only',()=>{
  for(const rule of [/\.lefty #pad\{[^}]*inset:29% 0 0 56%/,/\.lefty #stick\{[^}]*right:/,/\.lefty #actions\{[^}]*left:/,/\.lefty #shot\{[^}]*left:0/,/\.lefty #cross\{[^}]*right:0/,/\.lefty #finish\{[^}]*left:27%/])assert.match(html,rule,String(rule))
 })
 
-test('Animation: only new and classic validate; the default is new and anything invalid loads as new',()=>{
+test('Animation: only new and classic validate; load is always classic (a stored new is ignored)',()=>{
  assert.deepEqual([...ANIMATIONS],['new','classic'])
  for(const v of ANIMATIONS)assert.equal(validateAnimation(v),v)
  for(const bad of ['New','full','',null,undefined,1,{},[],'new '])assert.throws(()=>validateAnimation(bad))
  const s=mem()
- assert.equal(loadAnimation(s),'new')
- for(const raw of ['full','','{"a":1}','null','"classic"','\u0000','x'.repeat(5000)]){s.setItem('blaze.anim.v1',raw);assert.equal(loadAnimation(s),'new',raw.slice(0,12))}
- assert.equal(loadAnimation({getItem(){throw Error('denied')}}),'new')
- assert.equal(loadAnimation(null),'new');assert.equal(loadAnimation(undefined),'new');assert.equal(loadAnimation({}),'new')
+ assert.equal(loadAnimation(s),'classic')
+ for(const raw of ['full','','{"a":1}','null','"classic"','\u0000','x'.repeat(5000)]){s.setItem('blaze.anim.v1',raw);assert.equal(loadAnimation(s),'classic',raw.slice(0,12))}
+ s.setItem('blaze.anim.v1','new');assert.equal(loadAnimation(s),'classic','stored new is ignored')
+ assert.equal(loadAnimation({getItem(){throw Error('denied')}}),'classic')
+ assert.equal(loadAnimation(null),'classic');assert.equal(loadAnimation(undefined),'classic');assert.equal(loadAnimation({}),'classic')
 })
 test('Animation: save validates, persists and round-trips; a failing store does not throw',()=>{
  const s=mem()
- for(const v of ANIMATIONS){assert.equal(saveAnimation(s,v),v);assert.equal(loadAnimation(s),v)}
+ for(const v of ANIMATIONS){assert.equal(saveAnimation(s,v),v);assert.equal(loadAnimation(s),'classic')}
  assert.throws(()=>saveAnimation(s,'turbo'));assert.equal(loadAnimation(s),'classic')
  assert.equal(saveAnimation({setItem(){throw Error('full')}},'classic'),'classic')
 })

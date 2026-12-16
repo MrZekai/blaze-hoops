@@ -14,9 +14,9 @@ export function loadGraphics(storage){try{return validateGraphics(storage.getIte
 export function saveGraphics(storage,v){validateGraphics(v);try{storage.setItem(GKEY,v)}catch{}return v}
 // start: initial pixel budget. floor: lowest budget the adaptive step-down may reach (equal to start = fixed).
 export function pixelPlan(mode){return mode==='performance'?{start:400000,floor:400000}:mode==='quality'?{start:900000,floor:400000}:{start:640000,floor:400000}}
-// V5.4: animation system. 'new' = full-skeleton clip playback, 'classic' = the procedural animation. Default new; anything invalid loads as new.
+// V5.4 (parked 2026-12-16): 'new' full-skeleton playback was rejected on device. loadAnimation always returns 'classic'; a stored 'new' is ignored.
 const AKEY='blaze.anim.v1'
 export const ANIMATIONS=Object.freeze(['new','classic'])
 export function validateAnimation(v){if(!ANIMATIONS.includes(v))throw Error('Invalid animation setting');return v}
-export function loadAnimation(storage){try{return validateAnimation(storage.getItem(AKEY))}catch{return 'new'}}
+export function loadAnimation(storage){try{validateAnimation(storage.getItem(AKEY))}catch{}return 'classic'}
 export function saveAnimation(storage,v){validateAnimation(v);try{storage.setItem(AKEY,v)}catch{}return v}

@@ -8,7 +8,7 @@ import {COURT,RIM_Y} from '../g1r/world.mjs'
 import {createRimBurst} from './vfx53.mjs'
 import {swipe,gestureMode,holdDue,HOLD_MS} from './gestures.mjs'
 import {makeSound} from './audio.mjs'
-import {loadControls,saveControls,stickVector,defaultControls,CONTROL_LIMITS,GRAPHICS,loadGraphics,saveGraphics,pixelPlan,ANIMATIONS,loadAnimation,saveAnimation} from './settings.mjs'
+import {loadControls,saveControls,stickVector,defaultControls,CONTROL_LIMITS,GRAPHICS,loadGraphics,saveGraphics,pixelPlan} from './settings.mjs'
 import {glb} from 'runtime/kit.mjs'
 import {AdHub,NoAds} from './ads-adapter.mjs'
 import {createProgress,rematchBonus} from './progress-v4.mjs'
@@ -31,7 +31,7 @@ let store,career,mode='loading',level='Medium',game,spec,cup=false,coinsAtStart=
 let scene,actors,camera,renderer,previous=0,carry=0,stick=null,joy={x:0,z:0},elapsed=0,until=0
 const mobile=/Android/i.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches
 let lastDraw=0,nextDraw=0,slowFrames=0,pixelBudget=640000
-let animPref='new',animNote='no clips loaded',qa=null
+let qa=null
 let firstFrame=true,graphics='auto',controlSettings,adHub,progress,kind='quick',marker,repAtStart=0
 const debug=new URLSearchParams(location.search).get('debug')==='1'||location.hash==='#debug'
 function settingsEvent(e){document.body.classList.toggle('lefty',!!e.settings.leftHanded);window.dispatchEvent(new CustomEvent('blaze:settingsChanged',{detail:e.settings}))}
@@ -54,7 +54,6 @@ function initCareer(){
  }
  try{controlSettings=loadControls(store)}catch{controlSettings={leftHanded:false,sensitivity:1}}
  graphics=loadGraphics(store);pixelBudget=pixelPlan(graphics).start
- animPref=loadAnimation(store)
  settingsEvent({settings:controlSettings})
  // Android bridge: replace NoAds with the verified provider and its trusted rewardSink. Nothing else changes.
  adHub?.dispose();adHub=new AdHub({profile:career.profile,progress,provider:new NoAds(),emit:adEvent})
@@ -100,9 +99,8 @@ function rimBurst(i,fire,hold){const a=game.players[i];if(vfx&&a)vfx.trigger(fir
 function press(id,dir){const ok=game.press(id,dir);log?.press(id,ok,dir)}
 addEventListener('error',e=>log?.error(e.message+' @'+e.lineno+':'+e.colno))
 addEventListener('unhandledrejection',e=>log?.error(e.reason?.message??e.reason))
-// V5.4: 'new' = full-skeleton clip playback (anim=full); 'classic' = procedural animation. Falls back silently when clips fail to load.
-function animHeader(){return 'anim='+(actors?.mode()==='full'?'full':'classic')+' | requested='+animPref+' | '+animNote}
-function applyAnim(){actors?.setAnim(animPref==='new'?'full':'classic')}
+// Classic is the only animation (full-skeleton clips parked 2026-12-16).
+function animHeader(){return 'anim=classic'}
 function testReport(back){
  dialog('Test report','<p>Saved only on this device. Copy the last match to share it.</p>'+
   '<textarea readonly id="reportText" aria-label="Match log" style="width:100%;height:25vh;font:12px monospace;background:#100f18;color:#fff;padding:8px;user-select:text;-webkit-user-select:text;touch-action:pan-y"></textarea>'+
@@ -325,7 +323,7 @@ function pause(){
  $('pauseSettings').onclick=()=>settingsMenu(pause)
 }
 function applyGraphics(){pixelBudget=pixelPlan(graphics).start;slowFrames=0;if(renderer)size()}
-const GFX_TEXT={auto:'Auto',performance:'Performance',quality:'Quality'},ANIM_TEXT={new:'New',classic:'Classic'}
+const GFX_TEXT={auto:'Auto',performance:'Performance',quality:'Quality'}
 function settingsMenu(back){
  if(mode==='play')return
  const c=controlSettings
@@ -334,7 +332,6 @@ function settingsMenu(back){
   '<div class="item setrow"><div class="row spread"><label for="setSense">Stick sensitivity</label><output id="setSenseOut">'+c.sensitivity.toFixed(2)+'</output></div><input type="range" id="setSense" min="'+CONTROL_LIMITS.min+'" max="'+CONTROL_LIMITS.max+'" step="0.05" value="'+c.sensitivity+'"></div>'+
   '<div class="item row spread setrow"><span>Sound</span><button id="setSound">'+(mute?'Off':'On')+'</button></div>'+
   '<div class="item row spread setrow"><label for="setGraphics">Graphics</label><select id="setGraphics">'+GRAPHICS.map(g=>'<option value="'+g+'"'+(g===graphics?' selected':'')+'>'+GFX_TEXT[g]+'</option>').join('')+'</select></div>'+
-  '<div class="item row spread setrow"><label for="setAnim">Animation</label><select id="setAnim">'+ANIMATIONS.map(v=>'<option value="'+v+'"'+(v===animPref?' selected':'')+'>'+ANIM_TEXT[v]+'</option>').join('')+'</select></div>'+
   '<p class="small muted">Graphics applies to phones and tablets. Auto adapts to your device.</p>'+
   button('setReset','Reset controls')+button('setBack','Back',true),back,'Options')
  const save=next=>{controlSettings=saveControls(store,next,settingsEvent)}
@@ -342,7 +339,6 @@ function settingsMenu(back){
  $('setSense').oninput=()=>{save({...controlSettings,sensitivity:Number($('setSense').value)});$('setSenseOut').textContent=controlSettings.sensitivity.toFixed(2)}
  $('setSound').onclick=()=>{toggleMute();settingsMenu(back)}
  $('setGraphics').onchange=()=>{graphics=saveGraphics(store,$('setGraphics').value);applyGraphics()}
- $('setAnim').onchange=()=>{animPref=saveAnimation(store,$('setAnim').value);applyAnim()}
  $('setReset').onclick=()=>{save(defaultControls());settingsMenu(back)}
  $('setBack').onclick=back
 }
@@ -523,7 +519,7 @@ function installQA(){
    }
    return n
   },
-  anim(m){if(m!==undefined){animPref=m==='classic'?'classic':'new';applyAnim()}return actors.mode()},
+  anim(){return 'classic'},
   press(button,dir=null){q.presses.push([button,dir])},
   set(fn){return fn(game)}
  }
@@ -545,10 +541,6 @@ async function boot(){
   renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true
  }
  actors=await athletes(moving,mobile)
- // Full-skeleton clips: loaded once. Any failure (asset absent, parse, layout) keeps the Classic animation without a message.
- try{const {animations}=await glb('aiMotions');const r=actors.useClips(animations);animNote='clips ok, tracks '+r.tracksBefore+'->'+r.tracksAfter}
- catch(e){animNote='clips unavailable: '+String(e?.message??e).slice(0,70)}
- applyAnim()
  // Rebound landing marker: a flat HUD ring on the floor, not court art.
  marker=new T.Mesh(new T.RingGeometry(.26,.36,40),new T.MeshBasicMaterial({color:0xffb347,transparent:true,opacity:.85,depthWrite:false}))
  marker.rotation.x=-Math.PI/2;marker.visible=false;marker.renderOrder=5;moving.add(marker)

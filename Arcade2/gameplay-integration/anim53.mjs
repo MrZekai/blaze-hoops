@@ -1,3 +1,4 @@
+// PARKED, NOT SHIPPED: rejected in device test 2026-12-16. Unreachable from the shipped game; Classic is the only animation.
 // V5.4 full-skeleton animation: pure state machine and clip analysis. No three.js import.
 // pickClip() maps simulation state to one of the 19 AI.glb clips. Time warping makes a clip's key instant coincide
 // with the simulation's key instant (jump apex), so physics, scoring and the lift stay simulation driven.

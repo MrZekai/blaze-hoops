@@ -328,12 +328,12 @@ test('headless: 1 mixer per player, never more than 2 active actions, finite pos
 
 // ---- wiring (source level, like the other V5.3 wiring tests)
 const mainSrc=readFileSync(join(HERE,'main.mjs'),'utf8')
-test('wiring: boot loads the clips once with a silent Classic fallback; settings, report header and QA hook exist',()=>{
- assert.equal(mainSrc.split("glb('aiMotions')").length-1,1,'clips are loaded exactly once')
- assert.ok(mainSrc.includes("catch(e){animNote='clips unavailable"))
- assert.ok(mainSrc.includes('id="setAnim"'))
- assert.ok(mainSrc.includes("saveAnimation(store,$('setAnim').value)"))
- assert.ok(mainSrc.includes("'anim='+(actors?.mode()==='full'?'full':'classic')"))
+test('wiring: Classic only (V5.4 parked): no clip loading, no Animation row, header anim=classic, QA hook intact',()=>{
+ assert.ok(!mainSrc.includes("glb('aiMotions')"),'no clip loading at boot')
+ assert.ok(!mainSrc.includes('useClips')&&!mainSrc.includes('setAnim'))
+ assert.ok(!mainSrc.includes('id="setAnim"'),'no Animation row in Settings')
+ assert.ok(mainSrc.includes("return 'anim=classic'"))
+ assert.ok(mainSrc.includes("anim(){return 'classic'}"))
  assert.ok(mainSrc.includes("location.hash.includes('qa')"))
  for(const k of ['pause(','step(','anim(','press(','set('])assert.ok(mainSrc.includes('  '+k),'__qa.'+k)
  assert.ok(mainSrc.includes('Math.round(seconds*120)'))

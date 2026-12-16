@@ -66,13 +66,6 @@ def build(output: Path, motion_assets: Path | None = None, temp_dir: Path | None
         for style in ('african', 'caucasian'):
             assets[style] = 'data:image/webp;base64,' + base64.b64encode((ROOT / 'athletes-v5' / (style + '.webp')).read_bytes()).decode('ascii')
         asset_keys = set(ASSET_KEYS)
-        archive = ROOT / 'athletes-v5' / 'AI.glb.xz'
-        # V5.4: the 19 full-skeleton clips ship in TEST builds (owner decision 2026-12-16). Their licence is not cleared for store release.
-        archive = ROOT / 'athletes-v5' / 'AI.glb.xz'
-        if motion_assets is None and archive.is_file():
-            import lzma
-            assets['aiMotions'] = base64.b64encode(lzma.decompress(archive.read_bytes())).decode('ascii')
-            asset_keys.add('aiMotions')
         if motion_assets is not None:
             assets['aiMotions'] = base64.b64encode((motion_assets / 'AI.glb').read_bytes()).decode('ascii')
             asset_keys.add('aiMotions')

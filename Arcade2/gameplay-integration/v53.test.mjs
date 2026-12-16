@@ -29,11 +29,11 @@ test('(b) shipped sources contain no motion lab',()=>{
  for(const s of ['motion52','motion-ui','motionSettings'])assert.ok(!main.includes(s),'main.mjs has '+s)
  assert.ok(!html.includes('motion52'))
 })
-test('(c) built HTML ships no motion lab UI (V5.4: clips are embedded again for full-skeleton playback)',{timeout:300000},()=>{
+test('(c) built HTML ships no motion lab or AI motion asset',{timeout:300000},()=>{
  const out=join(mkdtempSync(join(tmpdir(),'v53-')),'g.html')
  const r=spawnSync('python3',[join(HERE,'build.py'),out],{encoding:'utf8'})
  assert.equal(r.status,0,r.stderr)
  const html=readFileSync(out,'utf8')
  assert.ok(!html.includes('motion52-toggle'))
- assert.ok(statSync(out).size<15500000,'size '+statSync(out).size)
+ assert.ok(statSync(out).size<13500000,'size '+statSync(out).size)
 })
