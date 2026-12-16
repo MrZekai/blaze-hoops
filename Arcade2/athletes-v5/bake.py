@@ -1,11 +1,23 @@
 """Use G1R's calibration and FK with the full, continuous MPFB core mesh."""
 from pathlib import Path
-import faulthandler
-faulthandler.dump_traceback_later(55, repeat=True)
-import bpy, json, hashlib, sys
+import os, traceback
+# The bpy wheel can hang during interpreter shutdown after an add-on error.
+# Flush files and surface the original traceback to the runner immediately.
+def fail(t, value, tb):
+    traceback.print_exception(t, value, tb)
+    sys.stderr.flush()
+    os._exit(1)
+import sys
+sys.excepthook=fail
+import bpy, json, hashlib
 print("Blender", bpy.app.version)
 sys.path.insert(0,str(Path(".mpfb/src").resolve()))
 import mpfb
+# An unpacked source add-on has no registered extension repository.
+user=Path("/tmp/blaze-user/mpfb")
+user.mkdir(parents=True,exist_ok=True)
+original_path=bpy.utils.extension_path_user
+bpy.utils.extension_path_user=lambda package, **kw: str(user) if package=="mpfb" else original_path(package,**kw)
 bpy.context.preferences.addons.new().module="mpfb"
 mpfb.register()
 print("MPFB registered")
@@ -33,4 +45,5 @@ asset.write_bytes((base["OUT"]/"P01_mocap.glb").read_bytes())
 info=base['report']
 meta=dict(bones=info["bones"],triangles=len(body.data.loop_triangles),sha256=hashlib.sha256(asset.read_bytes()).hexdigest(),clips=[{k:v for k,v in c.items() if k not in ["measurements","minSoleM","maxSoleM","maxRootStepM"]} for c in info["clips"]],credit=base['manifest']['acknowledgment'])
 (out/"bake.json").write_text(json.dumps(meta,indent=2))
-faulthandler.cancel_dump_traceback_later()
+sys.stdout.flush()
+os._exit(0)
