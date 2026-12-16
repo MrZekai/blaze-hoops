@@ -98,7 +98,7 @@ function commitSide(a,d){
  return 0
 }
 export class Duel{
- constructor(spec,court,{seed=Math.random()*4294967296>>>0,emit=()=>{},human='you'}={}){
+ constructor(spec,court,{seed=Math.random()*4294967296>>>0,emit=()=>{},human='you',tutorial=false}={}){
   this.match=new MatchManager({...spec,streetRules:true});this.difficulty=spec.difficulty;this.state=this.match.state
   this.format=spec.format==='half'?'half':'full';this.half=this.format==='half'
   // Half court: both sides attack the east basket. Physics keeps both live baskets.
@@ -107,6 +107,8 @@ export class Duel{
   this.players=spec.players.map(player)
   if(this.half)for(const p of this.players){p.dir=1;p.fx=1}
   this.human=human;this.buffer=null;this.hitstop=0
+  // V5.9 first-match tutorial: a throw-away sandbox whose match clock and shot clock never advance. Physics and rules are unchanged.
+  this.tutorial=tutorial
   for(const a of this.players)if(a.id!==human){
    const profile=spec.profiles?.[a.id]??rivalOf(a.id)?.profile??'All-Rounder'
    a.profile=profile
@@ -793,6 +795,7 @@ export class Duel{
    // No retroactive buzzer basket may become a sudden-death winner.
    this.shot=null;this.dead=.58
   }
+  if(this.tutorial)dt=0
   if(dt)this.send({type:'tick',dt})
   if(this.done||this.dead)return
   this.flush()

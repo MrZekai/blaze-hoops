@@ -6,7 +6,8 @@ import {broadcast} from './camera.mjs'
 import {matchLog,lastReport} from './match-log.mjs'
 import {COURT,RIM_Y} from '../g1r/world.mjs'
 import {createRimBurst} from './vfx53.mjs'
-import {swipe,gestureMode,holdDue,HOLD_MS} from './gestures.mjs'
+import {swipe,gestureMode,holdDue,holdAction,HOLD_MS} from './gestures.mjs'
+import {createTutorial,tutorialSeen,markTutorialSeen,idleBrain,TUTORIAL_TEXT} from './tutorial59.mjs'
 import {makeSound} from './audio.mjs'
 import {loadControls,saveControls,stickVector,defaultControls,CONTROL_LIMITS,GRAPHICS,loadGraphics,saveGraphics,pixelPlan} from './settings.mjs'
 import {glb} from 'runtime/kit.mjs'
@@ -164,6 +165,7 @@ function testReport(back){
 const MOVE_TEXT={cross:'CROSSOVER',inout:'IN & OUT',stepback:'STEP BACK',spin:'SPIN'}
 function event(e){
  log?.record(e)
+ if(tut&&mode==='play')tut.event(e,game)
  actors?.note(e,game?.time??0)
  audio.play(e)
  const mine=e.player==='you'
@@ -248,6 +250,7 @@ function homeCards(){
 }
 function home(){
  resetVfx()
+ if(tut){tut=null;tutDone=null;tutRespawnAt=0;tutReadyAt=0;tutRender()}
  mode='home';setScreen('home');clearButtons();toggleHUD(false);cup=false;outfit();homeCards()
  const run=career.run?.state
  $('crownText').textContent=run&&!run.champion?'Resume Crown':'Brooklyn Crown'
@@ -413,16 +416,73 @@ function start(isCup,how=isCup?'cup':'quick',rivalId=null){
    else if(careerRival)spec={matchId:'career-'+Date.now(),players:['you',careerRival],firstPossession:'you',difficulty:level,stage:'Career',format:'half'}
    else spec={matchId:'quick-'+Date.now(),players:['you',progress.quickRival()],firstPossession:'you',difficulty:level,stage:'Quick play',format:'half'}
    coinsAtStart=career.profile.state.blazeCoins;repAtStart=progress.state.rep
-   log=null
-   game=new Duel(spec,scene,{emit:event});actors.resetTags()
-   log=matchLog(store,game,spec)
-   actors.players[1].equip([],jersey(spec.players[1]))
-   $('cpuName').textContent=tag(spec.players[1])
-   $('pace').innerHTML=spec.stage.toUpperCase()+'  ·  '+profileOf(spec.players[1]).toUpperCase()+'<br>'+spec.difficulty.toUpperCase()+'  ·  '+(game.half?'HALF COURT':'FULL COURT')+'  ·  TO 11'
-   $('toast').hidden=true;until=0
-   carry=0;previous=performance.now();firstFrame=true;clearButtons();toggleHUD(true);mode='play';setScreen('play');hud()
+   // V5.9: the very first career match is preceded by the interactive tutorial (flag blaze.tutorial.v1). #qa skips it unless #qa,tutorial.
+   if(careerRival&&needTutorial()){beginTutorial(careerRival,beginMatch);return}
+   beginMatch()
   }catch(e){onSaveError(e)}
  })))
+}
+function beginMatch(){
+ try{
+  log=null
+  game=new Duel(spec,scene,{emit:event});actors.resetTags()
+  log=matchLog(store,game,spec)
+  actors.players[1].equip([],jersey(spec.players[1]))
+  $('cpuName').textContent=tag(spec.players[1])
+  $('pace').innerHTML=spec.stage.toUpperCase()+'  ·  '+profileOf(spec.players[1]).toUpperCase()+'<br>'+spec.difficulty.toUpperCase()+'  ·  '+(game.half?'HALF COURT':'FULL COURT')+'  ·  TO 11'
+  $('toast').hidden=true;until=0
+  carry=0;previous=performance.now();firstFrame=true;clearButtons();toggleHUD(true);mode='play';setScreen('play');hud()
+ }catch(e){onSaveError(e)}
+}
+// ---- V5.9 interactive tutorial. The sandbox is a throw-away Duel (clock frozen, score hidden); the real match is built afterwards by beginMatch().
+let tut=null,tutRival=null,tutDone=null,tutRespawnAt=0,tutReadyAt=0
+const needTutorial=()=>!tutorialSeen(store)&&(!location.hash.includes('qa')||location.hash.includes('tutorial'))
+function tutGame(){
+ game=new Duel({matchId:'tutorial-'+tut.phase+'-'+Date.now(),players:['you',tutRival],firstPossession:tut.humanAttacks?'you':tutRival,difficulty:'Easy',format:'half'},scene,{emit:event,tutorial:true})
+ game.players[1].brain=idleBrain()
+ actors.resetTags();actors.players[1].equip([],jersey(tutRival))
+ $('cpuName').textContent=tag(tutRival)
+ clearButtons();$('toast').hidden=true;until=0;tutRespawnAt=0
+ carry=0;previous=performance.now();firstFrame=true
+}
+function tutRender(){
+ const on=!!tut
+ document.body.classList.toggle('tut',on)
+ $('tut').hidden=!on;$('tutSkip').hidden=!on;$('score').hidden=on;$('pace').hidden=on
+ const f=$('tutFinger')
+ if(!on){f.hidden=true;return}
+ $('tutStep').textContent=tut.done?'DONE':'STEP '+tut.step+' / '+tut.steps
+ $('tutText').textContent=tut.text
+ if(!tut.target){f.hidden=true;return}
+ const r=$(tut.target).getBoundingClientRect()
+ f.style.left=(r.left+r.width/2)+'px';f.style.top=(r.top+r.height/2)+'px'
+ f.style.setProperty('--d',Math.round(r.width*.42)+'px')
+ f.className='f-'+tut.finger;f.hidden=false
+}
+function tutEnd(){
+ if(!tut)return
+ markTutorialSeen(store)
+ const cb=tutDone;tut=null;tutDone=null;tutRespawnAt=0;tutReadyAt=0;tutRender()
+ if(cb)cb()
+}
+function beginTutorial(rival,done,{replay=false}={}){
+ tutRival=rival;tutDone=done;tutRespawnAt=0;tutReadyAt=0
+ if(replay)spec={matchId:'tutorial',players:['you',rival],difficulty:'Easy',stage:'Tutorial',format:'half'}
+ tut=createTutorial({onChange:(prev,next)=>{
+  audio.play({type:'UI'})
+  if(next==='block')tutRespawnAt=performance.now()+1300
+  if(next==='ready')tutReadyAt=performance.now()+1700
+  tutRender()
+ }})
+ log=null;mode='play'
+ tutGame();toggleHUD(true);setScreen('play');tutRender();hud()
+}
+// Called every frame while the tutorial runs, outside the fixed-step loop (a step must never rebuild the game it is inside).
+function tutFrame(now){
+ if(tutReadyAt&&now>=tutReadyAt){tutEnd();return}
+ if(tutRespawnAt){if(now>=tutRespawnAt)tutGame();return}
+ if(tut.needsRespawn(game))tutGame()
+ else tut.tick(game)
 }
 let last=null
 function finish(){
@@ -533,7 +593,7 @@ function settingsMenu(back){
   '<div class="item row spread setrow"><span>Sound</span><button id="setSound">'+(mute?'Off':'On')+'</button></div>'+
   '<div class="item row spread setrow"><label for="setGraphics">Graphics</label><select id="setGraphics">'+GRAPHICS.map(g=>'<option value="'+g+'"'+(g===graphics?' selected':'')+'>'+GFX_TEXT[g]+'</option>').join('')+'</select></div>'+
   '<p class="small muted">Graphics applies to phones and tablets. Auto adapts to your device.</p>',
-  back,nativeAds?'Options  /  TEST ADS':'Options',button('setReset','Reset controls')+(nativeAds?.state.privacyOptions?button('setPrivacy','Privacy choices'):'')+button('setBack','Back',true))
+  back,nativeAds?'Options  /  TEST ADS':'Options',button('setReset','Reset controls')+(back===home?button('setTutorial','Replay tutorial'):'')+(nativeAds?.state.privacyOptions?button('setPrivacy','Privacy choices'):'')+button('setBack','Back',true))
  const save=next=>{controlSettings=saveControls(store,next,settingsEvent)}
  $('setLeft').onchange=()=>save({...controlSettings,leftHanded:$('setLeft').checked})
  $('setSense').oninput=()=>{save({...controlSettings,sensitivity:Number($('setSense').value)});$('setSenseOut').textContent=controlSettings.sensitivity.toFixed(2)}
@@ -541,6 +601,7 @@ function settingsMenu(back){
  $('setGraphics').onchange=()=>{graphics=saveGraphics(store,$('setGraphics').value);applyGraphics()}
  $('setReset').onclick=()=>{save(defaultControls());settingsMenu(back)}
  if($('setPrivacy'))$('setPrivacy').onclick=()=>nativeAds.showPrivacyOptions()
+ if($('setTutorial'))$('setTutorial').onclick=()=>beginTutorial(progress.quickRival(),home,{replay:true})
  $('setBack').onclick=back
 }
 function toggleMute(){mute=!mute;store.setItem('bh.mute',mute?'1':'0');sound()}
@@ -606,21 +667,23 @@ function controls(){
    // Without the ball (defence, own shot or loose ball live) the button is Steal/Jump/Board: fire now, ignore swipes.
    if(gesture&&gestureMode({hasBall:game.state.possession==='you',live:!!game.shot})==='instant'){press(id);return}
    if(gesture)swipes.set(e.pointerId,{x:e.clientX,y:e.clientY,done:false});else press(id)
-   if(gesture){const s=swipes.get(e.pointerId),pid=e.pointerId;s.t0=performance.now();s.timer=setTimeout(()=>{if(swipes.get(pid)===s&&mode==='play'&&holdDue(s,performance.now()+1)){s.done=true;press(id)}},HOLD_MS)}
+   // V5.9: a finger already dragging (>= 6 px) is not a tap yet; the hold timer re-checks until the swipe threshold, release, or 450 ms.
+   if(gesture){const s=swipes.get(e.pointerId),pid=e.pointerId;s.t0=performance.now();s.travel=0;log?.gesture('down');const arm=()=>{s.timer=setTimeout(()=>{if(swipes.get(pid)!==s||mode!=='play'||s.done)return;const a=holdAction(s,performance.now()+1);if(a==='tap'){s.done=true;log?.gesture('tapHold',s.travel);press(id)}else arm()},HOLD_MS)};arm()}
   }
   if(gesture)b.onpointermove=e=>{
    const s=swipes.get(e.pointerId)
    if(!s||s.done||mode!=='play')return
-   const v=swipe(e.clientX-s.x,e.clientY-s.y)
+   const dx=e.clientX-s.x,dy=e.clientY-s.y;s.travel=Math.hypot(dx,dy)
+   const v=swipe(dx,dy)
    if(!v)return
-   s.done=true;press(id,camera.axes(v.x,v.y))
+   s.done=true;log?.gesture('swipe',s.travel);press(id,camera.axes(v.x,v.y))
   }
   b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{
    if(!contacts.delete(e.pointerId))return
    b.classList.remove('pressed')
    const s=swipes.get(e.pointerId);swipes.delete(e.pointerId)
    if(s)clearTimeout(s.timer)
-   if(mode==='play'&&gesture){if(s&&!s.done&&e.type==='pointerup')press(id)}
+   if(mode==='play'&&gesture){if(s&&!s.done)log?.gesture(e.type==='pointerup'?'tapUp':'cancel',s.travel);if(s&&!s.done&&e.type==='pointerup')press(id)}
    else if(mode==='play'){
     if(e.type==='pointerup')press('release')
     else game.cancelInput()
@@ -652,6 +715,9 @@ function controls(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pause()})
  addEventListener('contextmenu',e=>e.preventDefault())
  addEventListener('resize',size)
+ $('tutSkip').onclick=tutEnd
+ addEventListener('resize',()=>tut&&tutRender())
+ addEventListener('blaze:settingsChanged',()=>tut&&setTimeout(tutRender,0))
 }
 function heldDir(){
  const down=(a,b)=>Number(keys.has(a)||keys.has(b))
@@ -697,7 +763,7 @@ function frame(now){
    slowFrames=gap>43?slowFrames+1:Math.max(0,slowFrames-1)
    if(slowFrames>=15){pixelBudget=Math.max(400000,pixelBudget-120000);slowFrames=0;size()}
   }
-  if(mode==='play'){log?.frame(now);hud()}
+  if(mode==='play'){log?.frame(now);if(tut)tutFrame(now);hud()}
   actors.update(game)
   const cam=camera.track(game,Math.min(.1,gap/1000),menu)
   scene.draw(renderer,cam,elapsed,firstFrame)
@@ -714,6 +780,7 @@ function installQA(){
   get game(){return game},
   get mode(){return mode},
   get screen(){return screen},
+  get tutorial(){return tut},
   pause(on=true){q.paused=!!on;carry=0;return q.paused},
   // Advance exactly round(s*120) fixed simulation steps with empty human input (plus queued presses on the first step).
   step(seconds=1/120){
@@ -789,6 +856,7 @@ async function qaOpen(name,arg){
   case 'report':testReport(home);break
   case 'bracket':bracket();break
   case 'pause':await needMatch();pause();break
+  case 'tutorial':beginTutorial(progress.quickRival(),home,{replay:true});if(arg)tut.go(arg);tutRender();break
   case 'preparing':start(false,'career',arg);break
   case 'saveError':onSaveError(new Error('qa'));break
   default:throw Error('unknown screen '+name)

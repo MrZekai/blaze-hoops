@@ -221,6 +221,22 @@ body.banner-on #panel{max-height:calc(100dvh - 48px)}
 }
 @media(max-aspect-ratio:1/1){#panel{max-height:86dvh}}
 @media (min-aspect-ratio:1/1){body.banner-on #panel{max-height:calc(100dvh - 48px)}}
+/* V5.9 interactive tutorial: banner top centre (the scoreboard is hidden meanwhile), Skip top right, animated finger over the target button. */
+#tut{position:absolute;top:max(.72rem,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:min(54vw,34rem);text-align:center;background:#11101aee;border:2px solid var(--hot);border-radius:.6rem;padding:.4rem .9rem .5rem;pointer-events:none;filter:drop-shadow(0 .16rem .38rem #100d1566)}
+#tut #tutText{font-size:1.05rem;line-height:1.2;text-transform:uppercase;letter-spacing:-.02em}
+#tutSkip{position:absolute;right:max(1.2rem,env(safe-area-inset-right));top:max(.72rem,env(safe-area-inset-top));min-width:44px;min-height:44px;padding:.5rem 1.1rem;font-size:1rem;justify-content:center;border:1px solid #ffffff55}
+body.tut #toast{top:auto;bottom:calc(3.7vh + 3.4rem);left:50%;transform:translateX(-50%)}
+#tutFinger{position:fixed;z-index:3;width:2.6rem;height:2.6rem;margin:-1.3rem 0 0 -1.3rem;pointer-events:none;--d:24px}
+#tutFinger i{display:block;width:100%;height:100%;border-radius:50%;background:#fff6e0b8;border:3px solid #fff;box-shadow:0 0 0 .35rem #ff6b2b66,0 .2rem .6rem #0009}
+#tutFinger.f-swipe-x{animation:tutX 3.2s ease-in-out infinite}
+#tutFinger.f-swipe-back{animation:tutBack 2s ease-in-out infinite}
+#tutFinger.f-hold{animation:tutHold 2.2s ease-in-out infinite}
+#tutFinger.f-tap{animation:tutTap 1.3s ease-in-out infinite}
+@keyframes tutX{0%{opacity:0;transform:translate(0,0) scale(1.3)}8%{opacity:1;transform:translate(0,0) scale(1)}30%{transform:translate(calc(var(--d)*-1),0) scale(1)}45%{transform:translate(0,0) scale(1)}70%{transform:translate(var(--d),0) scale(1)}88%{opacity:1}100%{opacity:0;transform:translate(var(--d),0) scale(1)}}
+@keyframes tutBack{0%{opacity:0;transform:translate(0,0) scale(1.3)}12%{opacity:1;transform:translate(0,0) scale(1)}65%{opacity:1;transform:translate(0,var(--d)) scale(1)}100%{opacity:0;transform:translate(0,var(--d)) scale(1)}}
+@keyframes tutHold{0%{opacity:0;transform:scale(1.3)}12%{opacity:1;transform:scale(.9)}70%{opacity:1;transform:scale(.9)}100%{opacity:0;transform:scale(1.2)}}
+@keyframes tutTap{0%{opacity:0;transform:scale(1.4)}25%{opacity:1;transform:scale(.88)}55%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.2)}}
+@media (prefers-reduced-motion:reduce){#tutFinger{animation:none!important;opacity:.9}#tutFinger.f-swipe-x i{border-radius:.5rem}}
 </style>
 <script type="importmap">@@MAP@@</script>
 </head>
@@ -254,6 +270,9 @@ body.banner-on #panel{max-height:calc(100dvh - 48px)}
 <div id="away" class="team"><b id="cpuPts">0</b><div><span class="small" id="cpuName">CPU</span><div class="streak"><i></i><i></i><i></i></div></div></div>
 </div>
 <div id="pace"></div>
+<div id="tut" hidden role="status" aria-live="polite"><span id="tutStep" class="small hot"></span><div id="tutText" class="heavy"></div></div>
+<button id="tutSkip" class="pill" hidden>Skip</button>
+<div id="tutFinger" hidden aria-hidden="true"><i></i></div>
 <div id="toast" class="heavy" hidden></div><div id="hint"></div>
 <div id="pad"><div id="stick"><div id="knob"></div></div></div>
 <div id="actions">

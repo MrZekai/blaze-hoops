@@ -5,6 +5,8 @@ const n=x=>Number(x).toFixed(2)
 export function matchLog(store,g,spec){
  const rows=[],errors=[],counts={}
  let last=0,total=0,frames=0,stalls=0,worst=0,checkpoint=0
+ // V5.9: how Dribble/Dunk touches ended (swipe = direction read, tapHold = 140 ms timer, tapUp = released before the threshold).
+ const gest={down:0,swipe:0,tapHold:0,tapUp:0,cancel:0,dragTap:0,maxTap:0}
  function row(text){
   if(rows.length>=64)rows.shift()
   rows.push(n(g.time)+' '+text)
@@ -20,6 +22,7 @@ export function matchLog(store,g,spec){
  function report(){
   return ['Blaze Hoops 5.3 | '+spec.difficulty+' | '+spec.players.join(' vs ')+' | '+g.state.scores.join('-')+' | '+n(g.time)+'s',
    'Render FPS '+(frames?(1000*frames/total).toFixed(1):'n/a')+' | worst '+Math.round(worst)+'ms | frames >80ms '+stalls,
+   'Gestures: swipes detected '+gest.swipe+' | taps '+(gest.tapHold+gest.tapUp)+' (hold-timer '+gest.tapHold+', on release '+gest.tapUp+') | cancelled '+gest.cancel+' | touches '+gest.down+' | taps with drag >= 6px '+gest.dragTap+' (max tap travel '+Math.round(gest.maxTap)+'px)',
    'Errors '+errors.length,...errors,JSON.stringify(counts),'Recent events (s) | gap in m | ball x,y,z',...rows].join('\n')
  }
  function save(){try{store.setItem(key,report())}catch{}}
@@ -28,6 +31,12 @@ export function matchLog(store,g,spec){
   errors.push(n(g.time)+' '+String(message).replace(/data:[^ ]+/g,'[module]').slice(0,180));save()
  }
  return {record,report,save,error,
+  // kind: down | swipe | tapHold | tapUp | cancel. travel: finger travel in CSS px at that moment.
+  gesture(kind,travel=0){
+   if(!Object.hasOwn(gest,kind)||kind==='dragTap'||kind==='maxTap')return
+   gest[kind]++
+   if(kind==='tapHold'||kind==='tapUp'){const d=Number.isFinite(travel)?travel:0;gest.maxTap=Math.max(gest.maxTap,d);if(d>=6)gest.dragTap++}
+  },
   press(button,ok,dir){
    const [a,d]=g.players
    const sw=dir&&Number.isFinite(dir.x)&&Number.isFinite(dir.z)?'dir='+n(dir.x)+','+n(dir.z):'tap'

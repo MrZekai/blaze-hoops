@@ -55,7 +55,8 @@ const CHECK = String.raw`(() => {
   const vw = innerWidth, vh = innerHeight, bad = [];
   const overlay = document.getElementById('overlay');
   const dialog = overlay && !overlay.hidden;
-  const root = dialog ? document.getElementById('panel') : document.getElementById('home');
+  const tutorial = !dialog && !document.getElementById('tut').hidden;
+  const root = dialog ? document.getElementById('panel') : tutorial ? document.getElementById('hud') : document.getElementById('home');
   const visible = el => {
     for (let n = el; n && n !== document.body; n = n.parentElement) {
       if (n.hidden) return false;
@@ -82,8 +83,28 @@ const CHECK = String.raw`(() => {
   });
   for (let i = 0; i < buttons.length; i++) for (let j = i + 1; j < buttons.length; j++) {
     const a = rects[i], c = rects[j];
+    // The round HUD action buttons are circles: compare by centre distance, not by bounding box.
+    if (buttons[i].classList.contains('act') && buttons[j].classList.contains('act')) {
+      const d = Math.hypot((a.left + a.right - c.left - c.right) / 2, (a.top + a.bottom - c.top - c.bottom) / 2);
+      if (d < (a.width + c.width) / 2 - 1) bad.push('(c) overlap ' + name(buttons[i]) + ' x ' + name(buttons[j]));
+      continue;
+    }
     const w = Math.min(a.right, c.right) - Math.max(a.left, c.left), h = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top);
     if (w > 1 && h > 1) bad.push('(c) overlap ' + name(buttons[i]) + ' x ' + name(buttons[j]));
+  }
+  if (tutorial) {
+    // V5.9 tutorial overlay: banner, Skip and finger hint must be on screen, must not touch each other or the pause button, and Skip is a 44 px target.
+    const box = id => { const e = document.getElementById(id); return e && visible(e) ? e.getBoundingClientRect() : null; };
+    const tb = box('tut'), sk = box('tutSkip'), pz = box('pause'), fg = box('tutFinger');
+    const hit = (a, b) => a && b && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+    if (!tb) bad.push('(d) tutorial banner not visible');
+    else if (tb.left < 0 || tb.top < 0 || tb.right > vw || tb.bottom > vh) bad.push('(b) tutorial banner off-screen');
+    if (hit(tb, sk)) bad.push('(c) overlap tutorial banner x Skip');
+    if (hit(tb, pz)) bad.push('(c) overlap tutorial banner x Pause');
+    if (!sk) bad.push('(d) Skip button not visible');
+    else if (sk.width < 43.5 || sk.height < 43.5) bad.push('(d) Skip below 44 px: ' + Math.round(sk.width) + 'x' + Math.round(sk.height));
+    if (fg && (fg.left < 0 || fg.top < 0 || fg.right > vw || fg.bottom > vh)) bad.push('(b) finger hint off-screen');
+    const hs = document.getElementById('score'); if (hs && visible(hs)) bad.push('(d) scoreboard visible during the tutorial');
   }
   if (dialog) {
     // Content clipped by the paged body or the panel counts as a failure too (nothing may be hidden by overflow:hidden).
@@ -169,6 +190,11 @@ const CHECK = String.raw`(() => {
       if (vp.banner && !inBanner) continue;
       await ads(true);
       await run(id, () => page.evaluate(n => window.__qa.open(n), name), vp.banner && inBanner);
+    }
+    // V5.9 tutorial overlay, every phase (finger hint position changes per phase).
+    if (!vp.banner) for (const ph of ['swipe', 'stepback', 'shoot', 'block', 'ready']) {
+      await run('tutorial.' + ph, async () => { await page.evaluate(p => window.__qa.open('tutorial', p === 'swipe' ? null : p), ph); await page.waitForTimeout(250); }, false);
+      await page.evaluate(() => window.__qa.open('home'));
     }
     if (vp.banner) { await ctx.close(); if (errors.length) console.log('page errors: ' + errors.slice(0, 3).join(' | ')); continue; }
     // Rival card ("preparing") must be checked inside its 1.8 s window, then wait for the match to start.

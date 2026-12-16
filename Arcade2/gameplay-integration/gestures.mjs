@@ -17,3 +17,15 @@ export const HOLD_MS=140
 export function gestureMode(s){return s&&s.hasBall===true&&s.live===false?'swipe':'instant'}
 // On offence a finger held HOLD_MS without a swipe fires the plain tap, so a tap never waits for release longer than that.
 export function holdDue(t,now){return !!t&&t.done===false&&Number.isFinite(t.t0)&&Number.isFinite(now)&&now-t.t0>=HOLD_MS}
+// V5.9 defect fix. Real-touch probe (qa59/swipe_probe.cjs, Chrome + CDP touch, phone frame rate) showed that any drag still
+// under the 22 px threshold when the 140 ms hold timer fires was turned into a plain tap and the rest of the drag was thrown
+// away (15 px at 140 ms -> tap; 23 px at 140 ms -> swipe). A deliberate, slightly slow swipe therefore never became a dribble move.
+// A finger that has started to move (>= DRAG_ARM_PX) is a drag in progress: the hold timer waits for it (up to DRAG_GRACE_MS
+// after touch-down). Release before the threshold is still a tap, and a finger that rests without moving still taps at HOLD_MS.
+export const DRAG_ARM_PX=6
+export const DRAG_GRACE_MS=450
+// null: nothing due. 'tap': fire the plain tap now. 'wait': a drag is in progress, look again shortly.
+export function holdAction(t,now){
+ if(!holdDue(t,now))return null
+ return Number.isFinite(t.travel)&&t.travel>=DRAG_ARM_PX&&now-t.t0<DRAG_GRACE_MS?'wait':'tap'
+}
