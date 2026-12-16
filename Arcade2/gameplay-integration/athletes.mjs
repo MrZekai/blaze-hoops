@@ -100,6 +100,7 @@ function athlete(model,scene,home,shade,maps,mobile){
  function animate(a,game){
   const own=a===game.owner&&!game.shot&&!game.dead,act=a.act,t=act?.t||0,kind=act?.kind
   const shot=kind==='shot',fake=kind==='pump',dunk=kind==='dunk',finish=dunk||kind==='lay'
+  const reverse=act?.style==='reverse',sideFinish=act?.style==='side',finishingHand=act?.hand??-1
   const contest=kind==='block'||kind==='board',steal=kind==='steal',box=game.shot?.boxed?.includes(a.id)
   const speed=sat(Math.hypot(a.vx,a.vz)/4.85),air=a.jump,up=smooth(air*3.1)
   const fwd=a.fx*a.vx+a.fz*a.vz,across=a.fz*a.vx-a.fx*a.vz
@@ -116,9 +117,10 @@ function athlete(model,scene,home,shade,maps,mobile){
   const hang=dunk&&act.grip&&!act.blocked?smooth((t-.53)/.06)*(1-smooth((t-.69)/.048)):0
   const swing=hang*Math.sin(PI*sat((t-.54)/.25)),reach=contest?smooth(t/.114)*(1-smooth((t-.395)/.155)):0
   const cock=steal?Math.sin(PI*sat(t/.315)):0,swipe=steal?smooth((t-.213)/.085)*(1-smooth((t-.372)/.128)):0
-  const bend=shot||finish?Math.sin(PI*sat(t/.182)):contest?Math.sin(PI*sat(t/.078)):0
+  const bend=shot||finish?Math.sin(PI*sat(t/(dunk?act.plant:.182))):contest?Math.sin(PI*sat(t/.078)):0
   const set=shot?(act.released?.49+(t-act.apex)*.86:t*.95):0
-  const motion=dunk?['127_21',t*1.07]:finish?['124_06',t*.964]:shot||fake?['124_05',fake?.12+.14*fakeUp:set]:
+  const motion=reverse&&t<act.plant?['16_08',.21+.32*t/act.plant]:
+   sideFinish?['124_06',t*1.04]:dunk?['127_21',.16+(t-act.plant)*1.07]:finish?['124_06',t*.964]:shot||fake?['124_05',fake?.12+.14*fakeUp:set]:
    contest?['127_21',.25+t*1.1]:a.cross>0?['06_14',.31+.35*(1-a.cross/.33)]:
    braking>0||miss?['16_08',.23+(1-braking)*.38]:!own?['102_28',.48-.39*Math.cos(stride*.5+now*.84)]:['06_02',.47-.43*Math.cos(dr*2.35)]
   root.position.set(0,0,0);root.rotation.y=0;root.updateWorldMatrix(true,false)
@@ -139,27 +141,27 @@ function athlete(model,scene,home,shade,maps,mobile){
   const sway=.05*Math.cos(stride)*speed+.029*Math.sin(dr*3)+.076*cross*a.side+(guard?.046*Math.sin(dr*4.4):-.034*a.side)
   let lean=clamp((guard?.485:.342)+.12*speed+capture.neck_01.z*.66+.1*miss+.105*cross-.34*up-.16*fakeUp+.14*swipe-.23*blocked,-.22,.65)
   const liftArms=finish?smooth((t-.285)/.148)*(1-smooth((t-.683)/.158)):shot?smooth((t-.216)/.18)*(1-smooth((t-.65)/.25)):kind==='board'?reach*smooth((ball.y-air-1.24)/.76):reach
-  if(finish||shot)lean+=(.106-lean)*liftArms-.2*hang
+  if(finish||shot)lean+=((reverse?-.20:.106)-lean)*liftArms+(reverse?.15:-.20)*hang
   const hips=V(sway*(1-liftArms),height,(guard?-.166:-.106)+.055*swing-.059*land+.063*liftArms-.046*hang)
   const hipTurn=clamp(.103*jumpShot+.133*Math.sin(stride)*speed+.27*cross*a.side-across*.041,-.42,.42)
   b.pelvis.position.copy(b.pelvis.parent.worldToLocal(hips))
   b.pelvis.updateWorldMatrix(false,false)
   orient(b.pelvis,quat().setFromAxisAngle(UP,hipTurn).multiply(hipQ))
   const shoulders=capture.upperarm_l.clone().sub(capture.upperarm_r)
-  const twist=clamp(.156*jumpShot-Math.atan2(shoulders.z,shoulders.x)*(.59-.49*jumpShot)+.17*speed*Math.sin(stride+PI)+.21*swipe-.27*cross*a.side,-.57,.57)
-  const roll=clamp(across*.028+capture.neck_01.x*.45+.09*miss+.105*swipe,-.28,.28)
+  const twist=clamp((sideFinish?.26*finishingHand*liftArms:0)+.156*jumpShot-Math.atan2(shoulders.z,shoulders.x)*(.59-.49*jumpShot)+.17*speed*Math.sin(stride+PI)+.21*swipe-.27*cross*a.side,-.57,.57)
+  const roll=clamp((sideFinish?.067*finishingHand*up:0)+across*.028+capture.neck_01.x*.45+.09*miss+.105*swipe,-.28,.28)
   const spinal=V(roll,1,lean).normalize()
   aim(b.spine_01,b.neck_01,spinal.clone())
   orient(b.spine_02,quat().setFromAxisAngle(spinal,twist-hipTurn).multiply(worldQ(b.spine_02)))
   aim(b.neck_01,b.head,V(roll*.45,1,.16+Math.max(0,lean)*.5))
   const look=local(own||finish||shot?[a.dir*8,guard?1.39:3.04,0]:game.ball.p)
-  const hq=quat().setFromEuler(new T.Euler(clamp((1.48+air-look.y)*.112,-.35,.17)-fakeUp*.17+(own&&!act?.146:guard?.059:0),clamp(Math.atan2(look.x,look.z)*.46,-.58,.58),-roll*.48,'YXZ'))
+  const hq=quat().setFromEuler(new T.Euler(clamp((1.48+air-look.y)*.112,-.35,.17)-fakeUp*.17+(own&&!act?.146:guard?.059:0),reverse?act.side*.52:clamp(Math.atan2(look.x,look.z)*.46,-.58,.58),-roll*.48,'YXZ'))
   orient(b.head,hq.multiply(headQ))
   // Elevate and protract the clavicle. A reach starting only at the
   // humerus runs out of arm before the palm can drive the ball down.
   for(const s of signs){
    const k=s===1?'_l':'_r'
-   const single=finish&&!act.twoHands&&s===1||kind==='block'&&s!==Math.sign(ball.x||-1)
+   const single=finish&&!act.twoHands&&s!==finishingHand||kind==='block'&&s!==Math.sign(ball.x||-1)
    const c=b['clavicle'+k],u=b['upperarm'+k]
    const extension=shot&&s===1?liftArms*.46:liftArms
    if(extension>0&&!single)aim(c,u,pos(u).sub(pos(c)).lerp(V(s*.136,(finish?.125:.076)-.064*hang-.05*recoil,.081-.022*hang-.04*recoil),extension))
@@ -174,11 +176,11 @@ function athlete(model,scene,home,shade,maps,mobile){
    if(shot)step.lerp(V(s*.215,.085,-s*.057+.027),jumpShot)
    if(air>0){
     plant[i]=null
-    const kneeDrive=finish&&!act.twoHands?(s<0?.29:-.18):0
-    step.lerp(V(s*.159+source.x*.18,.085+up*clamp((source.y+.9)*.58,.04,.36),clamp(source.z*.58,-.34,.27)+kneeDrive+.36*swing-.094),up)
+    const kneeDrive=reverse?-.17:finish&&!act.twoHands?(s===finishingHand?.29:-.18):0
+    step.lerp(V(s*.159+source.x*.18,.085+up*clamp((source.y+.9)*.58,.04,.36),clamp(source.z*.58,-.34,.27)+kneeDrive+(reverse?-.16:.36)*swing-.094),up)
     if(shot)step.lerp(V(s*.175+.018*source.x,.086+.071*up,-s*.055-.115+.084*source.z),up)
     step.y+=air
-    if(finish&&s<0)step.y+=.175*up
+    if(finish)step.y+=up*(reverse?.14:act.twoHands?.052:s===finishingHand?.175:0)
     turn[i]*=.85
    }else{
     // Anchor each planted foot in court space. Release it for the next step
@@ -226,10 +228,10 @@ function athlete(model,scene,home,shade,maps,mobile){
    if(box&&!contest)goal.set(s*.767,1.12,-.17)
    function holdBall(two=false,contact=ball){
     const high=smooth((contact.y-air-1.08)/.95)
-    const power=s<0&&!two
+    const power=s===finishingHand&&!two
     const side=V(s*.91,-.095,-.38)
     const support=power?V(-.22,-.81,-.55):V(.91,-.155,-.39)
-    if(dunk)support.set(s*(two?.81:.274),-.16,-.91)
+    if(dunk)support.set(s*(two?.81:.274),-.16,reverse&&contact.z<0?.91:-.91)
     if(a.caught)support.set(s*.96,-.01,-.215)
     const surface=side.lerp(support,high).normalize()
     normal.copy(surface).negate()
@@ -250,18 +252,18 @@ function athlete(model,scene,home,shade,maps,mobile){
    if(a.caught&&own){
     if(s===a.side||now-a.securedAt<.186)holdBall(true)
    }else if(act?.gather||fake){
-    const guideHand=finish&&!act.twoHands&&s===1
+    const guideHand=finish&&!act.twoHands&&s!==finishingHand
     if(!act.released){
      holdBall(fake||act.twoHands||finish&&t<.22)
      if(guideHand){
       const w=smooth((t-.155)/.158)
-      goal.lerp(V(.58,1.09+air,-.124),w)
-      dir.lerp(V(.7,-.58,-.25),w).normalize();guide.lerp(V(.89,1.41+air,-.41),w)
+      goal.lerp(V(s*.58,1.09+air,-.124),w)
+      dir.lerp(V(s*.7,-.58,-.25),w).normalize();guide.lerp(V(s*.89,1.41+air,-.41),w)
      }
     }else{
      const after=t-act.apex,keep=1-smooth((after-.143)/.257)
      const follow=V(s*(s<0?.125:.32),2.139+air-(s>0?.127:.015),.395)
-     if(guideHand)follow.set(.51,1.15+air,-.175)
+     if(guideHand)follow.set(s*.51,1.15+air,-.175)
      goal.lerp(follow,keep*(1-.45*blocked))
      if(!guideHand){
       guide.lerp(V(s*.395,1.255+air,.745),keep)
@@ -273,10 +275,10 @@ function athlete(model,scene,home,shade,maps,mobile){
       const pull=1-smooth((t-.697)/.115)
       // Middle knuckle rests above the rim. Four fingers fold over the
       // inner edge while the thumb stays outside.
-      guide.lerp(V(s*.579,1.71+air,-.643),pull)
-      goal.lerp(pin.clone().add(V(s*.006,-.06,-.094)),pull)
-      dir.lerp(V(-s*.061,.624,.79),pull).normalize()
-      normal.set(0,-.846,.534);curl=.92*pull;spread=.32
+      guide.lerp(V(s*.579,1.71+air,reverse?.52:-.643),pull)
+      goal.lerp(pin.clone().add(V(s*.006,-.06,reverse?.094:-.094)),pull)
+      dir.lerp(V(-s*.061,.624,reverse?-.79:.79),pull).normalize()
+      normal.set(0,-.846,reverse?-.534:.534);curl=.92*pull;spread=.32
      }
      // Avoid a one-frame pop to the follow-through or a dropped hand
      // during a block freeze. Finish the gesture from its measured release.
@@ -356,7 +358,7 @@ function athlete(model,scene,home,shade,maps,mobile){
     }
    }
    ik(upper,elbow,hand,goal,guide)
-   if(!act&&!a.caught&&(!own||a.side!==s&&a.cross<=0)&&!game.shot?.loose||finish&&s===1&&!act.twoHands&&t>.33){
+   if(!act&&!a.caught&&(!own||a.side!==s&&a.cross<=0)&&!game.shot?.loose||finish&&s!==finishingHand&&!act.twoHands&&t>.33){
     const axis=pos(hand).sub(pos(elbow)).normalize()
     dir.lerp(axis,.79).normalize()
     normal.set(-s,-.28,.6).normalize()

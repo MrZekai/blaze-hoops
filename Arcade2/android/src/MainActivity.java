@@ -1,4 +1,4 @@
-package com.bangiapps.blazehoops.athletes.mobile;
+package com.bangiapps.blazehoops.athletes.mobile52;
 import android.app.Activity;
 import android.os.Bundle;
 import android.view.View;

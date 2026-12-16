@@ -415,16 +415,16 @@ test('half court: defensive rebound requires a clear; offensive rebound resets t
   assert.equal(offensive.duel.state.clearRequired, null, 'no clear on an offensive board');
 });
 
-test('half court: ball beyond the half line is Out', () => {
+test('half court: the boundary contains an overshooting dribble without a turnover', () => {
   const {duel, events, me} = make('half-out');
   run(duel, 30);
   // The bounded carrier cannot reach the line by itself (x >= 0.32), so push the live ball over it.
   duel.ball.p[0] = -3;                 // well past the line (-0.3)
   duel.step();
-  assert.equal(of(events, 'Out').length, 1);
-  const pc = of(events, 'possessionChanged')[0];
-  assert.equal(pc.reason, 'Turnover');
-  assert.equal(pc.to, 'cpu1');
+  assert.equal(of(events, 'Out').length, 0);
+  assert.equal(of(events, 'possessionChanged').length, 0);
+  assert.equal(duel.owner, me);
+  assert.ok(duel.ball.p[0] >= V4.half.halfLine + .12);
   assert.equal(me.x >= V4.half.minX - 1e-9, true, 'player is clamped to the half court');
   const out = make('half-out-inside');
   out.duel.ball.p[0] = V4.half.halfLine + .1;

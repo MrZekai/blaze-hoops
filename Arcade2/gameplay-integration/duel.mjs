@@ -13,6 +13,16 @@ const vec=(x,z)=>{let l=length(x,z)||1;return [x/l,z/l]}
 const meter=0.52
 export const timing=t=>sat(t/meter*.65)
 export const hoopDistance=a=>length(a.dir*COURT.hoopX-a.x,a.z)
+// Choose once at gather. Use the same read for the button and for either player.
+export function dunkStyle(a){
+ const front=COURT.hoopX-a.dir*a.x,dist=length(front,a.z),speed=length(a.vx,a.vz)
+ if(dist>=2.02)return null
+ if(dist<.29&&a.vx*a.dir>1.2||front<-.04&&(dist<1.35||speed>1.65))return 'reverse'
+ if(dist>=1.24&&(speed<=1.65||front*a.vx*a.dir-a.z*a.vz<.35*dist))return null
+ if(dist>.3&&Math.abs(a.z)>front*.72)return 'side'
+ return speed>1.65&&dist>.5?'drive':'power'
+}
+const ease=t=>{t=sat(t);return t*t*(3-2*t)}
 export function at(a,side,height,forward){
  return [a.x+a.fz*side+a.fx*forward,height,a.z-a.fx*side+a.fz*forward]
 }
@@ -20,7 +30,7 @@ export function at(a,side,height,forward){
 // +X is the player's left. The rendering and load paths use the same point.
 export function gripPoint(h,a,side){
  const rim=frame(h),v=rim.toLocal([a.x,rim.center[1],a.z])
- const angle=Math.atan2(v[2],v[0])+side*(a.act.twoHands?.56:.19)
+ const angle=Math.atan2(v[2],v[0])+side*(a.act.style==='reverse'?-1:1)*(a.act.twoHands?.56:.19)
  return rim.toWorld([Math.cos(angle)*RIM_RADIUS,0,Math.sin(angle)*RIM_RADIUS])
 }
 function player(id,i){
@@ -82,8 +92,20 @@ export class Duel{
  get owner(){return this.players[this.state.players.indexOf(this.state.possession)]}
  get done(){return this.state.phase==='finished'}
  bound(a){
-  a.x=clamp(a.x,this.half?V4.half.minX:-COURT.length*.5+.32,COURT.length*.5-.32)
-  a.z=clamp(a.z,-COURT.width*.5+.32,COURT.width*.5-.32)
+  const x=a.x,z=a.z
+  a.x=clamp(x,this.half?V4.half.minX:-COURT.length*.5+.32,COURT.length*.5-.32)
+  a.z=clamp(z,-COURT.width*.5+.32,COURT.width*.5-.32)
+  if((x-a.x)*a.vx>0)a.vx=0
+  if((z-a.z)*a.vz>0)a.vz=0
+ }
+ // Keep the whole ball inside. Loose balls rebound, controlled balls slide along the line.
+ wall(b,free=false){
+  const {p,v}=b,x=p[0],z=p[2],edge=COURT.width*.5-BALL_RADIUS
+  p[0]=clamp(x,(this.half?V4.half.halfLine:-COURT.length*.5)+BALL_RADIUS,COURT.length*.5-BALL_RADIUS)
+  p[2]=clamp(z,-edge,edge)
+  if((x-p[0])*v[0]>0)v[0]*=free?-.69:0
+  if((z-p[2])*v[2]>0)v[2]*=free?-.69:0
+  return x!==p[0]||z!==p[2]
  }
  hint(mode){if(this.half)this.emit({type:'HalfCourtCameraHint',mode,hoop:[COURT.hoopX,3.05,0],attacker:this.owner.id,defender:this.players[1-this.owner.i].id,checkSpot:[V4.half.checkX,0,0]})}
  check(first=false){
@@ -103,7 +125,7 @@ export class Duel{
  take(a){
   this.shot=null
   a.securedAt=this.time;a.faked=false;a.caught=null
-  this.ball=this.court.release(at(a,.46*a.side,.88,.34),[0,-3.46,0],0)
+  this.ball=this.court.release(at(a,.46*a.side,.88,.34),[0,-3.46,0],0);this.wall(this.ball)
   for(const p of this.players){p.brain?.reset();p.plan=null;p.cmd=empty}
  }
  send(input){
@@ -155,7 +177,12 @@ export class Duel{
   const clearing=observation.clearRequired
   const decision=a.brain.update(now,observation),policy=a.brain.policy??profilePolicy(this.difficulty,a.profile??'All-Rounder')
   if(decision){
-   const {action,mistaken}=decision
+   let {action,mistaken}=decision
+   if(other&&action==='Steal'){
+    const side=((a.x-d.x)*d.fz-(a.z-d.z)*d.fx)*d.side
+    if(d.act||d.cross>0||a.act||a.cool>0||this.time-d.securedAt<policy.checkSpaceS||
+       this.time-(a.lastSwipe??-Infinity)<policy.swipeGapS||side<-.05||observation.looseBallDistance>.92)action='Guard'
+   }
    this.emit({type:'Decision',player:a.id,action,ownership:decision.ownership,mistaken,reactionMs:decision.actualReactionMs??decision.reactionMs,learned:a.brain.defenseHint??null,profile:a.profile})
    a.plan={action,mistaken,side:Math.abs(a.z)>3?-Math.sign(a.z):a.plan?.side??(Math.abs(d.z-a.z)>.15?-Math.sign(d.z-a.z):this.rand()<.5?1:-1)}
    if(has&&!clearing&&!a.act&&['Shoot','Finish'].includes(action)){
@@ -209,6 +236,10 @@ export class Duel{
   }else{
    const target=guardTarget({level:this.difficulty,attacker:d,defender:a,plan,onFire:this.state.onFire[d.i],learned:a.brain.defenseHint??null,policy})
    tx=target.x;tz=target.z
+   if(this.time-d.securedAt<policy.checkSpaceS&&!d.act&&hoopDistance(d)>2.6){
+    const [u,v]=vec(d.dir*COURT.hoopX-d.x,-d.z)
+    tx=d.x+u*1.16;tz=d.z+v*1.16
+   }
   }
   return {x:(tx-a.x)*1.5,z:(tz-a.z)*1.5}
  }
@@ -219,8 +250,11 @@ export class Duel{
  defend(a,kind){
   if(a.act||a.cool>0)return false
   const L=V4.locks
-  begin(a,kind);a.cool=kind==='steal'?L.stealCool:kind==='board'?L.boardCool:0
+  begin(a,kind)
+  if(kind==='block')this.emit({type:'BlockTry',player:a.id})
+  a.cool=kind==='steal'?L.stealCool:kind==='board'?L.boardCool:0
   if(kind==='steal'){
+   a.lastSwipe=this.time
    a.act.swipe=vec(this.ball.p[0]-a.x,this.ball.p[2]-a.z)
    const victim=this.players[1-a.i]
    this.emit({type:'StealWindup',player:a.id,target:victim.id,windupMs:Math.round(V4.steal.windupS*1000),activeMs:Math.round(V4.steal.activeS*1000)})
@@ -254,11 +288,19 @@ export class Duel{
   if(a.act||a.cool>.48||this.state.clearRequired===a.id)return false
   const dist=hoopDistance(a)
   if(dist>3.1)return this.charge(a,meter-.09)
-  const speed=length(a.vx,a.vz),kind=dist<2.02&&dist>.35&&(speed>1.65||dist<1.24)?'dunk':'lay'
-  a.caught=null;begin(a,kind)
-  const [u,v]=vec(a.dir*8-a.x,-a.z)
-  const offset=kind==='dunk'?.41:Math.min(.85,Math.max(.58,dist*.55))
-  Object.assign(a.act,{gather:true,twoHands:kind==='dunk'&&speed<1.7,start:this.ball.p.slice(),end:[a.dir*8-u*offset,-v*offset],u,v})
+  const style=dunkStyle(a),hx=a.dir*COURT.hoopX
+  a.caught=null;begin(a,style?'dunk':'lay')
+  const reverse=style==='reverse',side=style==='side'
+  const flank=Math.sign(Math.abs(a.z)>.08?a.z:a.vz||-a.side*a.dir)
+  // A baseline drop step gets the shoulders in front of the glass before rising.
+  // At dead centre use the stance, since the vector to the rim has zero length.
+  const [nx,nz]=reverse?vec(-.23*a.dir,flank):dist<.29?[-a.dir,0]:vec(a.x-hx,a.z)
+  const offset=style?(reverse?.385:side?.435:.41):clamp(dist*.55,.58,.85)
+  const end=[hx+nx*offset,nz*offset]
+  const hand=side?-flank*a.dir:style==='drive'?a.side:-1
+  const plant=reverse?clamp(.135+.076*length(end[0]-a.x,end[1]-a.z),.165,.26):style==='power'?.17:.15
+  Object.assign(a.act,{style,hand,plant,gather:true,twoHands:reverse||style==='power',
+   start:this.ball.p.slice(),end,u:reverse?nx:-nx,v:reverse?nz:-nz})
   return true
  }
  attempt(a,button){
@@ -277,7 +319,7 @@ export class Duel{
   const a=this.players.find(p=>p.id===this.human)
   if(a?.act?.kind==='shot'&&!a.act.released&&a.act.auto===null){
    a.act=null;a.jump=0;a.landed=this.time
-   this.ball=this.court.release(at(a,.46*a.side,.88,.34),[0,-3.46,0],0)
+   this.ball=this.court.release(at(a,.46*a.side,.88,.34),[0,-3.46,0],0);this.wall(this.ball)
   }
  }
  press(button){
@@ -312,10 +354,12 @@ export class Duel{
   const kind=act?.kind,t=act?.t||0
   if(kind==='dunk'||kind==='lay'){
    // V4: the finishing lock is 0.85 s and control returns on landing.
-   let k=sat((t-.05)/.49);k=k*k*(3-2*k)
+   const reverse=act.style==='reverse',power=act.style==='power'
+   const k=reverse?ease(t/act.plant):power?ease(t/.30):ease((t-.035)/.465)
    a.x=act.from[0]*(1-k)+act.end[0]*k;a.z=act.from[1]*(1-k)+act.end[1]*k
-   a.vx=a.vz=0;a.fx=act.u;a.fz=act.v
-   a.jump=(kind==='dunk'?1.075:.66)*Math.max(0,1-((t-.50)/.35)**2)
+   a.vx=a.vz=0;face(a,act.u,act.v)
+   const span=t<.50?.50-act.plant:.35
+   a.jump=(kind==='dunk'?1.075:.66)*Math.max(0,1-((t-.50)/span)**2)
    if(act.grip&&!act.blocked){
     // Load the fingers before releasing. The fall starts from the actual
     // supported pose. Preserve V4's return of control at 850 ms.
@@ -367,7 +411,7 @@ export class Duel{
   if(kind==='dunk'){
    const c=frame(h).center
    velocity=[(c[0]-p[0])*9,-3.3,(c[2]-p[2])*9]
-   feedback=act.twoHands?'TWO HANDS':'POWER FINISH'
+   feedback=act.style==='reverse'?'REVERSE':act.style==='side'?(act.hand>0?'LEFT HAND':'RIGHT HAND'):act.twoHands?'TWO HANDS':'POWER FINISH'
   }else{
    const lay=kind==='lay',tight=lay?.05:.034+Math.max(0,dist-4)*.008,S=V4.shot
    const spread=tight+pr.value*S.pressureSpread+(pr.contestJump?S.contestJumpSpread:0)+Math.max(0,dist-7.7)*.066
@@ -393,7 +437,7 @@ export class Duel{
   if(this.trace?.player===a.id)this.trace.move=basePoints===2?'Shooter':kind==='dunk'||kind==='lay'||shotDist<=3.1||this.trace.start-this.trace.min>=1.8?'Drive':'Other'
   this.shot={id:shotId,a,points:basePoints,loose:false,kind,blocked,target:null}
   this.ball=this.court.release(p,velocity,shotId,[-a.fz*13,0,a.fx*13])
-  this.emit({type:'Release',player:a.id,kind,feedback,quality:pr.value,contested:pr.state==='contested',contestJump:pr.contestJump,green:ctx?ctx.greenWidth:null,timingErrorMs:Math.round(err*1000)||0,shotId,position:p,distance:shotDist,basePoints,backcourt:act.from[0]*a.dir<=0,shotClockMs:this.state.shotClockMs,remainingMs:this.state.phase==='regulation'?this.state.remainingMs:null})
+  this.emit({type:'Release',player:a.id,kind,style:act.style,feedback,quality:pr.value,contested:pr.state==='contested',contestJump:pr.contestJump,green:ctx?ctx.greenWidth:null,timingErrorMs:Math.round(err*1000)||0,shotId,position:p,distance:shotDist,basePoints,backcourt:act.from[0]*a.dir<=0,shotClockMs:this.state.shotClockMs,remainingMs:this.state.phase==='regulation'?this.state.remainingMs:null})
   if(blocked)this.impact(d,a,p)
   act.released=true;act.apex=act.t;act.blocked=blocked;act.releasePos=p.slice()
  }
@@ -406,11 +450,6 @@ export class Duel{
  }
  gather(a,d){
   const act=a.act,t=act.t,k=act.kind
-  let end
-  if(k==='dunk'){
-   const c=frame(this.court.h[a.i]).center
-   end=[c[0]-.068*a.fx,3.205,c[2]-.068*a.fz]
-  }else if(k==='lay')end=at(a,-.135,2.77,.33)
   if(k==='shot'){
    // Gather at the right hip, set in front of the shooting eye, then
    // extend toward the basket. Use the same path for timed and CPU shots.
@@ -424,21 +463,37 @@ export class Duel{
    this.ball.p[2]+=a.fz*.066*Math.sin(Math.PI*lift)
   }else{
    const pocket=mix(act.start,at(a,a.side*.16,1.08+Math.min(t,.17)*.72,.44),sat(t/.15))
-   // Lead the leg drive with a gather at the hip. The ball passes the
-   // shooting shoulder, clears the iron, then follows the wrist down.
-   const dunk=k==='dunk',u=sat((t-.13)/.34),v=sat((t-.38)/.16)
-   const cock=at(a,act.twoHands?0:dunk?-.245:-.184,(dunk?2.087:2.08)+a.jump,dunk?.165:.24)
-   const high=mix(pocket,cock,u*u*(3-2*u))
-   high[1]+=(dunk?.096:.05)*Math.sin(Math.PI*v)
-   this.ball.p=mix(high,end,v*v*(3-2*v))
+   if(k==='dunk'){
+    const reverse=act.style==='reverse',side=act.style==='side'
+    const c=frame(this.court.h[a.i]).center
+    const [nx,nz]=vec(act.end[0]-c[0],act.end[1]-c[2])
+    // Lift outside the net, clear the top of the iron, then turn the wrist over.
+    // On a reverse the ball travels overhead from in front of the chest.
+    const radius=reverse?.64:side?.46:.43,lateral=reverse?0:act.twoHands?a.side*.26:act.hand*.24
+    const high=at(a,lateral,2.16+a.jump,reverse?.25:.015)
+    const lift=ease((t-act.plant+.045)/(.455-act.plant))
+    const over=ease((t-.37)/.058),down=ease((t-.428)/.112)
+    high[0]+=(c[0]+nx*radius-high[0])*over
+    high[2]+=(c[2]+nz*radius-high[2])*over
+    const above=mix(pocket,high,lift)
+    // Gather to the side of the face and keep the rising ball outside the net.
+    const r=length(above[0]-c[0],above[2]-c[2])
+    const clearance=(RIM_RADIUS+BALL_RADIUS+.025)*ease((above[1]-2.08)/.39)
+    if(r<clearance){
+     above[0]=c[0]+clearance*(r>.001?(above[0]-c[0])/r:nx)
+     above[2]=c[2]+clearance*(r>.001?(above[2]-c[2])/r:nz)
+    }
+    this.ball.p=mix(above,[c[0]+nx*.054,c[1]+.164,c[2]+nz*.054],down)
+    this.ball.p[1]+=(reverse?.156:.112)*Math.sin(Math.PI*sat((t-.39)/.15))
+   }else{
+    const high=mix(pocket,at(a,-.184,2.08+a.jump,.24),ease((t-.13)/.34))
+    high[1]+=.05*Math.sin(Math.PI*sat((t-.38)/.16))
+    this.ball.p=mix(high,at(a,-.135,2.77,.33),ease((t-.38)/.16))
+   }
   }
   if(k==='shot')this.publishContext(a)
-  // A gather block needs the hand at or above the ball, within reach, while the ball is high.
-  const hand=d.act?.kind==='block'?this.reach(d):null
-  const B=V4.block,jumper=k==='shot'
-  // Jumpers: only near the set point with the hand above the ball. Finishes (layup/dunk)
-  // can be met on the way up by a hand within reach, as a rim protector would.
-  if(hand&&(jumper?t>B.gatherFrom&&this.ball.p[1]>B.minBallY&&hand[1]>=this.ball.p[1]-B.under:t>B.finishFrom&&this.ball.p[1]>B.finishMinY&&hoopDistance(d)>=B.finishUnderRim&&hoopDistance(d)<hoopDistance(a)+.1)&&length(...this.ball.p.map((x,i)=>x-hand[i]))<(jumper?B.reach:B.finishReach)){this.release(a,d,true);return}
+  this.wall(this.ball)
+  if(this.canBlock(d,k,t)){this.release(a,d,true);return}
   if(k==='shot'&&act.auto===null&&t>=.82)act.auto=.82
   if(k==='shot'?act.auto!==null&&t>=Math.max(.36,act.auto):t>=.54)this.release(a,d)
  }
@@ -473,14 +528,25 @@ export class Duel{
   const p=this.ball.p
   const [x,z]=vec(p[0]-a.x,p[2]-a.z)
   if(a.act?.kind==='steal')return [a.x+a.act.swipe[0]*V4.steal.arm,clamp(p[1],V4.steal.handLow,1.45),a.z+a.act.swipe[1]*V4.steal.arm]
-  return [a.x+x*V4.block.arm,2.04+a.jump,a.z+z*V4.block.arm]
+  // Follow the ball with the visible hand. Reaching forward costs vertical reach.
+  const r=Math.min(V4.block.arm,length(p[0]-a.x,p[2]-a.z))
+  const ceiling=1.56+a.jump+Math.sqrt(.68**2-Math.max(0,r-.11)**2)
+  return [a.x+x*r,clamp(p[1]+.035,1.64+a.jump,ceiling),a.z+z*r]
+ }
+ canBlock(d,kind,t){
+  const B=V4.block,p=this.ball.p,shot=kind==='shot'
+  if(d.act?.kind!=='block'||d.act.t<B.loadS||d.jump<.055||d.act.t>.47)return false
+  if(t<(shot?B.gatherFrom:B.finishFrom)||p[1]<(shot?B.minBallY:B.finishMinY))return false
+  if((p[0]-d.x)*d.fx+(p[2]-d.z)*d.fz<-.04)return false
+  const hand=this.reach(d)
+  return hand[1]>=p[1]-B.under&&length(hand[0]-p[0],hand[1]-p[1],hand[2]-p[2])<(shot?B.reach:B.finishReach)
  }
  // Physics look-ahead on a copy of the live ball: where it comes down to a catchable height.
  predict(){
   const b=this.ball,R=V4.rebound
   const c=new PhysicalBall(b.p,b.v,b.hoops,-1,b.spin)
   for(let t=0;t<R.predictMaxS;t+=DT){
-   c.step(DT)
+   c.step(DT);this.wall(c,true)
    if(c.v[1]<0&&c.p[1]<=R.catchHeight&&c.time>.12)break
   }
   return {x:+c.p[0].toFixed(3),z:+c.p[2].toFixed(3),timeMs:Math.round(c.time*1000)}
@@ -506,14 +572,13 @@ export class Duel{
  fly(){
   const b=this.ball,s=this.shot,n=b.events.length
   const d=this.players[1-s.a.i]
-  if(!s.loose&&d.act?.kind==='block'&&b.v[1]>0&&b.time<.38){
-   const hand=this.reach(d)
-   if(hand[1]>=b.p[1]-V4.block.under&&b.p[1]>V4.block.minBallY&&length(...b.p.map((x,i)=>x-hand[i]))<V4.block.reach){
-    b.v=[-s.a.fx*2.4,-2.91,-s.a.fz*2.4]
-    s.blocked=true;this.impact(d,s.a,b.p)
-   }
+  if(!s.loose&&!s.blocked&&b.v[1]>0&&b.time<.38&&this.canBlock(d,s.kind,Infinity)){
+   b.v=[-s.a.fx*2.4,-2.91,-s.a.fz*2.4]
+   s.blocked=true;this.impact(d,s.a,b.p)
   }
   this.court.advance(b,this.loads())
+  const wall=this.wall(b,true)
+  if(wall)this.emit({type:'WallBounce',shotId:s.id})
   let bounced=false
   for(const e of b.events.slice(n)){
    this.emit(e)
@@ -523,16 +588,12 @@ export class Duel{
    }
    if(e.type==='Rim'||e.type==='Board')bounced=true
   }
-  const [x,y,z]=b.p,out=Math.abs(x)>9.5||Math.abs(z)>5||this.half&&x<V4.half.halfLine
-  if(!s.loose&&(s.blocked||out||b.time>3.5||(y<2.74&&b.v[1]<0&&b.time>.16))){
+  const [x,y,z]=b.p
+  if(!s.loose&&(s.blocked||wall||b.time>3.5||(y<2.74&&b.v[1]<0&&b.time>.16))){
    this.send({type:'shotMissed',player:s.a.id,eventId:'shot'+s.id})
    s.loose=true;this.emit({type:'Miss',player:s.a.id})
-   if(!out)this.retarget('miss')
-  }else if(s.loose&&bounced&&!out)this.retarget('bounce')
-  if(out){
-   this.send({type:'turnover',player:this.owner.id,eventId:'out'+s.id})
-   this.shot=null;this.dead=.72;this.emit({type:'Out'});return
-  }
+   this.retarget('miss')
+  }else if(s.loose&&(bounced||wall))this.retarget('bounce')
   if(!s.loose)return
   this.boxOut()
   const R=V4.rebound
@@ -559,11 +620,11 @@ export class Duel{
    const t=a.act?.t
    if(a.act?.kind!=='dunk'||!a.act.released||a.act.blocked||t<.551||t>.711)return 0
    const h=this.court.h[a.i],lever=RIM_RADIUS*(1+Math.abs(a.fx))
-   for(const side of a.act.twoHands?[-1,1]:[-1]){
+   for(const side of a.act.twoHands?[-1,1]:[a.act.hand]){
     const anchor=gripPoint(h,a,side),shoulder=at(a,.21*side,1.51+a.jump,.055)
     if(length(...anchor.map((v,i)=>v-shoulder[i]))>.685)return 0
    }
-   if(!a.act.grip){a.act.grip=true;this.emit({type:'Dunk',player:a.id})}
+   if(!a.act.grip){a.act.grip=true;this.emit({type:'Dunk',player:a.id,style:a.act.style,hand:a.act.twoHands?0:a.act.hand})}
    return lever*175*Math.sin(Math.PI*(t-.551)/.16)
   })
   // Torques are per live basket. In half court both players hang on the east rim.
@@ -575,7 +636,7 @@ export class Duel{
   if(this.dead>0){
    this.dead=Math.max(0,this.dead-DT)
    for(const a of this.players)if(a.act)this.locomotion(a,this.players[1-a.i],empty)
-   this.court.advance(this.ball,this.loads())
+   this.court.advance(this.ball,this.loads());this.wall(this.ball,true)
    if(!this.dead&&!this.done)this.check()
    return
   }
@@ -599,20 +660,24 @@ export class Duel{
   const sep=gap(a,d)
   if(sep<.65){
    let [x,z]=sep>.001?vec(a.x-d.x,a.z-d.z):[a.dir,0]
-   let f=(.65-sep)*.5
-   a.x+=x*f;a.z+=z*f;d.x-=x*f;d.z-=z*f;this.bound(a);this.bound(d)
+   // The finish has a planted take-off and a fixed rim contact, so a closing
+   // defender cannot shift the dunker's head or hands through the backboard.
+   const f=.65-sep,push=a.act?.kind==='dunk'?0:f*.5
+   a.x+=x*push;a.z+=z*push;d.x-=x*(f-push);d.z-=z*(f-push);this.bound(a);this.bound(d)
   }
   if(this.trace?.player===a.id)this.trace.min=Math.min(this.trace.min,hoopDistance(a))
   if(this.shot){this.fly();return}
-  if(a.act?.kind==='pump')this.hold(a)
+  if(a.act?.kind==='pump'){this.hold(a);this.wall(this.ball)}
   else if(a.act?.gather&&!a.act.released){
    this.gather(a,d)
    if(this.shot)this.fly()
    else this.court.advance(null)
   }else{
    this.dribble(a)
+   if(this.wall(this.ball)&&this.time-(this.lastEdge??-1)>.65){
+    this.lastEdge=this.time;this.emit({type:'Boundary',player:a.id})
+   }
    if(this.state.clearRequired===a.id&&shotPoints([a.x,0,a.z],this.court.h[d.i])===3&&shotPoints(this.ball.p,this.court.h[d.i],BALL_RADIUS)===3)this.send({type:'ballCleared',player:a.id,eventId:'clear'+ ++this.nextId})
-   if(Math.abs(this.ball.p[0])>COURT.length*.5||Math.abs(this.ball.p[2])>COURT.width*.5||this.half&&this.ball.p[0]<V4.half.halfLine){this.send({type:'turnover',player:a.id,eventId:'out'+ ++this.nextId});this.shot=null;this.dead=.72;this.emit({type:'Out'});return}
    const S=V4.steal
    if(d.act?.kind==='steal'&&!d.act.hit&&d.act.t>S.windupS&&d.act.t<S.windupS+S.activeS&&a.cross<=0&&this.time-a.securedAt>.42){
     const hand=this.reach(d)

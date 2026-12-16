@@ -58,21 +58,20 @@ test('released shot crosses real hoop sensor before scoring; physical game repla
   }
 });
 
-test('early release physically misses and goes out before possession turns over', () => {
+test('early release physically misses and rebounds off the boundary in play', () => {
   const {duel, events} = idleDuel('miss-turnover');
   duel.press('shot');
   // V4: releasing inside the first 0.20 s is now a pump fake, so the earliest real
   // release is held for 25 fixed steps (0.208 s). It is still a physical EARLY miss.
   for (let i = 0; i < 25; i++) duel.step();
   duel.press('release');
-  until(duel, () => events.some(event => event.type === 'Out'), 120 * 6);
+  until(duel, () => events.some(event => event.type === 'WallBounce'), 120 * 6);
   assert.equal(events.find(event => event.type === 'Release').feedback, 'EARLY');
   assert.equal(events.filter(event => event.type === 'Miss').length, 1);
   assert.equal(events.filter(event => event.type === 'Score').length, 0);
-  const turnover = events.find(event => event.type === 'possessionChanged');
-  assert.equal(turnover.reason, 'Turnover');
-  assert.equal(turnover.to, 'cpu1');
-  assert.ok(events.findIndex(event => event.type === 'Miss') < events.indexOf(turnover));
+  assert.equal(events.some(e => ['possessionChanged','Out'].includes(e.type)), false);
+  assert.ok(duel.shot.loose);
+  assert.equal(duel.dead, 0);
   assert.deepEqual(duel.state.attempts, [1, 0]);
   assert.deepEqual(duel.state.scores, [0, 0]);
 });

@@ -1,8 +1,9 @@
 import {Three as T,createVenue,DT} from 'runtime/binding.mjs'
-import {Duel,cpuFixture,timing,hoopDistance} from './duel.mjs'
+import {Duel,cpuFixture,timing,hoopDistance,dunkStyle} from './duel.mjs'
 import {createCareer} from './career.mjs'
 import {athletes} from './athletes.mjs'
 import {broadcast} from './camera.mjs'
+import {matchLog,lastReport} from './match-log.mjs'
 import {makeSound} from './audio.mjs'
 import {loadControls,saveControls,stickVector} from './settings.mjs'
 import {AdHub,NoAds} from './ads-adapter.mjs'
@@ -84,7 +85,26 @@ function outfit(){
 function message(text,seconds=.89){
  $('toast').textContent=text;$('toast').hidden=false;until=game.time+seconds
 }
+let log
+function press(id){const ok=game.press(id);log?.press(id,ok)}
+addEventListener('error',e=>log?.error(e.message+' @'+e.lineno+':'+e.colno))
+addEventListener('unhandledrejection',e=>log?.error(e.reason?.message??e.reason))
+function testReport(back){
+ dialog('Test report','<p>Saved only on this device. Copy the last match to share it.</p>'+
+  '<textarea readonly id="reportText" aria-label="Match log" style="width:100%;height:25vh;font:12px monospace;background:#100f18;color:#fff;padding:8px;user-select:text;-webkit-user-select:text;touch-action:pan-y"></textarea>'+
+  button('copyReport','Copy report',true)+button('reportBack','Back'),back,'Blaze Hoops 5.2')
+ const field=$('reportText')
+ field.value=log?.report()||lastReport(store)||'No match recorded yet.'
+ $('copyReport').onclick=()=>{
+  field.focus();field.select();field.setSelectionRange(0,field.value.length)
+  let ok=false
+  try{ok=document.execCommand('copy')}catch{}
+  $('copyReport').textContent=ok?'Copied':'Long press the report to copy'
+ }
+ $('reportBack').onclick=back
+}
 function event(e){
+ log?.record(e)
  audio.play(e)
  const mine=e.player==='you'
  switch(e.type){
@@ -103,7 +123,6 @@ function event(e){
   case 'streakEnded':if(e.reason==='Turnover')message('Streak over');break
   case 'suddenDeathStarted':message('Sudden death  /  Next basket wins',2.4);break
   case 'Block':case 'Rebound':case 'Steal':message((mine?'YOU':'CPU')+'  /  '+e.type,.71);break
-  case 'Out':message('Out of bounds',1);break
   case 'possessionChanged':clearButtons();break
  }
 }
@@ -146,7 +165,7 @@ function instructions(back){
  '<p><strong>Move</strong> with the left pad or WASD / arrows. Dribbling is automatic. Cross (C) swaps hands and gives a short burst.</p>'+
  '<p><strong>Hold Shoot</strong> or Space and let go in the green zone. The green is wide when you are open and narrows when a defender is within reach. A quick tap is a <strong>pump fake</strong>. Outside the arc is 2, inside is 1.</p>'+
  '<p><strong>Half court.</strong> After a basket the ball is checked at the top of the arc. After a defensive rebound or a steal, take it back beyond the arc before you shoot.</p>'+
- '<p><strong>Finish (X)</strong> inside the lane for a layup. Attack the rim at speed for a dunk. On defense, block with Space or reach with C. Chase a loose ball and tap Space for the rebound. The orange ring shows where a miss comes down; stand between it and your rival to box out. When a defender winds up a steal, Cross or keep the ball on your far hand.</p>'+
+ '<p><strong>Finish (X)</strong> inside the lane for a layup. Drive for a dunk, finish strong standing close or go under the rim for a reverse. On defense, block with Space or reach with C. Chase a loose ball and tap Space for the rebound. The orange ring shows where a miss comes down; stand between it and your rival to box out. When a defender winds up a steal, Cross or keep the ball on your far hand.</p>'+
  '<p>First to 11 or ahead after 3 minutes wins. Beat the 12-second clock at the rim. Ties go to sudden death.</p>'+
  '<p>Hit three in a row to catch fire. The next makes count double until you miss, lose the ball or concede a basket.</p>'+
  button('ok','Got it',true),back,'Controls  /  1v1')
@@ -183,7 +202,8 @@ function records(){
  line('Best run',local.bestTournamentPoints+' pts')+line('Best week',local.bestWeeklyPoints+' pts')+
  line('Best match',s.bestMatchScore+' pts')+'</div><div class="small">Daily goals  /  UTC</div><div class="list">'+
  line('Login streak',day.login.streak+' days')+day.quests.map(q=>line(q.name,q.claimed?'Complete':q.progress+' / '+q.target+'   ·   +'+q.coins+' B')).join('')+
- '</div><p>Personal results on this device. No online rankings are connected.</p>',home,temporary?'Session only':'Local profile')
+ '</div><p>Personal results on this device. No online rankings are connected.</p>'+button('testLog','Test report'),home,temporary?'Session only':'Local profile')
+ $('testLog').onclick=()=>testReport(records)
 }
 function bracket(){
  const run=career.run?.state,active=run&&!run.champion
@@ -193,7 +213,7 @@ function bracket(){
  $('enter').onclick=()=>start(true)
 }
 function onSaveError(err){
- console.error(err.message);mode='error'
+ log?.error(err.message);console.error(err.message);mode='error'
  dialog('Save unavailable','<p>The device could not save this result. Existing records were kept. Check available storage before starting another game.</p>'+button('back','Back to court'),null,'Local storage')
  $('back').onclick=home
 }
@@ -208,7 +228,9 @@ function start(isCup,how=isCup?'cup':'quick'){
    }else if(kind==='defense')spec=progress.defenseSpec()
    else spec={matchId:'quick-'+Date.now(),players:['you',progress.quickRival()],firstPossession:'you',difficulty:level,stage:'Quick play',format:'half'}
    coinsAtStart=career.profile.state.blazeCoins;repAtStart=progress.state.rep
+   log=null
    game=new Duel(spec,scene,{emit:event})
+   log=matchLog(store,game,spec)
    actors.players[1].equip([],jersey(spec.players[1]))
    $('cpuName').textContent=tag(spec.players[1])
    $('pace').innerHTML=spec.stage.toUpperCase()+'  ·  '+profileOf(spec.players[1]).toUpperCase()+'<br>'+spec.difficulty.toUpperCase()+'  ·  '+(game.half?'HALF COURT':'FULL COURT')+'  ·  TO 11'
@@ -219,6 +241,7 @@ function start(isCup,how=isCup?'cup':'quick'){
 }
 let last=null
 function finish(){
+ log?.save()
  mode='result';clearButtons();$('hud').hidden=true;marker.visible=false
  const r=game.match.result(),win=r.winner==='you'
  try{
@@ -259,19 +282,22 @@ function resultScreen(){
   '<div class="goal small">Next goal  ·  '+progress.nextGoal(p)+'</div>'+
   button('again',cup&&!result?'Next round':cup?'New tournament':kind==='defense'?'Main menu':'Play again',true)+
   offers.map((o,i)=>'<button class="main-btn adbtn" id="ad'+i+'">'+o.text+'<span>▶ ad</span></button>').join('')+
-  button('return','Main menu'),null,spec.stage+'  /  '+spec.difficulty)
+  button('testLog','Test report')+button('return','Main menu'),null,spec.stage+'  /  '+spec.difficulty)
+ $('testLog').onclick=()=>testReport(resultScreen)
  $('again').onclick=()=>cup?bracket():kind==='defense'?home():start(false);$('return').onclick=home
  offers.forEach((o,i)=>{$('ad'+i).onclick=()=>{const q=adHub.request({attemptId:'ad:'+o.context.placement+':'+Date.now(),...o.context});if(!q.accepted)message2('Ad unavailable')}})
 }
 function resume(){
+ log?.resume()
  mode='play';$('overlay').hidden=true;previous=performance.now();carry=0
 }
 function pause(){
  if(mode!=='play'&&mode!=='pause')return
- if(mode==='play')game.cancelInput()
+ if(mode==='play'){log?.save();game.cancelInput()}
  mode='pause'
  dialog('Time out','<p>'+spec.stage+'  ·  '+spec.difficulty+'  ·  '+(cup?'Leaving restarts the current round.':'Leaving discards this match.')+'</p>'+
-  button('resume','Resume',true)+button('guide','How to play')+button('audio',mute?'Turn sound on':'Mute sound')+button('leave','Leave match'),resume,'Paused')
+  button('resume','Resume',true)+button('testLog','Test report')+button('guide','How to play')+button('audio',mute?'Turn sound on':'Mute sound')+button('leave','Leave match'),resume,'Paused')
+ $('testLog').onclick=()=>testReport(pause)
  $('resume').onclick=resume;$('guide').onclick=()=>instructions(pause);$('leave').onclick=home
  $('audio').onclick=()=>{toggleMute();pause()}
 }
@@ -288,8 +314,8 @@ function hud(){
  }
  const dist=hoopDistance(a)
  setHudText($('shot').lastChild,loose?'Board':att?'Shoot':'Block')
- const dunk=dist<2.02&&dist>.35&&(Math.hypot(a.vx,a.vz)>1.65||dist<1.24)
- setHudText($('finish').lastChild,loose?'Board':!att?'Jump':dunk?'Dunk':dist<=3.1?'Layup':'Pull up')
+ const dunk=dunkStyle(a)
+ setHudText($('finish').lastChild,loose?'Board':!att?'Jump':dunk==='reverse'?'Reverse':dunk?'Dunk':dist<=3.1?'Layup':'Pull up')
  setHudText($('cross').lastChild,att?'Cross':'Steal')
  const live=att&&!game.shot&&!game.dead&&!a.act&&dist>3.1?game.shotContext(a):null
  const charging=a.act?.kind==='shot'&&!a.act.released
@@ -314,22 +340,22 @@ function controls(){
   if(e.code==='Escape'){if(mode==='play')pause();else if(mode==='pause')resume();else $('close')?.click();return}
   if(mode!=='play')return
   audio.unlock();keys.add(e.code)
-  if(buttonMap[e.code]){e.preventDefault();game.press(buttonMap[e.code])}
+  if(buttonMap[e.code]){e.preventDefault();press(buttonMap[e.code])}
  })
  addEventListener('keyup',e=>{
-  if(keys.delete(e.code)&&mode==='play'&&e.code==='Space')game.press('release')
+  if(keys.delete(e.code)&&mode==='play'&&e.code==='Space')press('release')
  })
  for(const id of ['shot','finish','cross']){
   const b=$(id)
   b.onpointerdown=e=>{
    if(mode!=='play')return
-   e.preventDefault();b.setPointerCapture(e.pointerId);contacts.set(e.pointerId,id);b.classList.add('pressed');game.press(id)
+   e.preventDefault();b.setPointerCapture(e.pointerId);contacts.set(e.pointerId,id);b.classList.add('pressed');press(id)
   }
   b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{
    if(!contacts.delete(e.pointerId))return
    b.classList.remove('pressed')
    if(mode==='play'&&id==='shot'){
-    if(e.type==='pointerup')game.press('release')
+    if(e.type==='pointerup')press('release')
     else game.cancelInput()
    }
   }
@@ -395,7 +421,7 @@ function frame(now){
    slowFrames=gap>43?slowFrames+1:Math.max(0,slowFrames-1)
    if(slowFrames>=15){pixelBudget=Math.max(400000,pixelBudget-120000);slowFrames=0;size()}
   }
-  if(mode==='play')hud()
+  if(mode==='play'){log?.frame(now);hud()}
   actors.update(game)
   const cam=camera.track(game,Math.min(.1,gap/1000),menu)
   scene.draw(renderer,cam,elapsed,firstFrame)
@@ -408,6 +434,7 @@ async function boot(){
  initCareer()
  renderer=new T.WebGLRenderer({antialias:!mobile,powerPreference:'high-performance'})
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
+ renderer.domElement.addEventListener('webglcontextlost',()=>log?.error('WebGL context lost'))
  document.body.prepend(renderer.domElement)
  scene=await createVenue(0,innerWidth/innerHeight)
  const west=scene.goals[1]

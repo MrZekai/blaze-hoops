@@ -1,0 +1,49 @@
+// Test APK only. No identifiers, network or per-frame storage writes.
+const key='blaze.v52.lastTest'
+const tracked=new Set(['Boundary','WallBounce','StealWindup','Steal','BlockTry','BlockImpact','Dunk','Release','Miss','scoreChanged','Rebound','possessionChanged','shotClockExpired','matchEnded','BufferedInput','BufferExpired','Out'])
+const n=x=>Number(x).toFixed(2)
+export function matchLog(store,g,spec){
+ const rows=[],errors=[],counts={}
+ let last=0,total=0,frames=0,stalls=0,worst=0,checkpoint=0
+ function row(text){
+  if(rows.length>=64)rows.shift()
+  rows.push(n(g.time)+' '+text)
+ }
+ function record(e){
+  if(!tracked.has(e.type))return
+  const who=e.player??e.to??'',id=who+' '+e.type
+  counts[id]=(counts[id]||0)+1
+  const [a,d]=g.players,p=g.ball.p
+  const detail=[e.style,e.feedback,e.button,e.reason,e.points].filter(Boolean).join(' ')
+  row(id+' '+detail+' gap='+n(Math.hypot(a.x-d.x,a.z-d.z))+' ball='+p.map(n).join(','))
+ }
+ function report(){
+  return ['Blaze Hoops 5.2 | '+spec.difficulty+' | '+spec.players.join(' vs ')+' | '+g.state.scores.join('-')+' | '+n(g.time)+'s',
+   'Render FPS '+(frames?(1000*frames/total).toFixed(1):'n/a')+' | worst '+Math.round(worst)+'ms | frames >80ms '+stalls,
+   'Errors '+errors.length,...errors,JSON.stringify(counts),'Recent events (s) | gap in m | ball x,y,z',...rows].join('\n')
+ }
+ function save(){try{store.setItem(key,report())}catch{}}
+ function error(message){
+  if(errors.length>=6)return
+  errors.push(n(g.time)+' '+String(message).replace(/data:[^ ]+/g,'[module]').slice(0,180));save()
+ }
+ return {record,report,save,error,
+  press(button,ok){
+   const [a,d]=g.players
+   row('input '+button+' '+(ok?'accepted':'buffered')+' '+(a.act?.style||a.act?.kind||'-')+' vs '+(d.act?.kind||'-')+' @'+n(d.act?.t||0)+' cooldown='+n(a.cool)+' pos='+n(a.x)+','+n(a.z))
+  },
+  resume(){last=0},
+  frame(now){
+   if(last&&now>last){
+    const ms=now-last
+    total+=ms;frames++;worst=Math.max(ms,worst)
+    if(ms>80){stalls++;if(ms>180&&stalls<=5)row('frame '+Math.round(ms)+'ms')}
+   }
+   last=now
+   if(g.time-checkpoint>=12){checkpoint=g.time;save()}
+  }
+ }
+}
+export function lastReport(store){
+ try{return store.getItem(key)}catch{return null}
+}
