@@ -24,6 +24,8 @@ const tile=(n,t)=>'<div class="tile"><b>'+n+'</b><span class="muted small">'+t+'
 const line=(name,value)=>'<div class="item row spread"><span>'+name+'</span><strong class="reward">'+value+'</strong></div>'
 let store,career,mode='loading',level='Medium',game,spec,cup=false,coinsAtStart=0,mute=false,gear=[],temporary=false
 let scene,actors,camera,renderer,previous=0,carry=0,stick=null,joy={x:0,z:0},elapsed=0,until=0
+const mobile=/Android/i.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches
+let lastDraw=0,nextDraw=0,slowFrames=0,pixelBudget=640000
 let firstFrame=true,controlSettings,adHub,progress,kind='quick',marker,repAtStart=0
 const debug=new URLSearchParams(location.search).get('debug')==='1'||location.hash==='#debug'
 function settingsEvent(e){window.dispatchEvent(new CustomEvent('blaze:settingsChanged',{detail:e.settings}))}
@@ -266,8 +268,7 @@ function resume(){
 }
 function pause(){
  if(mode!=='play'&&mode!=='pause')return
- const holding=mode==='play'&&game.players[0].act?.kind==='shot'&&!game.players[0].act.released&&game.players[0].act.t>=V4.input.pumpFakeWindowS
- if(holding)game.press('release')
+ if(mode==='play')game.cancelInput()
  mode='pause'
  dialog('Time out','<p>'+spec.stage+'  ·  '+spec.difficulty+'  ·  '+(cup?'Leaving restarts the current round.':'Leaving discards this match.')+'</p>'+
   button('resume','Resume',true)+button('guide','How to play')+button('audio',mute?'Turn sound on':'Mute sound')+button('leave','Leave match'),resume,'Paused')
@@ -275,27 +276,28 @@ function pause(){
  $('audio').onclick=()=>{toggleMute();pause()}
 }
 function toggleMute(){mute=!mute;store.setItem('bh.mute',mute?'1':'0');sound()}
+function setHudText(node,value){if(node.textContent!==String(value))node.textContent=value}
 function hud(){
  const s=game.state,a=game.players[0],att=s.possession==='you',loose=game.shot?.loose
- $('homePts').textContent=s.scores[0];$('cpuPts').textContent=s.scores[1]
- $('time').textContent=s.phase==='sudden-death'?'OT':clock(Math.ceil(s.remainingMs/1000))
- $('clock').textContent=(s.shotClockMs/1000).toFixed(1);$('clock').classList.toggle('warn',s.shotClockMs<=3000)
+ setHudText($('homePts'),s.scores[0]);setHudText($('cpuPts'),s.scores[1])
+ setHudText($('time'),s.phase==='sudden-death'?'OT':clock(Math.ceil(s.remainingMs/1000)))
+ setHudText($('clock'),(s.shotClockMs/1000).toFixed(1));$('clock').classList.toggle('warn',s.shotClockMs<=3000)
  for(const [i,t] of [$('local'),$('away')].entries()){
   t.classList.toggle('active',s.possession===s.players[i]);t.classList.toggle('fire',s.onFire[i])
   t.querySelectorAll('i').forEach((el,k)=>el.classList.toggle('lit',k<s.streaks[i]))
  }
  const dist=hoopDistance(a)
- $('shot').lastChild.textContent=loose?'Board':att?'Shoot':'Block'
+ setHudText($('shot').lastChild,loose?'Board':att?'Shoot':'Block')
  const dunk=dist<2.02&&dist>.35&&(Math.hypot(a.vx,a.vz)>1.65||dist<1.24)
- $('finish').lastChild.textContent=loose?'Board':!att?'Jump':dunk?'Dunk':dist<=3.1?'Layup':'Pull up'
- $('cross').lastChild.textContent=att?'Cross':'Steal'
+ setHudText($('finish').lastChild,loose?'Board':!att?'Jump':dunk?'Dunk':dist<=3.1?'Layup':'Pull up')
+ setHudText($('cross').lastChild,att?'Cross':'Steal')
  const live=att&&!game.shot&&!game.dead&&!a.act&&dist>3.1?game.shotContext(a):null
  const charging=a.act?.kind==='shot'&&!a.act.released
  $('meter').hidden=!charging
  if(charging){const p=timing(a.act.t)*100+'%';$('power').style.width=p;$('pin').style.left=p}
  $('toast').hidden=game.time>until
  const hint=s.clearRequired==='you'?'Clear beyond the defended arc':game.dead||game.shot&&!loose||a.act?.gather&&!charging?'':loose?'Chase the rebound':s.phase==='sudden-death'?'Next basket wins':s.onFire[0]?'ON FIRE   /   ×2':s.onFire[1]?'CPU ON FIRE   /   ×2':charging?'Release in the green':!att?'Defend  ·  Block or steal':dist<=3.1?'Attack the rim  ·  Finish':live?(live.state==='open'?'Open look  ·  Wide green':'Contested  ·  Pump fake or step back'):s.elapsedMs<6200?'Hold Shoot  ·  Tap = pump fake':''
- $('hint').textContent=hint;$('hint').hidden=!hint
+ setHudText($('hint'),hint);$('hint').hidden=!hint
  const target=game.shot?.loose?game.shot.target:null
  marker.visible=!!target
  if(target){marker.position.set(target.x,.025,target.z);const k=1+.12*Math.sin(game.time*14);marker.scale.set(k,k,k)}
@@ -326,7 +328,10 @@ function controls(){
   b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{
    if(!contacts.delete(e.pointerId))return
    b.classList.remove('pressed')
-   if(mode==='play'&&id==='shot')game.press('release')
+   if(mode==='play'&&id==='shot'){
+    if(e.type==='pointerup')game.press('release')
+    else game.cancelInput()
+   }
   }
  }
  const pad=$('pad')
@@ -360,7 +365,7 @@ function input(){
  return camera.axes(joy.x+down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),joy.z+down('KeyW','ArrowUp')-down('KeyS','ArrowDown'))
 }
 function size(){
- renderer.setPixelRatio(Math.min(devicePixelRatio,Math.sqrt(1500000/(innerWidth*innerHeight))))
+ renderer.setPixelRatio(Math.min(devicePixelRatio,Math.sqrt((mobile?pixelBudget:1500000)/(innerWidth*innerHeight))))
  renderer.setSize(innerWidth,innerHeight,false);camera.resize();firstFrame=true
 }
 function frame(now){
@@ -378,11 +383,21 @@ function frame(now){
     if(menu){game.time+=DT;game.dribble(game.owner)}
     else game.step(cmd)
     carry-=DT
+    if(!menu&&game.hitstop>0){carry=0;break}
    }
+  }
+  // Keep the 120 Hz simulation and input clock independent of rendering.
+  if(mobile&&!firstFrame&&now+1<nextDraw){requestAnimationFrame(frame);return}
+  const gap=now-lastDraw,interval=1000/(menu?12:30)
+  nextDraw=firstFrame||now-nextDraw>interval?now+interval:nextDraw+interval
+  lastDraw=now
+  if(mobile&&!firstFrame&&mode==='play'&&pixelBudget>400000){
+   slowFrames=gap>43?slowFrames+1:Math.max(0,slowFrames-1)
+   if(slowFrames>=15){pixelBudget=Math.max(400000,pixelBudget-120000);slowFrames=0;size()}
   }
   if(mode==='play')hud()
   actors.update(game)
-  const cam=camera.track(game,delta,menu)
+  const cam=camera.track(game,Math.min(.1,gap/1000),menu)
   scene.draw(renderer,cam,elapsed,firstFrame)
   firstFrame=false
   if(mode==='play'&&game.done&&game.dead===0)finish()
@@ -391,19 +406,24 @@ function frame(now){
 }
 async function boot(){
  initCareer()
- renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})
+ renderer=new T.WebGLRenderer({antialias:!mobile,powerPreference:'high-performance'})
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
  document.body.prepend(renderer.domElement)
  scene=await createVenue(0,innerWidth/innerHeight)
  const west=scene.goals[1]
  for(const part of [west.support,west.ring,west.clips,west.strings])part.visible=false
- actors=await athletes(scene.scene)
+ // Cache the court shadows without baking the moving players into them.
+ const moving=new T.Group()
+ scene.scene.add(moving)
+ if(mobile){
+  scene.scene.mobileActors=moving
+  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true
+ }
+ actors=await athletes(moving,mobile)
  // Rebound landing marker: a flat HUD ring on the floor, not court art.
  marker=new T.Mesh(new T.RingGeometry(.26,.36,40),new T.MeshBasicMaterial({color:0xffb347,transparent:true,opacity:.85,depthWrite:false}))
- marker.rotation.x=-Math.PI/2;marker.visible=false;marker.renderOrder=5;scene.scene.add(marker)
+ marker.rotation.x=-Math.PI/2;marker.visible=false;marker.renderOrder=5;moving.add(marker)
  camera=broadcast(scene);size();controls();selectDifficulty(level);sound()
  home();debugControls();frame(performance.now());$('loading').hidden=true
 }
 boot().catch(err=>{$('loadText').textContent='Court unavailable. Open in a WebGL 2 browser. '+err.message;console.error(err)})
-
-

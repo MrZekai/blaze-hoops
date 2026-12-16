@@ -59,3 +59,39 @@ test('A rebound starts at the intercepted ball and is tucked before the first bo
  for(let i=0;i<30;i++)game.step()
  assert.equal(a.caught,null)
 })
+
+test('Interrupted charge and buffered command do not fire on resume',()=>{
+ const {game,a}=play(0)
+ a.act=null;game.press('shot')
+ for(let i=0;i<14;i++)game.step()
+ game.press('finish')
+ game.cancelInput()
+ assert.equal(game.buffer,null)
+ assert.equal(a.act,null)
+ for(let i=0;i<103;i++)game.step()
+ assert.equal(game.shot,null)
+ assert.equal(game.state.attempts[0],0)
+})
+test('A clock cannot discard a legal shot already in flight',()=>{
+ const {game,a,d}=play(0)
+ a.act=null
+ game.send({type:'tick',dt:11460});game.stepCount=11460*120/1000|0
+ game.charge(a,.52)
+ for(let i=0;i<63;i++)game.step()
+ assert.equal(game.shot?.kind,'shot')
+ for(let i=0;i<10;i++)game.step()
+ assert.equal(game.shot?.kind,'shot')
+ assert.equal(game.owner,a)
+ assert.equal(game.dead,0)
+ for(let i=0;i<250&&!game.state.attempts[0];i++)game.step()
+ assert.equal(game.state.attempts[0],1)
+})
+test('An offensive command cannot turn into a defensive jump on a steal',()=>{
+ const {game,a,d}=play(0)
+ game.press('shot')
+ assert.ok(game.buffer)
+ game.turnover(d,'Steal')
+ assert.equal(game.buffer,null)
+ assert.equal(game.owner,d)
+})
+

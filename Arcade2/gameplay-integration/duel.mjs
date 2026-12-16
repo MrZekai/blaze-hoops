@@ -110,6 +110,7 @@ export class Duel{
   const {events,state}=this.match.dispatch(input)
   this.state=state
   for(const e of events){
+   if(e.type==='possessionChanged')this.buffer=null
    if(e.type==='scoreChanged'&&this.trace?.player===e.player)this.trace.made=true
    if((e.type==='possessionChanged'||e.type==='matchEnded')&&this.trace){
     const t=this.trace,att=this.players.find(p=>p.id===t.player),def=this.players[1-att.i]
@@ -261,12 +262,23 @@ export class Duel{
   return true
  }
  attempt(a,button){
-  if(this.shot){if(button==='cross')return true;return this.defend(a,this.shot.loose?'board':'block')}
+  if(this.shot){
+   if(button==='cross'||!this.shot.loose&&this.shot.a===a)return true
+   return this.defend(a,this.shot.loose?'board':'block')
+  }
   if(a!==this.owner)return this.defend(a,button==='cross'?'steal':'block')
   if(button==='cross')return this.cross(a)
   if(button==='shot')return this.charge(a)
   if(button==='finish')return this.finish(a)
   return false
+ }
+ cancelInput(){
+  this.buffer=null
+  const a=this.players.find(p=>p.id===this.human)
+  if(a?.act?.kind==='shot'&&!a.act.released&&a.act.auto===null){
+   a.act=null;a.jump=0;a.landed=this.time
+   this.ball=this.court.release(at(a,.46*a.side,.88,.34),[0,-3.46,0],0)
+  }
  }
  press(button){
   if(this.done)return false
@@ -567,12 +579,18 @@ export class Duel{
    if(!this.dead&&!this.done)this.check()
    return
   }
-  const dt=Math.floor(++this.stepCount*1000/120)-this.state.elapsedMs
-  if(this.shot&&this.state.phase==='regulation'&&this.state.remainingMs<=dt&&this.state.scores[0]===this.state.scores[1]){
+  // A ball released before the horn must reach a physical outcome.
+  // Reserve the last tick until the make or miss, without debiting
+  // the next possession for flight time or replaying a clock event.
+  let dt=Math.floor((this.stepCount+1)*1000/120)-this.state.elapsedMs
+  const clock=this.state.phase==='regulation'?Math.min(this.state.remainingMs,this.state.shotClockMs):this.state.shotClockMs
+  if(this.shot&&!this.shot.loose&&clock<=dt)dt=0
+  else this.stepCount++
+  if(this.shot&&dt>0&&this.state.phase==='regulation'&&this.state.remainingMs<=dt&&this.state.scores[0]===this.state.scores[1]){
    // No retroactive buzzer basket may become a sudden-death winner.
    this.shot=null;this.dead=.58
   }
-  this.send({type:'tick',dt})
+  if(dt)this.send({type:'tick',dt})
   if(this.done||this.dead)return
   this.flush()
   const a=this.owner,d=this.players[1-a.i]

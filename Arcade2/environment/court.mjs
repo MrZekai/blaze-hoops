@@ -84,8 +84,15 @@ export function surface(scene,c,tex){
    #include <opaque_fragment>`)
  }
  let last=-100
+ const eye=V(),rotation=new T.Quaternion()
  return {floor,dispose(){rt.dispose()},reflect(renderer,camera,t,force){
-   if(!force&&t-last<1/24)return
+   const moving=scene.mobileActors
+   if(!force&&t-last<(moving?.26:1/24))return
+   if(moving){
+    if(!force&&eye.distanceToSquared(camera.position)<3.24&&Math.abs(rotation.dot(camera.quaternion))>.988)return
+    eye.copy(camera.position);rotation.copy(camera.quaternion)
+    moving.visible=false
+   }
    last=t
    flip.copy(camera)
    flip.position.y=-camera.position.y
@@ -96,6 +103,7 @@ export function surface(scene,c,tex){
    const prev=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false
    renderer.setRenderTarget(rt);renderer.render(scene,flip);renderer.setRenderTarget(null)
    renderer.shadowMap.autoUpdate=prev;floor.visible=true
+   if(moving)moving.visible=true
  }}
 }
 export function assembly(parent,h,c,tex,gear){
@@ -190,4 +198,3 @@ export function assembly(parent,h,c,tex,gear){
 export function pair(root,c,t,gear){
  return [assembly(root,basket(C.hoopX,1,'east'),c,t,gear),assembly(root,basket(-C.hoopX,-1,'west'),c,t,gear)]
 }
-

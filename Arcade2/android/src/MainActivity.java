@@ -1,4 +1,4 @@
-package com.bangiapps.blazehoops.athletes;
+package com.bangiapps.blazehoops.athletes.mobile;
 import android.app.Activity;
 import android.os.Bundle;
 import android.view.View;
@@ -46,4 +46,3 @@ public final class MainActivity extends Activity {
     @Override public void onBackPressed() { if (game != null) game.evaluateJavascript("dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',bubbles:true}))", null); }
     @Override protected void onDestroy() { if (game != null) { game.destroy(); game = null; } super.onDestroy(); }
 }
-

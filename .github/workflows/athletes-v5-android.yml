@@ -1,7 +1,7 @@
-name: Blaze Hoops V5 Android test APK
+name: Blaze Hoops V5.1 Android test APK
 on:
   push:
-    branches: ['v0.2/athletes-v5']
+    branches: ['v0.2/mobile-v51']
     paths: ['.github/workflows/athletes-v5-android.yml']
 permissions:
   contents: write
@@ -18,11 +18,11 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p Arcade2/Builds
-          cp Arcade2/android/build/Blaze_Hoops_V5_debug.apk Arcade2/Builds/
-          test "$(stat -c%s Arcade2/Builds/Blaze_Hoops_V5_debug.apk)" -lt 40000000
-          (cd Arcade2/Builds && sha256sum Blaze_Hoops_V5_debug.apk > V5-SHA256SUMS.txt)
+          cp Arcade2/android/build/Blaze_Hoops_V5_debug.apk Arcade2/Builds/Blaze_Hoops_V51.apk
+          test "$(stat -c%s Arcade2/Builds/Blaze_Hoops_V51.apk)" -lt 40000000
+          (cd Arcade2/Builds && sha256sum Blaze_Hoops_V51.apk > V51-SHA256SUMS.txt)
           git config user.name "blaze-hoops-build[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f Arcade2/Builds/Blaze_Hoops_V5_debug.apk Arcade2/Builds/V5-SHA256SUMS.txt
-          git commit -m "Add V5 debug test APK ($(git rev-parse --short HEAD))"
+          git add -f Arcade2/Builds/Blaze_Hoops_V51.apk Arcade2/Builds/V51-SHA256SUMS.txt
+          git commit -m "Add V5.1 mobile debug test APK ($(git rev-parse --short HEAD))"
           git push origin HEAD:"$GITHUB_REF_NAME"

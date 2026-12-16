@@ -72,8 +72,8 @@ function fabric(tex,number,name,base,edge,type,txt){
 }
 // Front and back sewn together from the belt to each armpit and over
 // each shoulder. The armholes track independent clavicle rotations.
-function jersey(root,mat,b){
- const cols=40,rows=24,g=new T.BufferGeometry(),idx=[],uv=[]
+function jersey(root,mat,b,mobile){
+ const cols=mobile?28:40,rows=mobile?16:24,g=new T.BufferGeometry(),idx=[],uv=[]
  const xyz=new T.BufferAttribute(new Float32Array(2*(rows+1)*(cols+1)*3),3)
  mat.map.wrapS=T.RepeatWrapping
  for(const sign of [1,-1])for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
@@ -93,6 +93,7 @@ function jersey(root,mat,b){
   const front=V().crossVectors(spine,up).normalize(),side=V().crossVectors(up,front)
   const belt=V().crossVectors(hips,world).normalize()
   const arm=[pos(b.upperarm_r).sub(neck),pos(b.upperarm_l).sub(neck)]
+  const vert=V()
   let k=0
   for(const s of [1,-1])for(let j=0;j<=rows;j++){
    const t=j/rows,u=ease((t-.53)/.47),w=ease(t/.45)
@@ -115,7 +116,7 @@ function jersey(root,mat,b){
      d+=s*(.061+.029*v)*Math.sin(f*PI)*ease((v-.1)/.9)
      d+=s*(.026*arc+.012)*Math.sin(f*PI)*strap
     }
-    const vert=p.clone().addScaledVector(xAxis,x).addScaledVector(zAxis,d).addScaledVector(up,y)
+    vert.copy(p).addScaledVector(xAxis,x).addScaledVector(zAxis,d).addScaledVector(up,y)
     xyz.setXYZ(k++,vert.x,vert.y,vert.z)
    }
   }
@@ -144,7 +145,7 @@ function uniformShorts(root,map){
   const s=i?1:-1,axis=thigh.clone().sub(knee).normalize()
   const front=V().crossVectors(lateral,axis).normalize(),side=V().crossVectors(axis,front)
   const beltFront=V().crossVectors(lateral,V(0,1,0)).normalize()
-  const opening=thigh.clone().lerp(knee,.655).addScaledVector(front,.017)
+  const p=V(),tmp=V(),opening=thigh.clone().lerp(knee,.655).addScaledVector(front,.017)
   for(let j=0;j<=count;j++){
    const a=TAU*(j/count-.5),x=Math.cos(a),z=Math.sin(a)
    const w=Math.min(1,Math.abs(a)/(PI*.5)),outer=x>0
@@ -158,7 +159,7 @@ function uniformShorts(root,map){
    low.y+=.013*Math.max(0,x)**10
    for(let k=0;k<=rows;k++){
     const t=k/rows,f=t*t*(3-2*t),pleat=(.004*Math.sin(a*9+t*2)+.0023*Math.cos(a*17-t*2))*(1-f)
-    const p=low.clone().lerp(middle,t).lerp(middle.clone().lerp(top,t),t)
+    p.copy(low).lerp(middle,t).lerp(tmp.copy(middle).lerp(top,t),t)
     const fullness=(.016*Math.sin(t*PI)+1.15*pleat)*(outer?1:.42)
     p.addScaledVector(side,s*x*fullness).addScaledVector(front,z*fullness)
     xyz.setXYZ(i*(rows+1)*(count+1)+k*(count+1)+j,p.x,p.y,p.z)
@@ -179,11 +180,11 @@ function wrap(root,rows,mat){
  const fit=(a,b,axis=V(1,0,0))=>{
   const up=b.clone().sub(a).normalize(),front=V().crossVectors(axis,up).normalize(),side=V().crossVectors(up,front)
   for(let j=0;j<rows.length;j++){
-   const [t,rx,rz]=rows[j],c=a.clone().lerp(b,t)
+   const [t,rx,rz]=rows[j],c=a.clone().lerp(b,t),v=V()
    for(let i=0;i<=n;i++){
     const r=TAU*(i/n-.5),x=-Math.sin(r),z=-Math.cos(r)
     const f=1+(.019*Math.cos(11*r+j*.42)+.012*Math.sin(16*r-j*.47)+.019*Math.sin(7*r+j*.64))
-    const v=c.clone().addScaledVector(side,x*rx*f).addScaledVector(front,z*rz*f)
+    v.copy(c).addScaledVector(side,x*rx*f).addScaledVector(front,z*rz*f)
     xyz.setXYZ(j*(n+1)+i,v.x,v.y,v.z)
    }
   }
@@ -307,10 +308,10 @@ function sculpt(body,look){
  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));p.needsUpdate=true
  g.computeVertexNormals()
 }
-function portrait(number,look){
+function portrait(number,look,mobile){
  const [,style,beard]=look,r=random(133+Number(number)),head=new T.Group()
  const black=std('#171114',{roughness:.8}),white=std('#cdbbb0'),brown=std('#3e2017'),lip=std('#56261d'),hair=std(style==='bun'?'#341e16':'#21171a',{roughness:.86})
- const ball=new T.SphereGeometry(1,12,8),curl=new T.IcosahedronGeometry(1,1)
+ const ball=new T.SphereGeometry(1,12,8),curl=new T.IcosahedronGeometry(1,mobile?0:1)
  function oval(m,x,y,z,w,h,d,geo=ball){
   const o=mesh(head,geo,m,x,y,z);o.scale.set(w,h,d);return o
  }
@@ -363,7 +364,7 @@ function band(root,y,rx,rz,h,mat){
  const o=mesh(root,new T.CylinderGeometry(1,1,h,48,1,true),mat,0,y,.054)
  o.scale.set(rx,1,rz);return o
 }
-export function tailor(root,b,body,home,maps){
+export function tailor(root,b,body,home,maps,mobile){
  const shaderBeard={value:0},inked={value:0}
  // Bind-space masks stay fixed to the skin under deformation. The CC0
  // texture follows the actual face UVs, including nose, lips and ear folds.
@@ -397,7 +398,7 @@ export function tailor(root,b,body,home,maps){
 
  const blank=()=>canvas(1024,512,()=>{}),vestMap=blank(),legMap=blank(),waistMap=blank()
  const cloth=map=>std('white',{map,side:T.DoubleSide,roughness:.8})
- const top=jersey(root,cloth(vestMap),b),legs=uniformShorts(root,legMap)
+ const top=jersey(root,cloth(vestMap),b,mobile),legs=uniformShorts(root,legMap)
  const waist=wrap(root,[[0,.196,.164],[.27,.196,.157],[.78,.188,.156],[1,.185,.153]],cloth(waistMap))
  const socks=canvas(128,128,(g,w,h)=>{
   g.fillStyle=home?'#fff5dc':'#23222b';g.fillRect(0,0,w,h)
@@ -438,7 +439,7 @@ export function tailor(root,b,body,home,maps){
    body.material.color.setRGB(1/ref.r,1/ref.g,1/ref.b)
    body.material.roughness=.475;body.material.needsUpdate=true
    shaderBeard.value=look[2];inked.value=['23','41','02','35'].includes(number)?1:0
-   sculpt(body,look);cut=portrait(number,look);head.add(cut)
+   sculpt(body,look);cut=portrait(number,look,mobile);head.add(cut)
   }
   const sig=home?items.find(x=>x.startsWith('Sig-')):rival?.signature
   const has=x=>sig?.endsWith(x)===true

@@ -6,12 +6,12 @@ import {tailor} from './uniform.mjs'
 import {gripPoint} from './duel.mjs'
 import {clamp} from '../g1r/world.mjs'
 const {face}=kit()
-const pos=b=>b.getWorldPosition(V()),sat=x=>clamp(x,0,1)
+const pos=b=>V().setFromMatrixPosition(b.matrixWorld),sat=x=>clamp(x,0,1)
 function align(b,dir,target){
- const q=b.getWorldQuaternion(new T.Quaternion())
+ const q=worldQ(b)
  q.premultiply(new T.Quaternion().setFromUnitVectors(dir.normalize(),target.normalize()))
- b.quaternion.copy(b.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(q))
- b.updateWorldMatrix(true,true)
+ b.quaternion.copy(worldQ(b.parent).invert().multiply(q))
+ b.updateWorldMatrix(false,true)
 }
 function aim(b,child,v){align(b,pos(child).sub(pos(b)),v)}
 function ik(a,b,c,end,pole){
@@ -25,10 +25,10 @@ function ik(a,b,c,end,pole){
 }
 const smooth=x=>sat(x)**2*(3-2*sat(x))
 const UP=V(0,1,0),quat=()=>new T.Quaternion(),signs=[-1,1]
-const worldQ=b=>b.getWorldQuaternion(quat())
+const worldQ=b=>quat().setFromRotationMatrix(b.matrixWorld)
 function orient(b,q){
  b.quaternion.copy(worldQ(b.parent).invert().multiply(q))
- b.updateWorldMatrix(true,true)
+ b.updateWorldMatrix(false,true)
 }
 function axes(forward,normal){
  const z=forward.clone().normalize(),x=V().crossVectors(normal,z).normalize()
@@ -78,7 +78,7 @@ function performancePose(model,rig,b){
   return pose
  }
 }
-function athlete(model,scene,home,shade,maps){
+function athlete(model,scene,home,shade,maps,mobile){
  const root=group(scene),rig=clone(model.scene),b={}
  let skin
  root.add(rig);rig.updateMatrixWorld(true)
@@ -88,7 +88,7 @@ function athlete(model,scene,home,shade,maps){
   skin=o;o.frustumCulled=false;o.castShadow=o.receiveShadow=true
   o.material=std('white',{vertexColors:true,roughness:.48})
  })
- const {equip,dress}=tailor(root,b,skin,home,maps)
+ const {equip,dress}=tailor(root,b,skin,home,maps,mobile)
  const refreshSkin=preserveVolume(skin)
  const rests=Object.values(b).map(k=>[k,k.position.clone(),k.quaternion.clone()])
  const headQ=worldQ(b.head),hipQ=worldQ(b.pelvis),sample=performancePose(model,rig,b)
@@ -121,7 +121,7 @@ function athlete(model,scene,home,shade,maps){
   const motion=dunk?['127_21',t*1.07]:finish?['124_06',t*.964]:shot||fake?['124_05',fake?.12+.14*fakeUp:set]:
    contest?['127_21',.25+t*1.1]:a.cross>0?['06_14',.31+.35*(1-a.cross/.33)]:
    braking>0||miss?['16_08',.23+(1-braking)*.38]:!own?['102_28',.48-.39*Math.cos(stride*.5+now*.84)]:['06_02',.47-.43*Math.cos(dr*2.35)]
-  root.position.set(0,0,0);root.rotation.y=0
+  root.position.set(0,0,0);root.rotation.y=0;root.updateWorldMatrix(true,false)
   const capture=sample(...motion)
   if(previousPose&&motion[0]!==sourceId){cutAt=now;transition=previousPose}
   if(transition){
@@ -143,6 +143,7 @@ function athlete(model,scene,home,shade,maps){
   const hips=V(sway*(1-liftArms),height,(guard?-.166:-.106)+.055*swing-.059*land+.063*liftArms-.046*hang)
   const hipTurn=clamp(.103*jumpShot+.133*Math.sin(stride)*speed+.27*cross*a.side-across*.041,-.42,.42)
   b.pelvis.position.copy(b.pelvis.parent.worldToLocal(hips))
+  b.pelvis.updateWorldMatrix(false,false)
   orient(b.pelvis,quat().setFromAxisAngle(UP,hipTurn).multiply(hipQ))
   const shoulders=capture.upperarm_l.clone().sub(capture.upperarm_r)
   const twist=clamp(.156*jumpShot-Math.atan2(shoulders.z,shoulders.x)*(.59-.49*jumpShot)+.17*speed*Math.sin(stride+PI)+.21*swipe-.27*cross*a.side,-.57,.57)
@@ -369,11 +370,11 @@ function athlete(model,scene,home,shade,maps){
  }
  return {root,equip,animate}
 }
-export async function athletes(scene){
+export async function athletes(scene,mobile=false){
  const [model,maps]=await Promise.all([glb('athlete'),pictures(['african','caucasian'])])
  for(const t of Object.values(maps)){t.flipY=false;t.needsUpdate=true}
  const shade=canvas(96,96,g=>{const f=g.createRadialGradient(48,48,0,48,48,48);f.addColorStop(0,'rgba(8,5,14,.91)');f.addColorStop(1,'rgba(8,5,14,0)');g.fillStyle=f;g.fillRect(0,0,96,96)})
- const players=[athlete(model,scene,true,shade,maps),athlete(model,scene,false,shade,maps)]
+ const players=[athlete(model,scene,true,shade,maps,mobile),athlete(model,scene,false,shade,maps,mobile)]
  const leather=canvas(768,384,(g,w,h)=>{
   const r=random(55);g.fillStyle='#df5d18';g.fillRect(0,0,w,h)
   for(let j=0;j<16000;j++){g.fillStyle=r()<.5?'#b54614':'#f87128';g.fillRect(r()*w,r()*h,2,2)}
