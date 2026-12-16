@@ -1,17 +1,18 @@
 import {V} from 'runtime/kit.mjs'
 import {clamp} from '../g1r/world.mjs'
-import {DUNK_CAM,punchStep,punchEase,clampDunkGoal} from './feel59.mjs'
+import {DUNK_CAM,punchStep,punchEase,clampDunkGoal,holdAttack,fitDemand} from './feel59.mjs'
 const smooth=(dt,k)=>1-Math.exp(-dt*k)
 export function broadcast(court){
  const follow=court.follow,cam=follow.camera
- let close=0,aim=V(),heading=0,side=1,last=null,height=.4,punch=0
+ let close=0,aim=V(),heading=0,side=1,last=null,height=.4,punch=0,held=null
  const resize=()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
  function track(game,dt,home=false){
   const [a,d]=game.players,b=game.ball.p
   const p=V(a.x,0,a.z),def=V(d.x,0,d.z),ball=V(...b)
   const isNew=game!==last||p.distanceTo(lastPos)>5
-  const attack=(game.shot?.a||game.owner)===a
   const dunk=game.players.find(p=>p.act?.kind==='dunk'&&p.act.t<.99)
+  held=holdAttack(held,(game.shot?.a||game.owner)===a,!!dunk&&!home)
+  const attack=held??((game.shot?.a||game.owner)===a)
   const finish=dunk?Math.sin(Math.PI*clamp((dunk.act.t-.04)/.96,0,1)):0
   close+=(finish-close)*smooth(dt,13)
   // V5.9 dunk punch-in: 0..1, in over ~0.25 s when any dunk starts, out over ~0.5 s once it is over (landing included).
@@ -86,13 +87,15 @@ export function broadcast(court){
   cam.lookAt(aim)
   // Fit both sets of feet, the high ball and the active rim after camera easing.
   cam.updateMatrixWorld(true)
-  let demand=0
-  for(const [x,y,z] of [[a.x,.01,a.z],[d.x,.01,d.z],[a.x,1.99+a.jump,a.z],[d.x,1.99+d.jump,d.z],b,[courtEnd,3.27,0]]){
+  let demand=0,other=0
+  const who=dunk||a,rest=who===a?d:a
+  for(const [x,y,z,main] of [[who.x,.01,who.z,1],[rest.x,.01,rest.z,0],[who.x,1.99+who.jump,who.z,1],[rest.x,1.99+rest.jump,rest.z,0],[...b,1],[courtEnd,3.27,0,1]]){
    const v=V(x,y,z).applyMatrix4(cam.matrixWorldInverse)
    if(v.z>=-.45||home)continue
-   const xFit=Math.abs(v.x)/(-v.z*cam.aspect*.88),yFit=Math.abs(v.y)/(-v.z*(v.y>0?.79:.85))
-   demand=Math.max(demand,xFit,yFit)
+   const fit=Math.max(Math.abs(v.x)/(-v.z*cam.aspect*.88),Math.abs(v.y)/(-v.z*(v.y>0?.79:.85)))
+   if(main)demand=Math.max(demand,fit);else other=Math.max(other,fit)
   }
+  demand=fitDemand(demand,other,zoom)
   const fov=home?50+narrow*25:clamp(Math.atan(demand)*360/Math.PI,49+narrow*27-close*2.7,79+narrow*14)
   oldFov+=(fov-oldFov)*(isNew?1:smooth(dt,fov>oldFov?13:6))
   cam.fov=oldFov;cam.updateProjectionMatrix()

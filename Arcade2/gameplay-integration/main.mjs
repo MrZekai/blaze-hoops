@@ -202,7 +202,7 @@ function event(e){
   case 'Contest':if(mine)message('CONTESTED',.6);break
   case 'BoxOut':if(mine)message('Boxed out',.5);break
   case 'Release':if(mine)message(e.feedback+(e.contested?'  /  CONTESTED':''),.66);break
-  case 'scoreChanged':if(game.time-(dunkAt[e.player]??-9)<3){const i=game.state.players.indexOf(e.player);rimBurst(i,!!e.blaze||!!game.state.onFire[i]);dunkImpact()}delete dunkAt[e.player];message((mine?'YOU':'CPU')+'  +'+e.points+(e.blaze?'   ON FIRE':''),1.22);break
+  case 'scoreChanged':if(game.time-(dunkAt[e.player]??-9)<3){const i=game.state.players.indexOf(e.player);rimBurst(i,!!e.blaze||!!game.state.onFire[i])}delete dunkAt[e.player];message((mine?'YOU':'CPU')+'  +'+e.points+(e.blaze?'   ON FIRE':''),1.22);break
   case 'shotClockExpired':message('Shot clock violation',1.2);break
   case 'clearRequired':if(mine)message('Clear beyond the arc',1.2);break
   case 'ballCleared':if(mine)message('Ball cleared',.65);break
@@ -213,7 +213,7 @@ function event(e){
   case 'Block':case 'Rebound':case 'Steal':message((mine?'YOU':'CPU')+'  /  '+e.type,.71);break
   case 'DribbleMove':if(mine&&MOVE_TEXT[e.move]){message(MOVE_TEXT[e.move],.6);audio.play({type:'Steal'})}break
   case 'AnkleBreaker':if(e.by==='you'){message('ANKLE BREAKER!',1.1);audio.play({type:'BlockImpact'})}else if(e.on==='you'){message('ANKLES BROKEN',1.1);audio.play({type:'BlockImpact'})}break
-  case 'Dunk':dunkAt[e.player]=game.time;break
+  case 'Dunk':dunkAt[e.player]=game.time;if(!e.missed)dunkImpact();break
   case 'Miss':delete dunkAt[e.player];break
   case 'possessionChanged':clearButtons();break
  }
@@ -811,6 +811,7 @@ function installQA(){
   get tutorial(){return tut},
   get rig(){return rig},
   get hitStop(){return hit},
+  get cam(){return scene?.follow?.camera},
   pause(on=true){q.paused=!!on;carry=0;return q.paused},
   // Advance exactly round(s*120) fixed simulation steps with empty human input (plus queued presses on the first step).
   step(seconds=1/120){

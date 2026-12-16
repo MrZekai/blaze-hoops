@@ -72,3 +72,8 @@ export function clampDunkGoal(goal,bodies,bounds,C=DUNK_CAM){
 // Edge glow: 0.2 s orange inset shadow. Skipped on Graphics: Performance and under prefers-reduced-motion.
 export const GLOW_SECONDS=.2
 export const glowAllowed=(graphics,reducedMotion=false)=>graphics!=='performance'&&!reducedMotion
+// Possession framing hold: while a dunk is in the air or hanging, the camera keeps the attack/defence framing it had when the dunk began
+// (a make flips possession; without the hold the camera would swing to the next attacker before the dunker lands).
+export const holdAttack=(held,raw,dunking)=>dunking?(held===null||held===undefined?raw:held):null
+// FOV fit during the dunk: the dunker, the ball and the rim must fit; the other player may leave the frame, faded in as the punch eases out.
+export const fitDemand=(dunkerDemand,otherDemand,zoom)=>Math.max(dunkerDemand,otherDemand*(1-zoom))

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Duel,cpuCourt} from './duel.mjs'
-import {HIT_STOP,createHitStop,RIM_SPRING,springCurve,createRimSpring,extraAngle,DUNK_CAM,punchStep,punchEase,clampDunkGoal,GLOW_SECONDS,glowAllowed} from './feel59.mjs'
+import {HIT_STOP,createHitStop,RIM_SPRING,springCurve,createRimSpring,extraAngle,DUNK_CAM,holdAttack,fitDemand,punchStep,punchEase,clampDunkGoal,GLOW_SECONDS,glowAllowed} from './feel59.mjs'
 import {BURST,BURST_LITE,createBurstSim} from './vfx53.mjs'
 import {makeSound} from './audio.mjs'
 
@@ -111,7 +111,7 @@ test('wiring: hit-stop scales only the render/step feed, flames follow the rim r
  assert.match(main,/const sd=hit\.scale\(delta\)/);assert.match(main,/carry\+=menu\?delta:sd/)
  assert.match(main,/function dunkImpact\(\)\{hit\.trigger\(\);spring\.trigger\(\);audio\.play\(\{type:'DunkImpact'\}\);glow\(\)\}/)
  assert.match(main,/rig\.center\(\)/);assert.match(main,/vfx=createRimBurst\(T,rig\.group\)/)
- assert.match(main,/game\.time-\(dunkAt\[e\.player\]\?\?-9\)<3\)\{[^}]*dunkImpact\(\)/,'only a made dunk triggers the package')
+ assert.match(main,/case 'Dunk':dunkAt\[e\.player\]=game\.time;if\(!e\.missed\)dunkImpact\(\)/,'the package fires on the Dunk (rim grip) event, never for a missed dunk')
 })
 
 function fakeCtx(){
@@ -139,4 +139,36 @@ test('audio: DunkImpact synthesizes a thump plus metallic rattle; muted makes no
   assert.equal(m.made.osc+m.made.src,0,'Sound off -> silence')
  }finally{delete globalThis.AudioContext}
  assert.doesNotMatch(audioSrc,/\.(mp3|wav|ogg|m4a)\b|fetch\(|data:audio/)
+})
+
+// ------------------------------------------------------------------ Task 2b
+test('impact timing: the Dunk (rim grip) event fires inside the rim hinge window, before the score, and carries missed=false for a clean dunk',()=>{
+ const ev=[]
+ let g;g=new Duel({matchId:'d59b',difficulty:'Medium',players:['you','cpu1'],firstPossession:'you',format:'half'},cpuCourt(),{seed:99,emit:e=>{if(['Dunk','scoreChanged','Release'].includes(e.type))ev.push({type:e.type,t:g?g.players[0].act?.t:null,missed:e.missed})}})
+ const a=g.players[0],d=g.players[1];a.x=6.7;a.z=0;a.vx=3.5;d.x=-3;d.z=3.4;d.brain=null
+ for(let i=0;i<4;i++)g.step({x:1,z:0})
+ assert.equal(g.press('finish'),true)
+ for(let i=0;i<150;i++)g.step({x:0,z:0})
+ const dunk=ev.find(e=>e.type==='Dunk'),score=ev.find(e=>e.type==='scoreChanged')
+ assert.ok(dunk,'a dunk grip event happened: '+JSON.stringify(ev));assert.equal(dunk.missed,false)
+ assert.ok(dunk.t>=.551&&dunk.t<=.711,'grip inside the hinge window: '+dunk.t)
+ assert.ok(score&&score.t>=dunk.t,'score comes after the grip')
+ assert.ok(dunk.t<=.62,'impact is at the grip (~0.55-0.6 s into the dunk), not at the score')
+})
+test('camera hold: the attack framing is latched for the whole dunk, so a possession flip cannot swing the view before landing',()=>{
+ let h=null
+ h=holdAttack(h,true,false);assert.equal(h,null,'no dunk: follow the live possession')
+ h=holdAttack(h,true,true);assert.equal(h,true,'latches the framing at dunk start')
+ h=holdAttack(h,false,true);assert.equal(h,true,'make flips possession mid-air: still attack framing')
+ h=holdAttack(h,false,true);assert.equal(h,true)
+ h=holdAttack(h,false,false);assert.equal(h,null,'released when the dunker has landed (act ended)')
+ assert.equal(holdAttack(null,false,true),false,'a CPU dunk latches its own framing')
+ assert.match(cam,/held=holdAttack\(held,/);assert.match(cam,/const attack=held\?\?/)
+})
+test('camera fit: during the dunk the dunker, ball and rim decide the FOV; the other player stops constraining it as the punch eases in',()=>{
+ assert.equal(fitDemand(.5,2,0),2,'no punch: unchanged old behaviour (max of everything)')
+ assert.equal(fitDemand(.5,2,1),.5,'full punch: the defender may leave the frame')
+ assert.ok(fitDemand(.5,2,.5)>.5&&fitDemand(.5,2,.5)<2)
+ assert.equal(fitDemand(.9,.2,1),.9,'the dunker always fits')
+ assert.match(cam,/demand=fitDemand\(demand,other,zoom\)/)
 })

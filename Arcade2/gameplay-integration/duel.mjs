@@ -576,7 +576,7 @@ export class Duel{
   this.ball=this.court.release(p,velocity,shotId,[-a.fz*13,0,a.fx*13])
   this.emit({type:'Release',player:a.id,kind,style:act.style,requested:act.requested,feedback,quality:pr.value,contested:pr.state==='contested',contestJump:pr.contestJump,green:ctx?ctx.greenWidth:null,timingErrorMs:Math.round(err*1000)||0,shotId,position:p,distance:shotDist,basePoints,backcourt:act.from[0]*a.dir<=0,shotClockMs:this.state.shotClockMs,remainingMs:this.state.phase==='regulation'?this.state.remainingMs:null})
   if(blocked)this.impact(d,a,p)
-  act.released=true;act.apex=act.t;act.blocked=blocked;act.releasePos=p.slice()
+  act.released=true;act.apex=act.t;act.blocked=blocked;act.missed=missed;act.releasePos=p.slice()
  }
  // The defender's block hand is within contestM of the ball at release (and no clean block). Power dunks from inside 1 m are immune.
  contested(a,d,kind,act,p){
@@ -768,7 +768,7 @@ export class Duel{
     const anchor=gripPoint(h,a,side),shoulder=at(a,.21*side,1.51+a.jump,.055)
     if(length(...anchor.map((v,i)=>v-shoulder[i]))>.685)return 0
    }
-   if(!a.act.grip){a.act.grip=true;this.emit({type:'Dunk',player:a.id,style:a.act.style,requested:a.act.requested,hand:a.act.twoHands?0:a.act.hand})}
+   if(!a.act.grip){a.act.grip=true;this.emit({type:'Dunk',player:a.id,style:a.act.style,requested:a.act.requested,hand:a.act.twoHands?0:a.act.hand,missed:!!a.act.missed})}
    return lever*175*Math.sin(Math.PI*(t-.551)/.16)
   })
   // Torques are per live basket. In half court both players hang on the east rim.
