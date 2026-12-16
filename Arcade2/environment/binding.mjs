@@ -25,7 +25,12 @@ export async function createVenue(id,aspect=16/9,{crowd=true}={}){
      if(live[i]>0){g.net.step(ball||idle,DT);dirty|=1<<i;live[i]--}
    })
  }
+ // V5.9 perf: three.js compiles a shader program the first time an object that needs it is drawn. The rim-burst
+ // points and a MeshBasic variant first appeared mid-match (a 17-56 ms frame here, far more on a phone), so compile
+ // everything that is in the scene (hidden objects included) once, before the first frame.
+ let warmed=false
  return {...world,follow:camera,release,advance,draw(...args){
+   if(!warmed){warmed=true;try{args[0].compile(world.scene,args[1])}catch(e){}}
    if(dirty){for(let i=0;i<2;i++)if(dirty&(1<<i))world.goals[i].sync();dirty=0}
    world.draw(...args)
  }}
