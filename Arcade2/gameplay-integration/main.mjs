@@ -4,7 +4,7 @@ import {createCareer} from './career.mjs'
 import {athletes} from './athletes.mjs'
 import {broadcast} from './camera.mjs'
 import {matchLog,lastReport} from './match-log.mjs'
-import {swipe} from './gestures.mjs'
+import {swipe,gestureMode,holdDue,HOLD_MS} from './gestures.mjs'
 import {makeSound} from './audio.mjs'
 import {loadControls,saveControls,stickVector} from './settings.mjs'
 import {AdHub,NoAds} from './ads-adapter.mjs'
@@ -360,7 +360,10 @@ function controls(){
   b.onpointerdown=e=>{
    if(mode!=='play')return
    e.preventDefault();b.setPointerCapture(e.pointerId);contacts.set(e.pointerId,id);b.classList.add('pressed')
+   // Without the ball (defence, own shot or loose ball live) the button is Steal/Jump/Board: fire now, ignore swipes.
+   if(gesture&&gestureMode({hasBall:game.state.possession==='you',live:!!game.shot})==='instant'){press(id);return}
    if(gesture)swipes.set(e.pointerId,{x:e.clientX,y:e.clientY,done:false});else press(id)
+   if(gesture){const s=swipes.get(e.pointerId),pid=e.pointerId;s.t0=performance.now();s.timer=setTimeout(()=>{if(swipes.get(pid)===s&&mode==='play'&&holdDue(s,performance.now()+1)){s.done=true;press(id)}},HOLD_MS)}
   }
   if(gesture)b.onpointermove=e=>{
    const s=swipes.get(e.pointerId)
@@ -373,6 +376,7 @@ function controls(){
    if(!contacts.delete(e.pointerId))return
    b.classList.remove('pressed')
    const s=swipes.get(e.pointerId);swipes.delete(e.pointerId)
+   if(s)clearTimeout(s.timer)
    if(mode==='play'&&gesture){if(s&&!s.done&&e.type==='pointerup')press(id)}
    else if(mode==='play'){
     if(e.type==='pointerup')press('release')

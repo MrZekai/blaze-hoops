@@ -11,3 +11,9 @@ export function swipe(dx,dy,opts={}){
  const c=v=>Math.abs(v)<1e-12?0:v
  return {x:c(Math.cos(r)),y:c(Math.sin(r))}
 }
+// V5.3.1: Dribble/Dunk buttons are Steal/Jump/Board without the ball. Those must fire on pointerdown (block timing),
+// so swipes are only read on offence with the ball and no shot or loose ball live. Unknown input fails open to 'instant'.
+export const HOLD_MS=140
+export function gestureMode(s){return s&&s.hasBall===true&&s.live===false?'swipe':'instant'}
+// On offence a finger held HOLD_MS without a swipe fires the plain tap, so a tap never waits for release longer than that.
+export function holdDue(t,now){return !!t&&t.done===false&&Number.isFinite(t.t0)&&Number.isFinite(now)&&now-t.t0>=HOLD_MS}

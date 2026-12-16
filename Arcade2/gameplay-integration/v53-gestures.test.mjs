@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {swipe,SWIPE} from './gestures.mjs'
+import {swipe,SWIPE,gestureMode,holdDue,HOLD_MS} from './gestures.mjs'
 
 const near=(v,x,y)=>{assert.ok(v,'expected a swipe');assert.ok(Math.abs(v.x-x)<1e-9&&Math.abs(v.y-y)<1e-9,JSON.stringify(v)+' != '+x+','+y)}
 const S=Math.SQRT1_2
@@ -75,4 +75,28 @@ test('HUD wording: Dribble label, swipe arrows, how-to-play lines, 5.3 strings',
  assert.match(main,/Swipe Dunk to pick the finish: forward power, sideways one-hand, back reverse\./)
  assert.match(main,/'Blaze Hoops 5\.3'/);assert.match(log,/Blaze Hoops 5\.3 \|/)
  assert.doesNotMatch(main+log,/Blaze Hoops 5\.2/)
+})
+
+// V5.3.1: Steal / Jump / Board must fire on pointerdown; only offence waits for a swipe.
+test('gestureMode: swipe only when the human holds the ball and no shot or loose ball is live',()=>{
+ assert.equal(gestureMode({hasBall:true,live:false}),'swipe')
+ assert.equal(gestureMode({hasBall:false,live:false}),'instant')   // defence: Steal / Jump
+ assert.equal(gestureMode({hasBall:true,live:true}),'instant')     // own shot in the air
+ assert.equal(gestureMode({hasBall:false,live:true}),'instant')    // loose ball: Board
+ for(const bad of [undefined,null,{},{hasBall:'yes'},{hasBall:1,live:0}])assert.equal(gestureMode(bad),'instant','fails open to the immediate press')
+ assert.equal(gestureMode(),'instant')
+})
+test('holdDue: an offence tap fires after 140 ms held without a swipe, never early, never twice',()=>{
+ assert.equal(HOLD_MS,140)
+ assert.equal(holdDue({t0:1000,done:false},1139),false)
+ assert.equal(holdDue({t0:1000,done:false},1140),true)
+ assert.equal(holdDue({t0:1000,done:true},2000),false)   // a swipe already fired
+ assert.equal(holdDue(undefined,2000),false)
+ assert.equal(holdDue({t0:NaN,done:false},2000),false)
+})
+test('Wiring: instant mode presses on pointerdown with no swipe record; offence keeps swipe plus 140 ms hold tap',()=>{
+ assert.match(main,/gestureMode\(\{hasBall:game\.state\.possession==='you',live:!!game\.shot\}\)/)
+ assert.match(main,/if\(gesture&&gestureMode\([^\n]*==='instant'\)\{press\(id\);return\}/)
+ assert.match(main,/setTimeout\([^\n]*HOLD_MS\)/)
+ assert.match(main,/clearTimeout\(s\.timer\)/)
 })
