@@ -4,6 +4,7 @@ import {createCareer} from './career.mjs'
 import {athletes} from './athletes.mjs'
 import {broadcast} from './camera.mjs'
 import {matchLog,lastReport} from './match-log.mjs'
+import {swipe} from './gestures.mjs'
 import {makeSound} from './audio.mjs'
 import {loadControls,saveControls,stickVector} from './settings.mjs'
 import {AdHub,NoAds} from './ads-adapter.mjs'
@@ -12,7 +13,7 @@ import {V4,rivalOf} from '../gameplay-systems/v4-config.mjs'
 import {CONFIG,COSMETICS,memoryStorage,difficultyRecommendation} from '../gameplay-systems/index.mjs'
 
 const $=id=>document.getElementById(id)
-const audio=makeSound(),keys=new Set(),contacts=new Map()
+const audio=makeSound(),keys=new Set(),contacts=new Map(),swipes=new Map()
 const tags=['YOU','ROOK','KNOX','JET','DRE','MACK','VIC','SOL']
 const tag=id=>id==='you'?'YOU':(rivalOf(id)?.tag??'CPU '+tags[Number(id.slice(3))])
 const jersey=id=>['08','08','11','02','35','41','17','06'][Number(id.slice(3))]??'08'
@@ -86,13 +87,13 @@ function message(text,seconds=.89){
  $('toast').textContent=text;$('toast').hidden=false;until=game.time+seconds
 }
 let log
-function press(id){const ok=game.press(id);log?.press(id,ok)}
+function press(id,dir){const ok=game.press(id,dir);log?.press(id,ok)}
 addEventListener('error',e=>log?.error(e.message+' @'+e.lineno+':'+e.colno))
 addEventListener('unhandledrejection',e=>log?.error(e.reason?.message??e.reason))
 function testReport(back){
  dialog('Test report','<p>Saved only on this device. Copy the last match to share it.</p>'+
   '<textarea readonly id="reportText" aria-label="Match log" style="width:100%;height:25vh;font:12px monospace;background:#100f18;color:#fff;padding:8px;user-select:text;-webkit-user-select:text;touch-action:pan-y"></textarea>'+
-  button('copyReport','Copy report',true)+button('reportBack','Back'),back,'Blaze Hoops 5.2')
+  button('copyReport','Copy report',true)+button('reportBack','Back'),back,'Blaze Hoops 5.3')
  const field=$('reportText')
  field.value=log?.report()||lastReport(store)||'No match recorded yet.'
  $('copyReport').onclick=()=>{
@@ -130,7 +131,7 @@ function toggleHUD(on){
  $('hud').hidden=!on;$('overlay').hidden=true;$('home').hidden=on
 }
 function clearButtons(){
- keys.clear();contacts.clear()
+ keys.clear();contacts.clear();swipes.clear()
  for(const n of document.querySelectorAll('.act'))n.classList.remove('pressed')
  stick=null;joy={x:0,z:0};$('knob').style.transform=''
 }
@@ -162,7 +163,8 @@ function dialog(title,content,close=home,subtitle='Brooklyn Underground'){
 }
 function instructions(back){
  dialog('Run the court',
- '<p><strong>Move</strong> with the left pad or WASD / arrows. Dribbling is automatic. Cross (C) swaps hands and gives a short burst.</p>'+
+ '<p><strong>Move</strong> with the left pad or WASD / arrows. Dribbling is automatic. Dribble (C) swaps hands and gives a short burst.</p>'+
+ '<p><strong>Dribble moves.</strong> Swipe Dribble sideways to cross over, back to step back, forward to spin.<br>Catch the defender leaning the wrong way to break his ankles.<br>Swipe Dunk to pick the finish: forward power, sideways one-hand, back reverse.</p>'+
  '<p><strong>Hold Shoot</strong> or Space and let go in the green zone. The green is wide when you are open and narrows when a defender is within reach. A quick tap is a <strong>pump fake</strong>. Outside the arc is 2, inside is 1.</p>'+
  '<p><strong>Half court.</strong> After a basket the ball is checked at the top of the arc. After a defensive rebound or a steal, take it back beyond the arc before you shoot.</p>'+
  '<p><strong>Finish (X)</strong> inside the lane for a layup. Drive for a dunk, finish strong standing close or go under the rim for a reverse. On defense, block with Space or reach with C. Chase a loose ball and tap Space for the rebound. The orange ring shows where a miss comes down; stand between it and your rival to box out. When a defender winds up a steal, Cross or keep the ball on your far hand.</p>'+
@@ -316,7 +318,7 @@ function hud(){
  setHudText($('shot').lastChild,loose?'Board':att?'Shoot':'Block')
  const dunk=dunkStyle(a)
  setHudText($('finish').lastChild,loose?'Board':!att?'Jump':dunk==='reverse'?'Reverse':dunk?'Dunk':dist<=3.1?'Layup':'Pull up')
- setHudText($('cross').lastChild,att?'Cross':'Steal')
+ setHudText($('cross').lastChild,att?'Dribble':'Steal')
  const live=att&&!game.shot&&!game.dead&&!a.act&&dist>3.1?game.shotContext(a):null
  const charging=a.act?.kind==='shot'&&!a.act.released
  $('meter').hidden=!charging
@@ -340,21 +342,39 @@ function controls(){
   if(e.code==='Escape'){if(mode==='play')pause();else if(mode==='pause')resume();else $('close')?.click();return}
   if(mode!=='play')return
   audio.unlock();keys.add(e.code)
-  if(buttonMap[e.code]){e.preventDefault();press(buttonMap[e.code])}
+  if(buttonMap[e.code]){
+   e.preventDefault()
+   // C / X with a held WASD or arrow direction is the swipe variant; otherwise the plain tap.
+   const id=buttonMap[e.code],held=id!=='shot'?heldDir():null
+   press(id,held||undefined)
+  }
  })
  addEventListener('keyup',e=>{
   if(keys.delete(e.code)&&mode==='play'&&e.code==='Space')press('release')
  })
  for(const id of ['shot','finish','cross']){
   const b=$(id)
+  // Dribble and Dunk are gesture buttons: a tap fires on release, a swipe fires once its travel passes the threshold.
+  // Shoot keeps its press/hold/release timing exactly.
+  const gesture=id!=='shot'
   b.onpointerdown=e=>{
    if(mode!=='play')return
-   e.preventDefault();b.setPointerCapture(e.pointerId);contacts.set(e.pointerId,id);b.classList.add('pressed');press(id)
+   e.preventDefault();b.setPointerCapture(e.pointerId);contacts.set(e.pointerId,id);b.classList.add('pressed')
+   if(gesture)swipes.set(e.pointerId,{x:e.clientX,y:e.clientY,done:false});else press(id)
+  }
+  if(gesture)b.onpointermove=e=>{
+   const s=swipes.get(e.pointerId)
+   if(!s||s.done||mode!=='play')return
+   const v=swipe(e.clientX-s.x,e.clientY-s.y)
+   if(!v)return
+   s.done=true;press(id,camera.axes(v.x,v.y))
   }
   b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{
    if(!contacts.delete(e.pointerId))return
    b.classList.remove('pressed')
-   if(mode==='play'&&id==='shot'){
+   const s=swipes.get(e.pointerId);swipes.delete(e.pointerId)
+   if(mode==='play'&&gesture){if(s&&!s.done&&e.type==='pointerup')press(id)}
+   else if(mode==='play'){
     if(e.type==='pointerup')press('release')
     else game.cancelInput()
    }
@@ -385,6 +405,11 @@ function controls(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pause()})
  addEventListener('contextmenu',e=>e.preventDefault())
  addEventListener('resize',size)
+}
+function heldDir(){
+ const down=(a,b)=>Number(keys.has(a)||keys.has(b))
+ const x=down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),z=down('KeyW','ArrowUp')-down('KeyS','ArrowDown')
+ return x||z?camera.axes(x,z):null
 }
 function input(){
  const down=(a,b)=>Number(keys.has(a)||keys.has(b))

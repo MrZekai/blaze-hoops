@@ -6,6 +6,7 @@ import {DT,G,BALL_RADIUS,RIM_RADIUS,COURT,basket,shotPoints,frame,clamp,mix} fro
 import {V3} from '../gameplay-systems/v3-config.mjs'
 import {V4,rivalOf} from '../gameplay-systems/v4-config.mjs'
 import {CourtBrain,canCpuShoot,guardTarget,profilePolicy} from './tactics.mjs'
+import {MOVES} from './moves53.mjs'
 
 const sat=x=>clamp(x,0,1), length=Math.hypot
 const gap=(a,b)=>length(a.x-b.x,a.z-b.z)
@@ -34,7 +35,7 @@ export function gripPoint(h,a,side){
  return rim.toWorld([Math.cos(angle)*RIM_RADIUS,0,Math.sin(angle)*RIM_RADIUS])
 }
 function player(id,i){
- return {id,i,dir:i?-1:1,fx:i?-1:1,fz:0,x:0,z:0,vx:0,vz:0,walk:0,side:1,cool:0,cross:0,jump:0,slow:0,act:null}
+ return {id,i,dir:i?-1:1,fx:i?-1:1,fz:0,x:0,z:0,vx:0,vz:0,walk:0,side:1,cool:0,cross:0,jump:0,slow:0,act:null,mv:null,lastMove:null}
 }
 function move(a,x,z,speed,dt){
  const k=1-Math.exp(-dt*16),m=speed/Math.max(1,length(x,z))
@@ -70,6 +71,32 @@ export function greenHalf(dist,p){
 }
 function begin(a,kind,t=0){a.act={kind,t,from:[a.x,a.z],side:a.side}}
 const empty={x:0,z:0}
+// Unit vector player -> hoop and its left-hand perpendicular (same handedness as at()'s lateral axis).
+function axisToHoop(a){
+ const [x,z]=vec(a.dir*COURT.hoopX-a.x,-a.z)
+ return x||z?[x,z]:[a.dir,0]
+}
+const perpOf=(a,s)=>{const [ux,uz]=axisToHoop(a);return {x:uz*s,z:-ux*s}}
+// V5.3 swipe-on-Dunk request. Granted only where the existing geometry already supports the style; else the automatic one runs.
+function requestFinish(a,dir,dist){
+ const none={style:null,granted:false,hand:0}
+ const n=dir?length(dir.x,dir.z):0
+ if(!(n>1e-6)||!Number.isFinite(n))return none
+ const [ux,uz]=axisToHoop(a),px=uz,pz=-ux,f=(dir.x*ux+dir.z*uz)/n,l=(dir.x*px+dir.z*pz)/n
+ const front=COURT.hoopX-a.dir*a.x,wide=Math.abs(a.z)
+ const M=MOVES
+ if(f>=M.forwardCut)return {style:'power',hand:0,granted:dist>.3&&dist<M.powerDist&&front>.1&&wide<=front*.72}
+ if(f<=-M.forwardCut)return {style:'reverse',hand:0,granted:dist<1.35&&front<=.15}
+ return {style:'side',hand:l>=0?1:-1,granted:dist>.3&&dist<M.powerDist&&front>.1}
+}
+// Side (+1 left / -1 right of the attacker's line to the hoop) the defender is committed to, else 0.
+function commitSide(a,d){
+ const [ux,uz]=axisToHoop(a),px=uz,pz=-ux
+ const vl=d.vx*px+d.vz*pz,off=(d.x-a.x)*px+(d.z-a.z)*pz
+ if(Math.abs(vl)>=MOVES.commitSpeed)return Math.sign(vl)
+ if(length(d.vx,d.vz)<=MOVES.staticSpeed&&Math.abs(off)>=MOVES.leanM)return Math.sign(off)
+ return 0
+}
 export class Duel{
  constructor(spec,court,{seed=Math.random()*4294967296>>>0,emit=()=>{},human='you'}={}){
   this.match=new MatchManager({...spec,streetRules:true});this.difficulty=spec.difficulty;this.state=this.match.state
@@ -197,7 +224,7 @@ export class Duel{
      else this.charge(a,meter+(this.rand()+this.rand()-1)*policy.aimError+(mistaken?policy.aimError*.55:0))
     }else a.plan.action='Drive'
    }else if(has&&action==='Crossover'){
-    if(exposed||lane<.72)this.cross(a)
+    if(exposed||lane<.72){const c=commitSide(a,d);if(c)this.skill(a,perpOf(a,-c));else this.cross(a)}
     if(exposed&&Math.abs(d.z-a.z)>.4)a.plan.side=-Math.sign(d.z-a.z||a.dir)
    }
    else if(other&&action==='Contest'&&sep<2.1)this.defend(a,'block')
@@ -247,6 +274,52 @@ export class Duel{
   if(a.act||a.cross>0||a.cool>0)return false
   a.side*=-1;a.cross=.33;a.cool=V4.locks.crossCool;return true
  }
+ // V5.3 dribble move (ball handler, no act). dir is a world vector; the same code serves the human and the CPU.
+ skill(a,dir){
+  const n=dir?length(dir.x,dir.z):0
+  if(!(n>1e-6)||!Number.isFinite(n))return this.cross(a)
+  if(a.act||a.cross>0||a.cool>0)return false
+  const d=this.players[1-a.i],M=MOVES,dx=dir.x/n,dz=dir.z/n
+  const [ux,uz]=axisToHoop(a),px=uz,pz=-ux
+  const f=dx*ux+dz*uz,l=dx*px+dz*pz
+  let move,side=0,vx=dx,vz=dz,cfg
+  if(f>=M.forwardCut){
+   move='spin';cfg=M.spin
+   const off=(d.x-a.x)*px+(d.z-a.z)*pz
+   side=Math.abs(off)>=.08?-Math.sign(off):-a.side
+   const bx=dx+px*side*cfg.passBias,bz=dz+pz*side*cfg.passBias,bl=length(bx,bz)
+   vx=bx/bl;vz=bz/bl;a.side=side;a.cross=cfg.crossS
+  }else if(f<=-M.forwardCut){
+   move='stepback';cfg=M.stepback
+   vx=-ux;vz=-uz
+  }else{
+   side=l>=0?1:-1;move=a.side===side?'inout':'cross';cfg=M[move]
+   a.side=side;a.cross=M.crossS
+  }
+  // Break ankles first: it reads the defender as he is before the move starts.
+  const family=move==='spin'?'spin':move==='stepback'?'stepback':'lateral'
+  const spam=a.lastMove&&a.lastMove.family===family&&this.time-a.lastMove.t<M.repeatLockS
+  let broken=false
+  if(!spam&&gap(a,d)<=M.reachM){
+   if(move==='stepback'){
+    const [cx,cz]=vec(a.x-d.x,a.z-d.z)
+    broken=d.vx*cx+d.vz*cz>=M.commitSpeed
+   }else broken=commitSide(a,d)===-side
+  }
+  a.lastMove={family,t:this.time}
+  a.cool=V4.locks.crossCool
+  let speed=cfg.speed,impulse=cfg.impulse
+  if(move==='stepback'){speed=M.stepback.hopM/(M.stepback.burstS+1/16);impulse=speed}
+  speed=Math.min(speed,M.maxSpeed)
+  if(move==='stepback'){a.vx=vx*impulse;a.vz=vz*impulse}
+  else{a.vx+=vx*impulse;a.vz+=vz*impulse}
+  const sp=length(a.vx,a.vz)
+  if(sp>M.maxSpeed){a.vx*=M.maxSpeed/sp;a.vz*=M.maxSpeed/sp}
+  a.mv={x:vx,z:vz,speed,t:cfg.burstS}
+  this.emit({type:'DribbleMove',player:a.id,move})
+  if(broken){d.slow=Math.max(d.slow,M.stumbleS);this.emit({type:'AnkleBreaker',by:a.id,on:d.id,move})}
+  return true
+ }
  defend(a,kind){
   if(a.act||a.cool>0)return false
   const L=V4.locks
@@ -284,11 +357,12 @@ export class Duel{
   act.kind='pump';act.gather=false;act.pumpAt=act.t
   this.emit({type:'PumpFake',player:a.id,heldMs:Math.round(act.t*1000),recoverMs:Math.round(V4.input.pumpFakeRecoverS*1000)})
  }
- finish(a){
+ finish(a,dir){
   if(a.act||a.cool>.48||this.state.clearRequired===a.id)return false
   const dist=hoopDistance(a)
   if(dist>3.1)return this.charge(a,meter-.09)
-  const style=dunkStyle(a),hx=a.dir*COURT.hoopX
+  const auto=dunkStyle(a),req=requestFinish(a,dir,dist),hx=a.dir*COURT.hoopX
+  const style=req.granted?req.style:auto
   a.caught=null;begin(a,style?'dunk':'lay')
   const reverse=style==='reverse',side=style==='side'
   const flank=Math.sign(Math.abs(a.z)>.08?a.z:a.vz||-a.side*a.dir)
@@ -297,21 +371,21 @@ export class Duel{
   const [nx,nz]=reverse?vec(-.23*a.dir,flank):dist<.29?[-a.dir,0]:vec(a.x-hx,a.z)
   const offset=style?(reverse?.385:side?.435:.41):clamp(dist*.55,.58,.85)
   const end=[hx+nx*offset,nz*offset]
-  const hand=side?-flank*a.dir:style==='drive'?a.side:-1
+  const hand=side?(req.granted&&req.hand?req.hand:-flank*a.dir):style==='drive'?a.side:-1
   const plant=reverse?clamp(.135+.076*length(end[0]-a.x,end[1]-a.z),.165,.26):style==='power'?.17:.15
-  Object.assign(a.act,{style,hand,plant,gather:true,twoHands:reverse||style==='power',
+  Object.assign(a.act,{style,hand,plant,requested:req.style,granted:req.granted,gather:true,twoHands:reverse||style==='power',
    start:this.ball.p.slice(),end,u:reverse?nx:-nx,v:reverse?nz:-nz})
   return true
  }
- attempt(a,button){
+ attempt(a,button,dir){
   if(this.shot){
    if(button==='cross'||!this.shot.loose&&this.shot.a===a)return true
    return this.defend(a,this.shot.loose?'board':'block')
   }
   if(a!==this.owner)return this.defend(a,button==='cross'?'steal':'block')
-  if(button==='cross')return this.cross(a)
+  if(button==='cross')return dir?this.skill(a,dir):this.cross(a)
   if(button==='shot')return this.charge(a)
-  if(button==='finish')return this.finish(a)
+  if(button==='finish')return this.finish(a,dir)
   return false
  }
  cancelInput(){
@@ -322,7 +396,7 @@ export class Duel{
    this.ball=this.court.release(at(a,.46*a.side,.88,.34),[0,-3.46,0],0);this.wall(this.ball)
   }
  }
- press(button){
+ press(button,dir){
   if(this.done)return false
   const a=this.players.find(p=>p.id===this.human)
   if(!a)return false
@@ -334,7 +408,7 @@ export class Duel{
   }
   // V4: a command pressed during a lock, cooldown or dead ball is held for 150 ms
   // and applied on the first eligible fixed step, instead of being dropped.
-  if(this.dead>0||!this.attempt(a,button)){this.buffer={button,at:this.time,release:false};return false}
+  if(this.dead>0||!this.attempt(a,button,dir)){this.buffer={button,dir,at:this.time,release:false};return false}
   this.buffer=null;return true
  }
  flush(){
@@ -342,7 +416,7 @@ export class Duel{
   if(!b)return
   if(this.time-b.at>V4.input.bufferS+1e-9){this.buffer=null;this.emit({type:'BufferExpired',button:b.button});return}
   const a=this.players.find(p=>p.id===this.human)
-  if(!a||!this.attempt(a,b.button))return
+  if(!a||!this.attempt(a,b.button,b.dir))return
   this.buffer=null
   this.emit({type:'BufferedInput',player:a.id,button:b.button,delayMs:Math.round((this.time-b.at)*1000)})
   if(b.release&&a.act?.kind==='shot')this.pump(a)
@@ -369,16 +443,18 @@ export class Duel{
    if(t>L.finish)a.act=null
   }else{
    let speed=kind==='shot'||kind==='pump'?.28:kind==='steal'?2.8:kind==='block'||kind==='board'?2.35:a.cross>0?6.6:5.1
+   let cx=cmd.x||0,cz=cmd.z||0
+   if(a.mv){a.mv.t-=DT;if(a.mv.t>1e-9&&!act){cx=a.mv.x;cz=a.mv.z;speed=a.mv.speed}else a.mv=null}
    if(a.slow>0)speed*=L.stealMissSpeed
    if(kind==='steal'){const S=V4.steal;if(t>=S.windupS&&t<S.windupS+S.activeS)act.swipe=vec(this.ball.p[0]-a.x,this.ball.p[2]-a.z);move(a,act.swipe[0],act.swipe[1],t<S.windupS?1.6:t<S.windupS+S.activeS?3.2:.26,DT)}
-   else move(a,cmd.x||0,cmd.z||0,speed,DT)
+   else move(a,cx,cz,speed,DT)
    a.walk+=length(a.vx,a.vz)*DT/2.63
    if(Math.floor(old*2)!==Math.floor(a.walk*2))this.emit({type:'Step',speed:length(a.vx,a.vz)})
    const F=V4.facing,sp=length(a.vx,a.vz)
    if(a.caught)face(a,a.caught[0]-a.x,a.caught[2]-a.z)
    else if(this.shot&&(!act||kind==='board'))face(a,this.ball.p[0]-a.x,this.ball.p[2]-a.z)
    else if(own){
-    if(!act&&sp>F.carrierSpeed&&hoopDistance(a)>F.carrierHoopDistance)face(a,a.vx,a.vz)
+    if(!act&&!a.mv&&sp>F.carrierSpeed&&hoopDistance(a)>F.carrierHoopDistance)face(a,a.vx,a.vz)
     else face(a,a.dir*8-a.x,-a.z)
    }
    else if(!act&&sp>F.defenderSpeed&&gap(a,d)>F.defenderGap)face(a,a.vx,a.vz)
@@ -437,7 +513,7 @@ export class Duel{
   if(this.trace?.player===a.id)this.trace.move=basePoints===2?'Shooter':kind==='dunk'||kind==='lay'||shotDist<=3.1||this.trace.start-this.trace.min>=1.8?'Drive':'Other'
   this.shot={id:shotId,a,points:basePoints,loose:false,kind,blocked,target:null}
   this.ball=this.court.release(p,velocity,shotId,[-a.fz*13,0,a.fx*13])
-  this.emit({type:'Release',player:a.id,kind,style:act.style,feedback,quality:pr.value,contested:pr.state==='contested',contestJump:pr.contestJump,green:ctx?ctx.greenWidth:null,timingErrorMs:Math.round(err*1000)||0,shotId,position:p,distance:shotDist,basePoints,backcourt:act.from[0]*a.dir<=0,shotClockMs:this.state.shotClockMs,remainingMs:this.state.phase==='regulation'?this.state.remainingMs:null})
+  this.emit({type:'Release',player:a.id,kind,style:act.style,requested:act.requested,feedback,quality:pr.value,contested:pr.state==='contested',contestJump:pr.contestJump,green:ctx?ctx.greenWidth:null,timingErrorMs:Math.round(err*1000)||0,shotId,position:p,distance:shotDist,basePoints,backcourt:act.from[0]*a.dir<=0,shotClockMs:this.state.shotClockMs,remainingMs:this.state.phase==='regulation'?this.state.remainingMs:null})
   if(blocked)this.impact(d,a,p)
   act.released=true;act.apex=act.t;act.blocked=blocked;act.releasePos=p.slice()
  }
@@ -624,7 +700,7 @@ export class Duel{
     const anchor=gripPoint(h,a,side),shoulder=at(a,.21*side,1.51+a.jump,.055)
     if(length(...anchor.map((v,i)=>v-shoulder[i]))>.685)return 0
    }
-   if(!a.act.grip){a.act.grip=true;this.emit({type:'Dunk',player:a.id,style:a.act.style,hand:a.act.twoHands?0:a.act.hand})}
+   if(!a.act.grip){a.act.grip=true;this.emit({type:'Dunk',player:a.id,style:a.act.style,requested:a.act.requested,hand:a.act.twoHands?0:a.act.hand})}
    return lever*175*Math.sin(Math.PI*(t-.551)/.16)
   })
   // Torques are per live basket. In half court both players hang on the east rim.

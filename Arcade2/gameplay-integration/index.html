@@ -74,6 +74,9 @@ h1 span{display:block;color:var(--hot)}
 #actions{position:absolute;bottom:7.5vh;right:max(4.5vw,env(safe-area-inset-right));width:42vmin;height:37vmin;min-width:145px;min-height:132px}
 .act{position:absolute;display:grid;place-content:center;justify-items:center;gap:.12rem;height:auto;aspect-ratio:1;border-radius:100%;background:#171520c9;border:.12rem solid #fff9;box-shadow:0 0 0 4px #0e0a1638,0 .22rem .52rem #10091b55;color:#fff4e3;font-size:clamp(10px,2.4vmin,18px);width:38%;padding:0;text-transform:uppercase;touch-action:none;letter-spacing:-.025em}
 .act svg{font-size:1.36em}
+.act .sw{position:absolute;font-size:.7em;line-height:1;font-style:normal;font-weight:400;letter-spacing:0;opacity:.7;pointer-events:none;font-variant-emoji:text}
+.act .sw.n{top:6%;left:50%;transform:translateX(-50%)}.act .sw.s{bottom:6%;left:50%;transform:translateX(-50%)}
+.act .sw.w{left:7%;top:50%;transform:translateY(-50%)}.act .sw.e{right:7%;top:50%;transform:translateY(-50%)}
 #shot{bottom:0;right:0;width:52%;background:#f45b20ed;border-color:#ffc891;font-size:clamp(14px,3.16vmin,25px)}
 #cross{bottom:0;left:0}
 #finish{top:0;right:27%}
@@ -146,7 +149,7 @@ h2{font-size:2.35rem;line-height:1.1;margin:.3rem 0 .86rem;text-transform:upperc
 <div id="actions">
 <div id="meter" hidden><span id="ctx">OPEN</span><div id="power"></div><div id="pin"></div></div>
 <button class="act" id="finish"><svg viewBox="0 0 24 24"><path d="M2 14h20M6 15l2 7h8l2-7M12 2v9m-4-4 4 4 4-4"/></svg><span>Finish</span></button>
-<button class="act" id="cross"><svg viewBox="0 0 24 24"><path d="M3 16c7 0 9-9 17-9m-4-4 4 4-4 4M3 7l4 1m5 5 2 2 6 1-4-4m4 4-4 4"/></svg><span>Cross</span></button>
+<button class="act" id="cross"><svg viewBox="0 0 24 24"><path d="M3 16c7 0 9-9 17-9m-4-4 4 4-4 4M3 7l4 1m5 5 2 2 6 1-4-4m4 4-4 4"/></svg><b class="sw n" aria-hidden="true">&#9652;</b><b class="sw s" aria-hidden="true">&#9662;</b><b class="sw w" aria-hidden="true">&#9666;</b><b class="sw e" aria-hidden="true">&#9656;</b><span>Dribble</span></button>
 <button class="act" id="shot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M4 18 20 6M6 4l12 16M2 11Q10 10 12 2M12 22q3-8 10-9"/></svg><span>Shoot</span></button>
 </div>
 </section>

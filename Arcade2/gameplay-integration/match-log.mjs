@@ -18,7 +18,7 @@ export function matchLog(store,g,spec){
   row(id+' '+detail+' gap='+n(Math.hypot(a.x-d.x,a.z-d.z))+' ball='+p.map(n).join(','))
  }
  function report(){
-  return ['Blaze Hoops 5.2 | '+spec.difficulty+' | '+spec.players.join(' vs ')+' | '+g.state.scores.join('-')+' | '+n(g.time)+'s',
+  return ['Blaze Hoops 5.3 | '+spec.difficulty+' | '+spec.players.join(' vs ')+' | '+g.state.scores.join('-')+' | '+n(g.time)+'s',
    'Render FPS '+(frames?(1000*frames/total).toFixed(1):'n/a')+' | worst '+Math.round(worst)+'ms | frames >80ms '+stalls,
    'Errors '+errors.length,...errors,JSON.stringify(counts),'Recent events (s) | gap in m | ball x,y,z',...rows].join('\n')
  }
