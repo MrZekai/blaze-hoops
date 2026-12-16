@@ -56,6 +56,9 @@ const CHECK = String.raw`(() => {
   const overlay = document.getElementById('overlay');
   const dialog = overlay && !overlay.hidden;
   const tutorial = !dialog && !document.getElementById('tut').hidden;
+  // V5.9: no home button may show behind a dialog, and the old #pace mode line must not exist in the HUD.
+  if (dialog) { const home = document.getElementById('home'); if (home && getComputedStyle(home).visibility !== 'hidden') bad.push('home layer visible behind dialog'); }
+  if (document.getElementById('pace')) bad.push('#pace still in the DOM');
   const root = dialog ? document.getElementById('panel') : tutorial ? document.getElementById('hud') : document.getElementById('home');
   const visible = el => {
     for (let n = el; n && n !== document.body; n = n.parentElement) {

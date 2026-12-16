@@ -456,7 +456,6 @@ function beginMatch(){
   log=matchLog(store,game,spec)
   actors.players[1].equip([],jersey(spec.players[1]))
   $('cpuName').textContent=tag(spec.players[1])
-  $('pace').innerHTML=spec.stage.toUpperCase()+'  ·  '+profileOf(spec.players[1]).toUpperCase()+'<br>'+spec.difficulty.toUpperCase()+'  ·  '+(game.half?'HALF COURT':'FULL COURT')+'  ·  TO 11'
   $('toast').hidden=true;until=0
   carry=0;previous=performance.now();firstFrame=true;clearButtons();toggleHUD(true);mode='play';setScreen('play');hud()
  }catch(e){onSaveError(e)}
@@ -475,7 +474,7 @@ function tutGame(){
 function tutRender(){
  const on=!!tut
  document.body.classList.toggle('tut',on)
- $('tut').hidden=!on;$('tutSkip').hidden=!on;$('score').hidden=on;$('pace').hidden=on
+ $('tut').hidden=!on;$('tutSkip').hidden=!on;$('score').hidden=on
  const f=$('tutFinger')
  if(!on){f.hidden=true;return}
  $('tutStep').textContent=tut.done?'DONE':'STEP '+tut.step+' / '+tut.steps

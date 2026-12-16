@@ -67,10 +67,9 @@ h1 span{display:block;color:var(--hot)}
 .streak .lit{background:var(--hot)}
 .team.fire{background:linear-gradient(#ac2e10,#ed621a)}
 .team.fire i{background:#fff}
-#toast,#hint,#pace{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;filter:drop-shadow(0 .08rem .36rem #0008)}
+#toast,#hint{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;filter:drop-shadow(0 .08rem .36rem #0008)}
 #toast{top:3.98rem;left:max(1.45rem,env(safe-area-inset-left));transform:none;font-size:1.18rem;background:#11101ae3;padding:.43em .96em;border-left:.23rem solid var(--hot);border-radius:.24rem;text-transform:uppercase}
 #hint{bottom:3.7vh;background:#17151fd9;font-size:.82rem;padding:.52rem .9rem;border-radius:.5rem}
-#pace{right:max(1.2rem,env(safe-area-inset-right));left:auto;top:1rem;transform:none;text-align:right;font-size:.76rem;line-height:1.5;text-shadow:0 1px 5px #000}
 #pad{position:absolute;inset:29% 56% 0 0;pointer-events:auto;touch-action:none}
 #stick{position:absolute;width:clamp(83px,25vmin,162px);aspect-ratio:1;border:1.5px solid #fff9;border-radius:100%;background:#15121b49;left:max(env(safe-area-inset-left),7.6vw);bottom:9vh;box-shadow:0 0 0 5px #12101b33,inset 0 0 1.6rem #16121b55}
 #stick:before,#stick:after{content:"";position:absolute;background:#fff3;left:10%;width:80%;height:1px;top:50%}
@@ -115,7 +114,7 @@ h2{font-size:2.35rem;line-height:1.1;margin:.3rem 0 .86rem;text-transform:upperc
 #loading span{display:block;margin:1.1rem;max-width:29rem;line-height:1.5}
 #panel .closer{font-size:1.2rem;padding:.35rem .7rem}
 @media(max-height:440px){#menu{top:20%;bottom:5%;width:32vw}#location{margin-top:2vh;font-size:.69rem}#nav{top:3.4vh}.main-btn{min-height:2.86rem;padding:.61rem 1rem}#difficulty button{padding:.48rem 0}#choices{gap:1.15vh}#score{font-size:11px}.team b{font-size:1.65rem}.brand{height:2.8rem;width:2.8rem}#panel{padding:1rem 1.3rem}#hint{bottom:2vh}#toast{top:4.15rem;font-size:.88rem}}
-@media(max-aspect-ratio:1/1){#menu{top:13%;width:87%;bottom:6%;left:6.5%}#home{background:linear-gradient(#100d19b0,transparent 38%,#100c18eb 79%)}#nav .badge{display:none}h1{font-size:16vw}#help{bottom:30%;right:6%}#choices{gap:.62rem}.main-btn{min-height:3.6rem}#portrait{display:block;font-size:.82rem;color:#ffdfb6}#pace{display:none}#hint{bottom:3vh}#actions{bottom:9vh}#stick{bottom:10vh}#panel{max-height:86dvh}#pause{left:.55rem}}
+@media(max-aspect-ratio:1/1){#menu{top:13%;width:87%;bottom:6%;left:6.5%}#home{background:linear-gradient(#100d19b0,transparent 38%,#100c18eb 79%)}#nav .badge{display:none}h1{font-size:16vw}#help{bottom:30%;right:6%}#choices{gap:.62rem}.main-btn{min-height:3.6rem}#portrait{display:block;font-size:.82rem;color:#ffdfb6}#hint{bottom:3vh}#actions{bottom:9vh}#stick{bottom:10vh}#panel{max-height:86dvh}#pause{left:.55rem}}
 
 
 /* V5.5 phone legibility: ~20% larger menu/HUD text and 44px tap targets on landscape touch / short screens. Scoreboard, stick and #shot/#finish/#cross are untouched. */
@@ -147,7 +146,6 @@ h1{font-size:min(9vh,4.2rem)}h1 span{display:inline;margin-left:.18em}
 .setrow select{font-size:1.2rem;min-height:44px}
 #toast{top:calc(max(1rem,env(safe-area-inset-top)) + 44px + .5rem);font-size:1.4rem;max-width:calc(100vw - 3rem);overflow:hidden;text-overflow:ellipsis}
 #hint{font-size:.98rem;padding:.6rem 1rem}
-#pace{font-size:.92rem}
 }
 @media (min-aspect-ratio:1/1) and (max-height:440px){#toast{font-size:1.06rem}}
 @media (min-aspect-ratio:1/1) and (max-width:900px) and (pointer:coarse),(min-aspect-ratio:1/1) and (max-width:900px) and (max-height:480px){#nav .badge{display:none}}
@@ -239,6 +237,12 @@ body.tut #toast{top:auto;bottom:calc(3.7vh + 3.4rem);left:50%;transform:translat
 /* V5.9 dunk edge glow: 0.2 s orange inset flash, never blocks touches. */
 #glow{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;box-shadow:inset 0 0 7vmin 1.6vmin #ff6b2bd9}
 #glow.on{animation:glow .2s ease-out}
+/* V5.9: nothing of the home screen (edge buttons, title art) shows through a dialog */
+body:has(#overlay:not([hidden])) #home{visibility:hidden}
+/* V5.9: subtle pulse on the primary result button */
+#panel #again,#panel #storyNext{animation:resultPulse 2s ease-in-out infinite}
+@keyframes resultPulse{0%,100%{filter:brightness(1);box-shadow:0 0 0 0 #ff6b2b00}50%{filter:brightness(1.12);box-shadow:0 0 1.1rem .2rem #ff6b2b80}}
+@media (prefers-reduced-motion:reduce){#panel #again,#panel #storyNext{animation:none}}
 @keyframes glow{0%{opacity:0}22%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#glow{display:none}}
 @media (prefers-reduced-motion:reduce){#tutFinger{animation:none!important;opacity:.9}#tutFinger.f-swipe-x i{border-radius:.5rem}}
@@ -275,7 +279,6 @@ body.tut #toast{top:auto;bottom:calc(3.7vh + 3.4rem);left:50%;transform:translat
 <div id="clocks"><div id="time">3:00</div><div id="clock">12.0</div></div>
 <div id="away" class="team"><b id="cpuPts">0</b><div><span class="small" id="cpuName">CPU</span><div class="streak"><i></i><i></i><i></i></div></div></div>
 </div>
-<div id="pace"></div>
 <div id="tut" hidden role="status" aria-live="polite"><span id="tutStep" class="small hot"></span><div id="tutText" class="heavy"></div></div>
 <button id="tutSkip" class="pill" hidden>Skip</button>
 <div id="tutFinger" hidden aria-hidden="true"><i></i></div>
